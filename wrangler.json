@@ -1,0 +1,66 @@
+{
+  "keep_vars": true,
+  "name": "foundational-training",
+  "compatibility_date": "2024-09-23",
+  "main": "worker.js",
+  "build": {
+    "command": "node build/day-decks.cjs && node build/script-versions.cjs && node build/deploy-info.cjs"
+  },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/ft/*",
+      "/trainer/*"
+    ]
+  },
+  "triggers": {
+    "crons": [
+      "5 22 * * *",
+      "*/30 * * * 1-5"
+    ]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LSH_KV",
+      "id": "b121aa911590471bbad351d03274d7f4"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "DOCUMENTS",
+      "bucket_name": "lshtraining"
+    }
+  ],
+  "previews": {
+    "kv_namespaces": [
+      {
+        "binding": "LSH_KV",
+        "id": "2ce4c84d609f46799ac9fbe480e1d372"
+      }
+    ]
+  },
+  "version_metadata": {
+    "binding": "CF_VERSION_METADATA"
+  },
+  "placement": {
+    "mode": "targeted",
+    "region": "gcp:us-central1"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GEMINI_RELAY",
+        "class_name": "GeminiRelay"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1-gemini-relay",
+      "new_sqlite_classes": [
+        "GeminiRelay"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,864 @@
+{
+  "firm": "Harbor & Pine Injury Law",
+  "note": "Fictional people, firm and cases, written for training. build/audio/make_audio.py renders each one to ft/day7/audio/<id>.mp3 (Kokoro voices through build/audio/speech.py) and writes js/ft-intake-samples.js.",
+  "calls": [
+    {
+      "id": "intake-work-premises",
+      "title": "Work Premises Accident",
+      "kind": "Premises / work injury",
+      "about": "A warehouse worker hurt on a loading dock at work. Listen for how the VA separates the workers' compensation side from a possible third-party claim, and gets the incident report and the employer's details.",
+      "voices": {
+        "VA": "af_heart",
+        "Caller": "am_michael"
+      },
+      "listen_for": [
+        "Workers' compensation vs. a third-party claim (the contractor)",
+        "The incident report and who it was given to",
+        "Treatment so far and who is paying",
+        "A firm commitment and a set callback time"
+      ],
+      "lines": [
+        [
+          "VA",
+          "Thanks for calling Harbor and Pine Injury Law, this is Amy. How can I help you today?"
+        ],
+        [
+          "Caller",
+          "Hi, yeah. My name is Marcus Bell. I got hurt at work last week and my buddy told me I should call a lawyer."
+        ],
+        [
+          "VA",
+          "Oh, I'm so sorry to hear that, Marcus. Okay, so I'm just going to ask you a few questions so the attorney can look at what happened. It usually takes about ten minutes. Is now an okay time?"
+        ],
+        [
+          "Caller",
+          "Yeah, I'm home. I'm not working right now anyway."
+        ],
+        [
+          "VA",
+          "Great, thank you. So, can I get your full name, spelled out for me, and the best number to reach you?"
+        ],
+        [
+          "Caller",
+          "Marcus, M A R C U S, Bell, B E L L. My cell is seven zero two, five five five, zero one four eight."
+        ],
+        [
+          "VA",
+          "Okay, seven oh two, five five five, oh one four eight. Got it. And your date of birth?"
+        ],
+        [
+          "Caller",
+          "March fourteenth, nineteen eighty nine."
+        ],
+        [
+          "VA",
+          "Thank you. And when did the accident happen, and where were you?"
+        ],
+        [
+          "Caller",
+          "October twenty first. At the distribution warehouse on Cheyenne Avenue, where I work. I'm a forklift loader."
+        ],
+        [
+          "VA",
+          "Okay. Can you walk me through what happened?"
+        ],
+        [
+          "Caller",
+          "So there's a cleaning company that comes in at night. They mopped the loading dock and didn't put out any signs. I stepped off the forklift, my feet went out from under me, and I landed on my back and my right wrist."
+        ],
+        [
+          "VA",
+          "Mm, okay. And the cleaning company, are they part of your employer, or is that a separate business?"
+        ],
+        [
+          "Caller",
+          "Separate. They're contractors. Bright Shine Commercial Cleaning, it's on their vests."
+        ],
+        [
+          "VA",
+          "Okay, that's really helpful, thank you. Did you report it to your supervisor?"
+        ],
+        [
+          "Caller",
+          "Yes. My supervisor, Dana, filled out an incident report that same night. I didn't get a copy though."
+        ],
+        [
+          "VA",
+          "That's okay, we can request it for you. Were there any witnesses? Or cameras on the dock?"
+        ],
+        [
+          "Caller",
+          "Two guys on my shift saw it. And there are cameras on every dock door."
+        ],
+        [
+          "VA",
+          "Good, that's good. Okay, so, your injuries. Did you get any medical treatment?"
+        ],
+        [
+          "Caller",
+          "They sent me to the company's urgent care. The wrist is fractured, it's in a cast, and my lower back has been killing me. They want me to do physical therapy."
+        ],
+        [
+          "VA",
+          "Ouch, I'm sorry. And has a workers' comp claim been opened for you, do you know?"
+        ],
+        [
+          "Caller",
+          "I think so. I got a letter with a claim number from some insurance company. Is that the same as suing?"
+        ],
+        [
+          "VA",
+          "So, it's actually a separate process. I can't give you legal advice myself, but the attorney will explain how a workers' comp claim and a claim against another company, like the cleaning contractor, can work together. Just hang on to that letter, and bring the claim number to your consultation, okay?"
+        ],
+        [
+          "Caller",
+          "Okay. Will I have to pay for this? I'm already missing work."
+        ],
+        [
+          "VA",
+          "That's a really fair question. Our attorneys handle injury cases on a contingency fee, so there's nothing to pay up front, and the attorney only gets paid if there's a recovery. They'll go over the exact terms with you."
+        ],
+        [
+          "Caller",
+          "Alright. That's good."
+        ],
+        [
+          "VA",
+          "Okay. Have you talked to anyone from the cleaning company, or their insurance?"
+        ],
+        [
+          "Caller",
+          "No. Nobody has called me."
+        ],
+        [
+          "VA",
+          "Okay. If anyone does call, you can just politely take their name and number, and let us know before you give any kind of statement. And have you signed anything about the accident, other than your work forms?"
+        ],
+        [
+          "Caller",
+          "No."
+        ],
+        [
+          "VA",
+          "Okay, thank you, Marcus. Let me just recap real quick. On October twenty first you slipped on the loading dock at work, on a floor Bright Shine Commercial Cleaning had mopped, with no warning signs. You fractured your right wrist and hurt your lower back, you were seen at the company urgent care, and your supervisor, Dana, made an incident report. Did I get that right?"
+        ],
+        [
+          "Caller",
+          "Yep, that's it."
+        ],
+        [
+          "VA",
+          "Perfect. So the attorney's going to review your case today. Can we set up your consultation for tomorrow at ten in the morning, by phone, at this number?"
+        ],
+        [
+          "Caller",
+          "Ten works."
+        ],
+        [
+          "VA",
+          "Perfect. You'll get a text confirming that, with a link to our intake packet. If you can, have your workers' comp letter, your urgent care paperwork, and the names of those two coworkers ready. Anything else I can help you with?"
+        ],
+        [
+          "Caller",
+          "No, that's all. Thank you, Amy."
+        ],
+        [
+          "VA",
+          "You're welcome, Marcus. Take it easy on that wrist, okay? We'll talk tomorrow at ten."
+        ]
+      ],
+      "speed": {
+        "VA": 1.0,
+        "Caller": 1.0
+      }
+    },
+    {
+      "id": "intake-demanding-slip-fall",
+      "title": "Demanding Slip and Fall Client",
+      "kind": "Slip and fall",
+      "about": "A grocery-store slip and fall, with a caller who wants the attorney right now and a promise of money. Listen for how the VA stays calm, sets proper expectations, and still gets every detail.",
+      "voices": {
+        "VA": "af_heart",
+        "Caller": "af_sarah"
+      },
+      "listen_for": [
+        "Staying calm with a demanding caller",
+        "No promises about money or outcome",
+        "Store incident report, photos and witnesses",
+        "Setting expectations about when the attorney calls back"
+      ],
+      "lines": [
+        [
+          "VA",
+          "Thanks for calling Harbor and Pine Injury Law, this is Amy. How can I help you?"
+        ],
+        [
+          "Caller",
+          "Yes, I need to talk to the lawyer. Not an assistant. The lawyer. Right now."
+        ],
+        [
+          "VA",
+          "Okay, I totally understand you want to talk to the attorney. So, I'm the one who gets your information first, that way when the attorney calls you, they already know your case and you're not repeating yourself. Can I get your name?"
+        ],
+        [
+          "Caller",
+          "Linda Ramos. And I've already told this story three times today."
+        ],
+        [
+          "VA",
+          "Oh, I'm sorry, Ms. Ramos. I'll make sure you only have to tell it once here, okay? What's the best number to reach you?"
+        ],
+        [
+          "Caller",
+          "Seven two five, five five five, zero three six two."
+        ],
+        [
+          "VA",
+          "Seven two five, five five five, oh three six two. And your date of birth?"
+        ],
+        [
+          "Caller",
+          "June second, nineteen seventy one."
+        ],
+        [
+          "VA",
+          "Thank you. So when and where did you fall?"
+        ],
+        [
+          "Caller",
+          "Saturday, November first, at the Valley Fresh Market on Rainbow Boulevard. There was a puddle by the frozen food aisle, no sign, nothing. I went down hard on my left hip. And I want to know how much I'm going to get, because I have bills."
+        ],
+        [
+          "VA",
+          "I hear you. And I know the bills are really stressful. I honestly can't promise an amount, and, you know, no honest firm can on the first call. But what I can do is get the attorney everything they need to look at your case quickly. Did you see what the liquid was?"
+        ],
+        [
+          "Caller",
+          "It was clear, like water from the freezer case. It was leaking. An employee even said, oh, that's been leaking all morning."
+        ],
+        [
+          "VA",
+          "Okay. Do you remember that employee's name, or what he looked like?"
+        ],
+        [
+          "Caller",
+          "His tag said Kevin. Young guy, red apron."
+        ],
+        [
+          "VA",
+          "Okay, thank you, that's really important. Did the store do an incident report?"
+        ],
+        [
+          "Caller",
+          "The manager did, but they wouldn't give me a copy. And they offered me a fifty dollar gift card. Like that's going to cover anything."
+        ],
+        [
+          "VA",
+          "Mm. Did you accept the gift card, or sign anything?"
+        ],
+        [
+          "Caller",
+          "No. I'm not stupid."
+        ],
+        [
+          "VA",
+          "Good, that's good. I can't give legal advice, but the attorney will definitely want to talk with you before you sign anything from the store or their insurance. Did you get any photos?"
+        ],
+        [
+          "Caller",
+          "My daughter took pictures of the puddle and the freezer, and of me on the floor."
+        ],
+        [
+          "VA",
+          "Oh, perfect. Please keep those exactly as they are. And did you get any medical treatment?"
+        ],
+        [
+          "Caller",
+          "I went to the emergency room that night. They did X-rays, no break, but a bad bruise on the hip and they said possible sprain in my wrist. I'm seeing my own doctor Thursday."
+        ],
+        [
+          "VA",
+          "Okay, definitely keep that appointment, and follow what your doctor says. Do you have health insurance?"
+        ],
+        [
+          "Caller",
+          "Yes, through my job. Now can I talk to the lawyer?"
+        ],
+        [
+          "VA",
+          "You're almost done, I promise. So here's exactly what happens next. As soon as we hang up, I'm sending your information to the attorney. They review new cases the same day, so you'll get a call back by four o'clock this afternoon. Is this the best number for that?"
+        ],
+        [
+          "Caller",
+          "Four o'clock. Fine. Yes, this number."
+        ],
+        [
+          "VA",
+          "Thank you. And just so you know, there's no cost to have the attorney look at your case. We work on a contingency fee, so there's no fee unless there's a recovery."
+        ],
+        [
+          "Caller",
+          "Okay. That's... okay. Sorry I was short with you. It's been a bad week."
+        ],
+        [
+          "VA",
+          "Oh, no apology needed, Ms. Ramos, really. Okay, let me read it back to you. On November first you slipped on clear liquid leaking from a freezer case at Valley Fresh Market on Rainbow Boulevard. An employee named Kevin said it'd been leaking all morning, the manager made a report, your daughter took photos, and you were treated at the E R for a bruised hip and a possible wrist sprain. Did I miss anything?"
+        ],
+        [
+          "Caller",
+          "No, that's everything."
+        ],
+        [
+          "VA",
+          "Okay. So you'll hear from the attorney by four today. Just have your E R paperwork and your daughter's photos handy. Thanks so much for calling Harbor and Pine, and take care of yourself."
+        ]
+      ],
+      "speed": {
+        "VA": 1.0,
+        "Caller": 1.06
+      }
+    },
+    {
+      "id": "intake-agitated-dog-bite-1p",
+      "title": "Agitated Dog Bite (1P)",
+      "kind": "Dog bite",
+      "about": "A first-party caller, the person who was bitten, angry after the dog owner's insurance company called him. Listen for de-escalation, the animal control report, the dog owner's insurance, and the advice not to give a recorded statement.",
+      "voices": {
+        "VA": "af_heart",
+        "Caller": "am_fenrir"
+      },
+      "listen_for": [
+        "Letting an angry caller finish, then acknowledging",
+        "Animal control report and the dog owner's details",
+        "The 3P homeowner's insurer and the request for a recorded statement",
+        "Photos of the wounds and the treatment timeline"
+      ],
+      "lines": [
+        [
+          "VA",
+          "Thanks for calling Harbor and Pine Injury Law, this is Amy. How can I help you?"
+        ],
+        [
+          "Caller",
+          "Yeah, hi. I just got off the phone with some insurance lady who wants me to give a recorded statement about my neighbor's dog biting me, and I am furious. Their dog tore up my arm and now they're acting like it's my fault!"
+        ],
+        [
+          "VA",
+          "Oh, that sounds really upsetting. And honestly, I'm glad you called before giving any statement. Let's get this over to an attorney for you. Can I get your name?"
+        ],
+        [
+          "Caller",
+          "Derek Holloway."
+        ],
+        [
+          "VA",
+          "Thank you, Mr. Holloway. And what's the best number to reach you?"
+        ],
+        [
+          "Caller",
+          "Seven zero two, five five five, zero nine one seven."
+        ],
+        [
+          "VA",
+          "Seven oh two, five five five, oh nine one seven. And your date of birth?"
+        ],
+        [
+          "Caller",
+          "August thirtieth, nineteen eighty two."
+        ],
+        [
+          "VA",
+          "Thank you. Okay, can you tell me when and where it happened?"
+        ],
+        [
+          "Caller",
+          "October twenty eighth, in the evening. I was walking on the sidewalk in front of my neighbor's house on Palomino Lane. Their gate was open, and their German shepherd ran out and grabbed my forearm. I didn't do anything to it. I was just walking!"
+        ],
+        [
+          "VA",
+          "Okay, I understand. Do you know the owner's name and address?"
+        ],
+        [
+          "Caller",
+          "Gary Whitman. Forty two eighteen Palomino Lane."
+        ],
+        [
+          "VA",
+          "And has the dog bitten anyone before, that you know of?"
+        ],
+        [
+          "Caller",
+          "It went after the mail carrier in the spring. Everybody on the street knows it."
+        ],
+        [
+          "VA",
+          "Okay. Did anyone report the bite to animal control, or the police?"
+        ],
+        [
+          "Caller",
+          "Animal control came out that night. The officer gave me a card with a report number. Hang on. A C, two four, dash, one one eight three."
+        ],
+        [
+          "VA",
+          "A C, two four, dash, one one eight three. Got it, thank you. And what treatment did you get?"
+        ],
+        [
+          "Caller",
+          "I went to the emergency room. Eleven stitches, a tetanus shot, antibiotics. They told me I might need a plastic surgeon for the scar. And I'm a mechanic, I can't use my right arm right now."
+        ],
+        [
+          "VA",
+          "Oh, I'm so sorry. Did you take any photos of the wounds?"
+        ],
+        [
+          "Caller",
+          "My wife took pictures that night and every day since."
+        ],
+        [
+          "VA",
+          "That's really helpful, please keep doing that. Okay, so, the insurance call. Do you know which company it was, and did they give you a claim number?"
+        ],
+        [
+          "Caller",
+          "Northfield Mutual. It's Gary's homeowner's insurance. The lady said claim number H O, five five two seven zero. She wants the recorded statement by Friday."
+        ],
+        [
+          "VA",
+          "Okay, thank you. So, I can't give legal advice, but the attorney will want to talk with you before you give any statement. If they call again, you can just politely tell them you're speaking with an attorney, and take down their contact info."
+        ],
+        [
+          "Caller",
+          "Good. Because I was about to tell her a few things."
+        ],
+        [
+          "VA",
+          "I completely understand. It's really best to let the attorney handle that conversation. Do you have your own health insurance, Mr. Holloway?"
+        ],
+        [
+          "Caller",
+          "Yes, through my wife's job."
+        ],
+        [
+          "VA",
+          "Okay, thank you. Let me just confirm what I have. On October twenty eighth, Gary Whitman's German shepherd ran out of an open gate at forty two eighteen Palomino Lane and bit your right forearm while you were on the sidewalk. The animal control report is A C two four, dash, one one eight three. You got eleven stitches at the E R, and Northfield Mutual, his homeowner's insurance, wants a recorded statement under claim H O five five two seven zero. Is all that correct?"
+        ],
+        [
+          "Caller",
+          "That's right."
+        ],
+        [
+          "VA",
+          "Okay. The attorney will call you today, before end of day, to talk about the statement and what's next. Is this number good for a call this afternoon?"
+        ],
+        [
+          "Caller",
+          "Yes. Thank you. Sorry for yelling at the start."
+        ],
+        [
+          "VA",
+          "Oh, you weren't yelling at me, Mr. Holloway. You've been through a lot. Just keep the animal control card, your hospital papers, and the photos all together. Thanks for calling Harbor and Pine, and I hope that arm heals up soon."
+        ]
+      ],
+      "speed": {
+        "VA": 1.0,
+        "Caller": 1.07
+      }
+    },
+    {
+      "id": "intake-med-mal-fees",
+      "title": "Medical Malpractice: Worried About Attorney's Fees",
+      "kind": "Medical malpractice",
+      "about": "A caller whose husband's cancer was missed, who is afraid she can't afford a lawyer. Listen for how the VA explains the contingency fee without quoting a percentage, collects the medical timeline, and sets expectations about the expert review a malpractice case needs.",
+      "voices": {
+        "VA": "af_heart",
+        "Caller": "af_bella"
+      },
+      "listen_for": [
+        "Explaining a contingency fee in plain words, with no percentage promised",
+        "The treatment timeline: providers, dates, what was missed",
+        "Why a malpractice case needs an expert review first",
+        "Empathy without giving medical or legal opinions"
+      ],
+      "lines": [
+        [
+          "VA",
+          "Thanks for calling Harbor and Pine Injury Law, this is Amy. How can I help you today?"
+        ],
+        [
+          "Caller",
+          "Hi. I'm not even sure I should be calling. I don't think we can afford a lawyer."
+        ],
+        [
+          "VA",
+          "Well, I'm really glad you called. And you're not committing to anything just by talking with me, okay? Can I get your name?"
+        ],
+        [
+          "Caller",
+          "Rosa Delgado. I'm calling about my husband, Tomas."
+        ],
+        [
+          "VA",
+          "Thank you, Mrs. Delgado. And what's the best number to reach you?"
+        ],
+        [
+          "Caller",
+          "Seven two five, five five five, zero two zero four."
+        ],
+        [
+          "VA",
+          "Seven two five, five five five, oh two oh four. Okay. And before we go any further, I want to answer your worry about cost, because I can hear it's on your mind. Our attorneys handle cases like this on a contingency fee. So, there's no fee up front, and no hourly bills. The attorney gets a percentage of the recovery, only if there is one. And if there's no recovery, you don't owe an attorney's fee."
+        ],
+        [
+          "Caller",
+          "Really? What's the percentage?"
+        ],
+        [
+          "VA",
+          "So, the attorney explains the exact fee and costs in writing at the consultation, before you sign anything. I just don't want to give you a number that isn't right for your case. And the consultation itself is free."
+        ],
+        [
+          "Caller",
+          "Okay. That helps. Thank you."
+        ],
+        [
+          "VA",
+          "Of course. Can you tell me what happened to Tomas?"
+        ],
+        [
+          "Caller",
+          "In January he went to his doctor, Dr. Harlan at Summit Family Clinic, with blood in his stool. The doctor said it was hemorrhoids and gave him a cream. He went back in April, still bleeding, and the doctor said the same thing. No tests."
+        ],
+        [
+          "VA",
+          "Oh, I'm so sorry. What happened after that?"
+        ],
+        [
+          "Caller",
+          "In August he collapsed at work. At the hospital they did a colonoscopy and found colon cancer. Stage three. The oncologist asked us why nobody had done a colonoscopy months ago."
+        ],
+        [
+          "VA",
+          "Thank you for sharing that with me. Can I get Tomas's date of birth?"
+        ],
+        [
+          "Caller",
+          "February eleventh, nineteen sixty eight."
+        ],
+        [
+          "VA",
+          "And which hospital was he taken to in August, and what was the date?"
+        ],
+        [
+          "Caller",
+          "Desert Springs Medical Center. August nineteenth."
+        ],
+        [
+          "VA",
+          "Okay. Is Tomas getting treatment now?"
+        ],
+        [
+          "Caller",
+          "Surgery in September, and he's in chemotherapy now. He can't work. He drove a delivery truck."
+        ],
+        [
+          "VA",
+          "I understand. Does Tomas know you're calling, and would he be able to join the consultation? Since he's the patient, the attorney will need to talk with him, and get his authorization to request his records."
+        ],
+        [
+          "Caller",
+          "Yes, he asked me to call. He's sitting right here."
+        ],
+        [
+          "VA",
+          "Okay, thank you. One more thing I want you to know, just so there are no surprises. Medical malpractice cases are reviewed a little differently from other injury cases. Before the firm can take one, the attorney usually has the records looked at by a medical expert. So the attorney might not be able to tell you on the first call whether the firm can take it. That's totally normal, and it isn't a no."
+        ],
+        [
+          "Caller",
+          "Okay. How long does that take?"
+        ],
+        [
+          "VA",
+          "The attorney will walk you through the timeline at the consultation. These cases do have strict deadlines, though, so I'm really glad you're calling now. Do you have any paperwork from the clinic visits, or the hospital?"
+        ],
+        [
+          "Caller",
+          "We have the discharge papers from August and the surgery records. Nothing from the clinic."
+        ],
+        [
+          "VA",
+          "That's okay. The firm can request the clinic records with Tomas's authorization. Okay, let me read back what I have. Tomas Delgado, born February eleventh, nineteen sixty eight, saw Dr. Harlan at Summit Family Clinic in January and April for rectal bleeding, and was treated for hemorrhoids, with no testing. On August nineteenth he collapsed, and was diagnosed at Desert Springs Medical Center with stage three colon cancer. He had surgery in September, and he's in chemotherapy now. Is that right?"
+        ],
+        [
+          "Caller",
+          "Yes. That's exactly it."
+        ],
+        [
+          "VA",
+          "Okay. Can I set up a free consultation with the attorney for you and Tomas this Thursday, at two in the afternoon, by phone?"
+        ],
+        [
+          "Caller",
+          "Thursday at two is good."
+        ],
+        [
+          "VA",
+          "Perfect. You'll get a confirmation text, and an email with the intake packet, including the medical authorization for Tomas to sign. Just keep the hospital and surgery paperwork nearby. Do you have any other questions for me?"
+        ],
+        [
+          "Caller",
+          "No. I feel better than when I called. Thank you, Amy."
+        ],
+        [
+          "VA",
+          "Oh, you're so welcome, Mrs. Delgado. Please give Tomas our best, okay? We'll talk Thursday at two."
+        ]
+      ],
+      "speed": {
+        "VA": 1.0,
+        "Caller": 0.97
+      }
+    }
+  ],
+  "consult": {
+    "id": "pi-consult-magdalena",
+    "title": "Sample Guide: PI Consultation with Atty. Magdalena",
+    "about": "A personal injury consultation between Atty. Magdalena (A) and a new client (C) after a rear-end collision. The PI equivalent of the interview recordings: listen, read the A / C transcript, and compare your minutes with the sample minutes.",
+    "voices": {
+      "A": "af_kore:0.6+af_sarah:0.4",
+      "C": "am_puck"
+    },
+    "lines": [
+      [
+        "A",
+        "Good morning. This is Attorney Magdalena. Am I speaking with Daniel Reyes?"
+      ],
+      [
+        "C",
+        "Yes, good morning, Attorney. This is Daniel."
+      ],
+      [
+        "A",
+        "Thank you for making time, Daniel. Today is Monday, November third, and this is your initial consultation about your car accident. I'll ask you some questions, explain how a case like this works, and tell you what happens next. Is that alright?"
+      ],
+      [
+        "C",
+        "Yes, that's fine."
+      ],
+      [
+        "A",
+        "Let's start with the accident. When and where did it happen?"
+      ],
+      [
+        "C",
+        "October twentieth, around five thirty in the evening. I was stopped at the red light on Flamingo Road at Decatur Boulevard, here in Las Vegas, and a pickup truck hit me from behind."
+      ],
+      [
+        "A",
+        "Were you fully stopped when you were hit?"
+      ],
+      [
+        "C",
+        "Completely stopped. I'd been sitting at the light maybe ten seconds. I saw him in my mirror. He was looking down at his phone."
+      ],
+      [
+        "A",
+        "Did the police come to the scene?"
+      ],
+      [
+        "C",
+        "Yes, Las Vegas Metro. The officer gave the other driver a ticket for following too closely. I have the event number on a slip of paper. L V two four, one zero two zero, zero three three one."
+      ],
+      [
+        "A",
+        "Good. We'll order the full report. Did you get the other driver's information?"
+      ],
+      [
+        "C",
+        "His name is Brian Tate. His insurance is Silverline Auto. I took a picture of his insurance card."
+      ],
+      [
+        "A",
+        "And your own insurance?"
+      ],
+      [
+        "C",
+        "I have Granite State Insurance. I called them the next day to report it."
+      ],
+      [
+        "A",
+        "Did you give a recorded statement to Silverline, the other driver's insurance?"
+      ],
+      [
+        "C",
+        "They called me twice. I didn't give a statement. I told them I'd talk to a lawyer first."
+      ],
+      [
+        "A",
+        "That was the right call. From today, if they call, you refer them to our office. Now, tell me about your injuries."
+      ],
+      [
+        "C",
+        "My neck and my upper back. The next morning I couldn't turn my head. I also had headaches for about a week, and my left shoulder has been tingling down to my fingers."
+      ],
+      [
+        "A",
+        "Where did you get treated?"
+      ],
+      [
+        "C",
+        "I went to urgent care the morning after, on October twenty first. They took X-rays and said nothing was broken, gave me muscle relaxers, and told me to see a chiropractor. I started chiropractic at Spine and Motion Clinic on October twenty fourth. I go three times a week."
+      ],
+      [
+        "A",
+        "And the tingling in your arm, has anyone looked at that?"
+      ],
+      [
+        "C",
+        "The chiropractor wants me to get an MRI. I haven't scheduled it because I wasn't sure who pays for it."
+      ],
+      [
+        "A",
+        "That's a common worry. We'll help you with that. Please don't let cost stop you from getting the care your doctors recommend. Gaps in treatment can hurt both your recovery and your case. Has your work been affected?"
+      ],
+      [
+        "C",
+        "Yes. I'm a warehouse supervisor. I missed six days, and I'm on light duty now, so I'm losing overtime."
+      ],
+      [
+        "A",
+        "Do you have pay stubs from before the accident?"
+      ],
+      [
+        "C",
+        "Yes, I can get them."
+      ],
+      [
+        "A",
+        "Good. Have you ever injured your neck or back before?"
+      ],
+      [
+        "C",
+        "No, never. Not even a sprain."
+      ],
+      [
+        "A",
+        "And what about your car?"
+      ],
+      [
+        "C",
+        "The rear bumper and the trunk were crushed. Silverline wrote an estimate of four thousand two hundred dollars, and the car is at Desert Auto Body now."
+      ],
+      [
+        "A",
+        "Alright. Let me explain how this works. You have a claim against Brian Tate, through his insurance, Silverline. A rear-end collision where the other driver was cited is generally strong on liability, but we still prove it with the police report and your photos. Your damages include your medical bills, your lost wages, the damage to your car, and your pain and suffering. In Nevada you generally have two years from the date of the accident to file a lawsuit, so there's time, but we start building the claim now."
+      ],
+      [
+        "C",
+        "Okay. How much does this cost me?"
+      ],
+      [
+        "A",
+        "We work on a contingency fee. You pay nothing up front. Our fee is a percentage of the recovery, and it's written in the retainer agreement you'll read before you sign. If there's no recovery, you don't owe us a fee."
+      ],
+      [
+        "C",
+        "And how long does a case like this take?"
+      ],
+      [
+        "A",
+        "Most of the time is your treatment. We wait until you've finished treating, or your doctor says you've improved as much as you will, so we know the full value of your claim. Then we send a demand to the insurance company and negotiate. I won't promise a timeline, but my team will update you regularly, and you can call us anytime."
+      ],
+      [
+        "C",
+        "That makes sense."
+      ],
+      [
+        "A",
+        "Here are the next steps. First, my team will email you the retainer agreement and our intake packet today, including the medical authorization. Please sign and return them by Wednesday. Second, we'll send letters of representation to Silverline and to Granite State, so all calls go through us. Third, please schedule the MRI this week, and keep going to chiropractic. Fourth, send us the photos of the accident, the insurance card picture, your pay stubs, and the urgent care papers."
+      ],
+      [
+        "C",
+        "Got it. Anything I shouldn't do?"
+      ],
+      [
+        "A",
+        "Yes. Don't post about the accident or your injuries on social media, and don't sign anything from an insurance company. If anyone calls you about the accident, give them our number."
+      ],
+      [
+        "C",
+        "Understood. Thank you, Attorney."
+      ],
+      [
+        "A",
+        "Thank you, Daniel. My assistant will follow up with you on Wednesday to confirm we've received everything. Take care of yourself."
+      ]
+    ],
+    "minutes": {
+      "date": "Monday, November 3",
+      "time": "Initial consultation, by phone",
+      "attendees": "Atty. Magdalena; Daniel Reyes (client)",
+      "purpose": "Initial consultation on Daniel Reyes's rear-end motor vehicle collision of October 20 (PI case evaluation and onboarding)",
+      "concerns": "Who pays for the MRI the chiropractor recommended (not yet scheduled because of cost).\nHow much the case will cost him.\nHow long a case like this takes.\nWhat he should not do while the case is open.",
+      "advice": "Do not let cost stop recommended care; gaps in treatment hurt recovery and the case.\nContingency fee: nothing up front; the fee is a percentage of the recovery, set out in the retainer agreement; no fee if no recovery.\nThe case is valued after treatment ends (or maximum improvement), then a demand is sent and negotiated; no timeline promised.\nNevada generally allows two years from the accident to file a lawsuit.\nRefer all insurance calls to the firm; do not give recorded statements, sign insurer documents, or post about the accident or injuries on social media.",
+      "actions": "Firm: email the retainer agreement and intake packet (with the medical authorization) today.\nClient: sign and return the retainer and packet by Wednesday.\nFirm: send LORs to Silverline Auto (3P) and Granite State Insurance (1P).\nFirm: order the LVMPD report, event no. LV24-1020-0331.\nClient: schedule the MRI this week; continue chiropractic 3x a week at Spine and Motion Clinic.\nClient: send accident photos, the photo of the 3P insurance card, pre-accident pay stubs and the urgent care records.\nAssistant: follow up with the client on Wednesday to confirm everything is received.",
+      "discussion": [
+        [
+          2,
+          "Atty. Magdalena opened the initial consultation and explained its agenda: the client's account, how the case works, and next steps."
+        ],
+        [
+          5,
+          "Accident: October 20, about 5:30 PM. The client was fully stopped at a red light on Flamingo Rd at Decatur Blvd, Las Vegas, and was rear-ended by a pickup truck; he saw the other driver looking at his phone."
+        ],
+        [
+          9,
+          "Police: LVMPD responded and cited the other driver for following too closely. Event no. LV24-1020-0331."
+        ],
+        [
+          11,
+          "Parties and insurance: the at-fault driver is Brian Tate, insured by Silverline Auto (3P; the client photographed the insurance card). The client's own carrier is Granite State Insurance (1P), notified the next day."
+        ],
+        [
+          15,
+          "Silverline called twice for a recorded statement; the client declined and gave none. The attorney confirmed this and said to refer all calls to the firm."
+        ],
+        [
+          17,
+          "Injuries: neck and upper back pain, headaches for about a week, and tingling from the left shoulder to the fingers."
+        ],
+        [
+          19,
+          "Treatment: urgent care on October 21 (X-rays negative, muscle relaxers, referred to a chiropractor); chiropractic at Spine and Motion Clinic from October 24, three times a week. The chiropractor recommended an MRI, not yet scheduled because of cost."
+        ],
+        [
+          23,
+          "Lost wages: warehouse supervisor; missed six days and now on light duty, losing overtime. Pay stubs available."
+        ],
+        [
+          27,
+          "No prior neck or back injuries."
+        ],
+        [
+          29,
+          "Property damage: rear bumper and trunk; Silverline estimate $4,200; vehicle at Desert Auto Body."
+        ],
+        [
+          30,
+          "The attorney explained liability (rear-end with a citation, proved by the police report and photos), the damages (medical bills, lost wages, property damage, pain and suffering), and Nevada's general two-year filing deadline."
+        ],
+        [
+          32,
+          "Fees: contingency fee, nothing up front; the percentage is set in the retainer agreement; no fee without a recovery."
+        ],
+        [
+          34,
+          "Timeline: the claim is valued after treatment ends, then a demand is sent and negotiated; no timeline promised; regular updates."
+        ],
+        [
+          36,
+          "Next steps and instructions agreed (see action items); no social media posts, no signing insurer documents."
+        ]
+      ]
+    }
+  }
+}

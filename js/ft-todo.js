@@ -1,0 +1,231 @@
+/* ============================================================
+   👥 SHADOWING LOG AND THE DAY'S HUBSTAFF TO-DO (Days 11, 14–16, 18)
+   ------------------------------------------------------------
+   Two things the Training Guide asks of every trainee every day, which the trainer used to chase in the GC and
+   check by screenshot:
+     • the Hubstaff To-Do, set daily from the guide's templates ("To-Do: Classroom Discussion: Intake Training
+       Day 1", and on a shadowing day "To-Do: Shadowing Insurance Communication Role (buddy's name)"). The platform now
+       shows each day's exact text with 📋 Copy, on this page (#/shadowing), so there
+       is nothing to remember or retype.
+     • the recorded shadowing videos the trainer gives for when no buddy is free: each one's title is the link.
+     • the shadowing session itself: instead of a screenshot of the TAM, the trainee writes a short log — who they
+       shadowed, what that person actually did, what they learned, what they asked, and what they will use. Checked
+       for completeness, never for a right answer; the trainer reads it.
+   The buddy's name is the trainer's to fill in (Admin → 🛠 Practice Lab → 👥 Shadowing & To-Do, settings:todo),
+   never shipped in the code, and so is any change to a day's To-Do line or a note about the session's time.
+   Records: shadow:<id> (the trainee's own) {logs:{<day>:{who, role, date, did, learned, asked, apply, at}}}.
+   🏅 My Performance shows the shadowing sessions logged.
+   ============================================================ */
+(function(){
+"use strict";
+const e = v => esc(String(v == null ? "" : v));
+const has = v => String(v == null ? "" : v).trim().length > 0;
+const len = v => String(v == null ? "" : v).trim().length;
+const DAYS = () => (window.FTDays && FTDays.DAYS) || [];
+
+// the guide's shadowing sessions: the day, and the role as its To-Do names it
+// (Day 7 has no shadowing session: its Scheduled Shadowing and Maria's intake shadowing videos are off the training)
+// (none now: shadowing is off the training, so no day has a shadowing To-Do or a shadowing log)
+const SHADOW = {};
+// the guide's daily To-Do templates, as "[Session Type + Schedule Day]: [Program Name] — [Module Day]"
+const PROGRAM = {"VA Essentials": "Virtual Assistant Essentials"};
+// a day whose To-Do keeps the guide's wording although its lesson is titled otherwise
+// (Day 2 is the Law Firm Communication lesson; the guide's To-Do still reads Virtual Assistant Essentials - Day 2)
+const TODO_NAME = {2: "Classroom Discussion: Virtual Assistant Essentials - Day 2"};
+function discussionLine(d){
+  if(TODO_NAME[d.day]) return TODO_NAME[d.day];
+  const days = DAYS().filter(x => x.role === d.role), n = days.findIndex(x => x.day === d.day) + 1;
+  const name = PROGRAM[d.role] || d.role;
+  if(days.length < 2 && !PROGRAM[d.role]) return `Classroom Discussion: ${name}`;   // (VA Essentials keeps "- Day 1", as its To-Do always read)
+  return `Classroom Discussion: ${name}${PROGRAM[d.role] ? " - Day " : " Day "}${n}`;
+}
+// Recorded shadowing videos shipped with a day, for when no buddy is free (none now: Day 7's intake shadowing videos are
+// off the training); the trainer can still give a day's own below
+const VIDEOS = {};
+// a day's videos: the guide's, plus the trainer's own ("Title | link" a line), which replace them when given
+function videosFor(day){
+  const own = String((((X.data || {}).days || {})[day] || {}).videos || "").split("\n")
+    .map(l => { const [t, u] = l.split("|").map(x => (x || "").trim()); return [t, u]; })
+    .filter(([t, u]) => has(t) && /^https?:\/\//.test(u || ""));
+  return own.length ? own : (VIDEOS[day] || []);
+}
+const shadowLine = (day, buddy) => `Shadowing ${SHADOW[day]} Role (${has(buddy) ? String(buddy).trim() : "buddy’s name"})`;
+// every line of a day's To-Do, the trainer's wording where they set one
+function linesFor(day){
+  const d = DAYS().find(x => x.day === day); if(!d) return [];
+  const own = ((X.data || {}).days || {})[day] || {};
+  const out = [has(own.todo) ? String(own.todo).trim() : discussionLine(d)];
+  if(SHADOW[day]) out.push(has(own.shadow) ? String(own.shadow).trim() : shadowLine(day, own.buddy));
+  return out;
+}
+const isShadowDay = day => !!SHADOW[day];
+const noteFor = day => (((X.data || {}).days || {})[day] || {}).note || "";
+// where the trainee stands in the guide, for the day the page and the dashboard open on
+function today(){
+  try{ const p = window.FTNextStep && FTNextStep.place(); if(p && p.day) return p.day.day; }catch(err){}
+  return 1;
+}
+
+/* ---------- the trainer's To-Do wording ---------- */
+const X = {data: null, at: 0, loading: null};
+function loadTodo(force){
+  if(X.loading) return X.loading;
+  if(!force && X.data && Date.now() - X.at < 120000) return Promise.resolve(X.data);
+  X.loading = sharedGet("settings:todo").then(v => { X.data = v && typeof v === "object" && v.days ? v : {days: {}}; X.at = Date.now(); })
+    .catch(() => { if(!X.data) X.data = {days: {}}; })
+    .then(() => { X.loading = null; if(["shadowing", "simulators"].includes(state.view) || (state.view === "admin" && state.adminTab === "shadowing")) render(); return X.data; });
+  return X.loading;
+}
+
+/* ---------- the trainee's shadowing log ---------- */
+// [name, label, kind, placeholder, minimum characters, full width]
+const FIELDS = [
+  ["who", "Who you shadowed", "text", "The name they gave on the call", 2, false],
+  ["date", "Date of the session", "date", "", 0, false],
+  ["did", "What they actually did, step by step", "area", "The tools they opened, the order they worked in, what they said on a call", 60, true],
+  ["learned", "What you learned that the training hadn’t shown you", "area", "One or two things you only saw by watching", 40, true],
+  ["asked", "What you asked, and what they answered", "area", "Your question and their answer (or “nothing asked”, and why)", 25, true],
+  ["apply", "What you will do differently in your own work", "text", "One thing you will use", 20, true]
+];
+const filled = (log, f) => f[2] === "date" ? /^\d{4}-\d\d-\d\d$/.test(log[f[0]] || "") : len(log[f[0]]) >= f[4];
+const done = log => !!log && FIELDS.every(f => filled(log, f));
+const R = {rec: null, recId: null, day: null, saving: false};
+function load(force){
+  const id = state.traineeId; if(!id) return Promise.resolve();
+  if(!force && R.recId === id && R.rec) return Promise.resolve();
+  R.recId = id;
+  return sharedGet("shadow:" + id).then(v => { R.rec = v && typeof v === "object" && v.logs ? v : {logs: {}};
+    if(state.view === "shadowing") render(); }).catch(() => { R.rec = R.rec || {logs: {}}; });
+}
+const logOf = day => ((R.rec || {logs: {}}).logs || {})[day] || {};
+const countDone = rec => Object.keys(SHADOW).filter(d => done((((rec || {logs: {}}).logs) || {})[d])).length;
+async function saveLog(day){
+  const id = state.traineeId; if(!id) return;
+  const out = {}; FIELDS.forEach(f => { const el = document.getElementById("sh_" + f[0]); out[f[0]] = el ? String(el.value || "").trim().slice(0, 2000) : ""; });
+  out.role = SHADOW[day] || ""; out.at = new Date().toISOString();
+  await load();
+  R.rec.logs[day] = out; R.saving = true; render();
+  const ok = await sharedSet("shadow:" + id, R.rec);
+  R.saving = false;
+  if(ok === false) toast("Couldn’t save your log. Check your connection.");
+  else toast(done(out) ? `✓ Day ${day} shadowing logged.` : "Saved. It counts once every line is filled in.");
+  render();
+}
+
+/* ---------- the page ---------- */
+function todoCard(day, compact){
+  const lines = linesFor(day), note = noteFor(day);
+  return `<div class="card td-card ${compact ? "td-compact" : ""}"><div class="td-head"><b>📋 ${compact ? `Day ${day}: your Hubstaff To-Do` : "Your Hubstaff To-Do for this day"}</b>
+      ${compact ? `<button class="btn btn-navy btn-sm" onclick="FTShadow.open(${day})">All ${DAYS().length} days</button>` : ""}</div>
+    ${lines.map((l, i) => `<div class="td-line"><code id="td_${day}_${i}">To-Do: ${e(l)}</code><button class="btn btn-ghost btn-sm" onclick="FTShadow.copy('td_${day}_${i}')">📋 Copy</button></div>`).join("")}
+    ${note ? `<p class="td-note">${e(note)}</p>` : ""}
+    ${!compact && isShadowDay(day) && videosFor(day).length ? `<div class="td-vids"><b>🎬 No buddy free? Watch these instead</b>
+      <ul>${videosFor(day).map(([t, u]) => `<li><a href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(t)} ↗</a></li>`).join("")}</ul></div>` : ""}
+    ${lines.length > 1 && /buddy’s name/.test(lines[1]) ? `<p class="td-note">Your trainer posts the buddy’s name in the GC — put it in place of “buddy’s name”.</p>` : ""}</div>`;
+}
+function logForm(day){
+  const log = logOf(day), ok = done(log), missing = FIELDS.filter(f => !filled(log, f)).map(f => f[1]);
+  return `<div class="card td-form"><div class="td-head"><b>👥 Your shadowing log · Day ${day}: ${e(SHADOW[day])} Role</b>
+      <span class="${ok ? "td-ok" : "td-part"}">${ok ? "✓ Logged" : log.at ? "Still to fill in: " + e(missing.join(", ")) : "Not logged yet"}</span></div>
+    <p class="fss-muted">Write this straight after the session — it takes the place of the TAM screenshot. There is no right answer: your trainer reads what you saw.</p>
+    <div class="td-grid">${FIELDS.map(f => `<label class="${f[5] ? "w" : ""}">${e(f[1])}
+      ${f[2] === "area" ? `<textarea id="sh_${f[0]}" rows="3" placeholder="${e(f[3])}">${e(log[f[0]] || "")}</textarea>`
+        : f[2] === "date" ? `<input type="date" id="sh_${f[0]}" value="${e(log[f[0]] || "")}">`
+        : `<input id="sh_${f[0]}" value="${e(log[f[0]] || "")}" placeholder="${e(f[3])}" autocomplete="off">`}</label>`).join("")}
+      <div class="w"><button class="btn btn-navy btn-sm" ${R.saving ? "disabled" : ""} onclick="FTShadow.save(${day})">${R.saving ? "Saving…" : "💾 Save this log"}</button></div></div></div>`;
+}
+/* THE DAY'S OWN WORK, AND ITS PROCESS QUESTIONS.
+   The Training Guide gives every one of the 16 days its activities, and the day decks say what they are;
+   this is the list a trainee works from, with the thing that opens each one. The Process Questions close
+   the day: each day discusses a lesson, and that lesson's answer sheet is linked here, on every day, so
+   they are never hunted for — the guide sits them on Days 1, 2, 3, 7, 10, 13 and 18, which the row says. */
+function workCard(day){
+  const NS = window.FTNextStep, D = window.FTDays && FTDays.of ? FTDays.of(day) : null;
+  if(!NS || !D) return "";
+  const daily = x => (x.at === "tool" && x.id === "skills") || x.kind === "Upskill";
+  const items = (NS.ordered ? NS.ordered(D) : (D.items || [])).filter(x => !NS.isPQ(x) && !daily(x));
+  const pq = NS.pqFor ? NS.pqFor(day) : [];
+  if(!items.length && !pq.length) return "";
+  return `<div class="card td-work"><div class="td-head"><b>🗂 Day ${day}: the day’s activities, in the guide’s order</b>
+      <span class="fss-muted">${items.length} ${items.length === 1 ? "activity" : "activities"}</span></div>
+    <ul class="td-steps">${items.map(x => { const go = NS.goFor(x), note = NS.noteFor(x);
+      return `<li class="td-step${go ? " on" : ""}"><span class="td-what"><b>${e(x.t)}</b><span>${e(x.kind)} · ${e(note)}</span></span>
+        ${go ? `<button class="btn btn-ghost btn-sm" type="button" onclick="${go}">Open →</button>` : ""}</li>`; }).join("")}
+      ${pq.map(p => `<li class="td-step td-pq${p.has ? " on" : ""}"><span class="td-what"><b>✍️ Process Questions: ${e(p.title)}</b>
+        <span>${p.has ? (p.onToday ? "Process questions · the guide runs them today, after the activities" : "Process questions · today’s lesson — answer them when the lesson is finished") : "Process questions · the guide has no sheet for this lesson"}</span></span>
+        ${p.has ? `<button class="btn btn-ghost btn-sm" type="button" onclick="${p.go}">Answer →</button>` : ""}</li>`).join("")}</ul></div>`;
+}
+function renderPage(){
+  if(!R.rec || !X.data){ load(); loadTodo(); return `<div class="card" style="padding:24px;">Loading…</div>`; }
+  const days = DAYS(), day = R.day && days.some(d => d.day === R.day) ? R.day : today();
+  R.day = day;
+  const d = days.find(x => x.day === day) || {role: ""};
+  return `<div class="td-hero"><p class="lp-eyebrow">Daily routine</p><h1>📋 The day’s Hubstaff To-Do</h1>
+      <p>Your Hubstaff To-Do for each day, in the guide’s exact wording.</p>
+      <div class="td-days">${days.map(x => `<button class="td-day ${x.day === day ? "on" : ""} ${isShadowDay(x.day) ? "sh" : ""}" title="${e(x.role)}" onclick="FTShadow.day(${x.day})">${x.day}${done(logOf(x.day)) ? " ✓" : ""}</button>`).join("")}</div></div>
+    <p class="td-which">Day ${day} · ${e(d.role)}${isShadowDay(day) ? ` · 👥 ${e(SHADOW[day])} Role shadowing` : ""}</p>
+    ${todoCard(day)}
+    ${workCard(day)}
+    ${isShadowDay(day) ? logForm(day) : ""}`;
+}
+window.EXTRA_ROUTE_VIEWS = (window.EXTRA_ROUTE_VIEWS || []).concat(["shadowing"]);
+window.EXTRA_ROUTE_LABELS = Object.assign({}, window.EXTRA_ROUTE_LABELS || {}, {shadowing: "Hubstaff To-Do"});
+const __render = window.render;
+window.render = function(){
+  if(state.view !== "shadowing") return __render.apply(this, arguments);
+  if(!state.traineeId){ state.view = "dashboard"; return __render.apply(this, arguments); }
+  load(); loadTodo();
+  const app = document.getElementById("app");
+  app.innerHTML = renderTopbar() + `<main class="main-td"><a class="back-link" onclick="goto('dashboard')">&larr; Back to the Dashboard</a>${renderPage()}</main>` + renderFooter();
+  try{ afterRender(); }catch(err){}
+};
+window.FTShadow = {
+  save: saveLog, shadowDays: SHADOW, lines: linesFor, videos: videosFor, done, state: () => R,
+  open(day){ if(day) R.day = Number(day); goto("shadowing"); },
+  day(n){ R.day = Number(n); render(); },
+  copy(id){
+    const el = document.getElementById(id); if(!el) return;
+    const text = el.innerText || el.textContent || "";
+    const ok = () => toast("📋 Copied — paste it into your Hubstaff To-Do.");
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(() => fallback(text, ok));
+    else fallback(text, ok);
+  },
+  reload: () => { X.at = 0; return Promise.all([load(true), loadTodo(true)]); }
+};
+function fallback(text, ok){
+  try{ const t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;left:-9999px";
+    document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); ok();
+  }catch(err){ toast("Couldn’t copy on this browser — select the line and copy it."); }
+}
+
+(function(){ const st = document.createElement("style"); st.id = "ft-todo"; st.textContent = `
+main.main-td{max-width:980px;margin:0 auto;padding:18px 20px 48px;display:flex;flex-direction:column;gap:12px;}
+.td-hero h1{margin:0 0 4px;} .td-hero p{margin:0;color:var(--ink-soft);max-width:76ch;}
+.td-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+.td-day{min-width:38px;border:1px solid var(--line,#d6d9e0);background:var(--card,#fff);color:var(--ink);border-radius:8px;padding:6px 8px;font:700 13px inherit;cursor:pointer;}
+.td-day.sh{border-color:var(--orange-deep,#B5651D);color:var(--orange-deep,#B5651D);} .td-day.on{background:var(--navy,#1F2A44);color:#fff;border-color:var(--navy,#1F2A44);}
+.td-which{margin:0;color:var(--ink-soft);font-weight:600;}
+.td-card,.td-form,.td-none{padding:14px 16px;} .td-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;}
+.td-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;}
+.td-line code{flex:1 1 320px;min-width:0;padding:8px 10px;border-radius:8px;background:#F3F5F9;color:#1F2A44;font:600 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word;}
+.td-note{margin:8px 0 0;color:var(--ink-soft);font-size:13px;}
+/* the day's activities, and the Process Questions that close it */
+.td-work{padding:14px 16px;}
+.td-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;}
+.td-step{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid #EEE9E0;}
+.td-step:first-child{border-top:0;}
+.td-what{display:flex;flex-direction:column;min-width:0;}
+.td-what b{font-size:14.5px;line-height:1.35;}
+.td-what span{font-size:12.5px;color:var(--ink-soft);}
+.td-step.on .td-what b{color:#1F5B39;}
+.td-pq{border-top:2px solid #E3D9CB;margin-top:4px;padding-top:9px;}
+.td-vids{margin-top:10px;padding:10px 12px;border-radius:8px;background:#F3F5F9;} .td-vids b{font-size:13.5px;}
+.td-vids ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px;} .td-vids a{font-weight:600;}
+.td-compact code{background:#EEF3FF;}
+.td-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:10px;}
+.td-grid label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px;font-weight:600;color:var(--ink-soft);} .td-grid label.w,.td-grid .w{grid-column:1/-1;}
+.td-grid input,.td-grid textarea{box-sizing:border-box;width:100%;min-width:0;font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line,#d6d9e0);border-radius:8px;background:var(--card,#fff);color:var(--ink);}
+.td-ok{color:#1E6B40;font-weight:700;} .td-part{color:#8A5A00;font-weight:700;}
+@media (max-width:720px){ .td-grid{grid-template-columns:1fr;} }
+`; document.head.appendChild(st); })();
+})();
