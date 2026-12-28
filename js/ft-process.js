@@ -147,7 +147,8 @@ const isTraineeHere = () => !!state.traineeId && !state.isAdmin;
 function assignedOn(set){ const x = sheet(set.id); if(!x.assignedOn && isTraineeHere()){ x.assignedOn = ptDay(); queueSave(); } return x.assignedOn || ptDay(); }
 // the folder's check: the sheet's file in the folder (named right first, else the earliest that looks like it)
 const FOLDER = {at:0, busy:false, error:"", files:null};
-async function checkFolder(force){
+async function checkFolder(){ return null; }   // (🧑‍💼 staff edition: no Drive folder to check)
+async function __checkFolderOff(force){
   if(!isTraineeHere() || FOLDER.busy || (!force && Date.now() - FOLDER.at < 120000)) return;
   FOLDER.busy = true; FOLDER.at = Date.now();
   try{ const r = await authFetch("/api/drive/answers", {}); const j = await r.json().catch(() => ({})); FOLDER.error = j.error || ""; FOLDER.files = j.files || null; }
@@ -225,10 +226,7 @@ function worksheetBox(set){
   const w = WORKSHEETS[set.file]; if(!w) return "";
   // (📤 Submit to my Drive Folder: the trainee picks the finished Word file, saved into their folder under the convention)
   return `<div class="fp-pdf fp-ws"><a class="btn btn-ghost btn-sm" href="${e(w.href)}" target="_blank" rel="noopener noreferrer" download>📝 ${e(w.t)} · ⬇ Download the Word file</a>
-    <p class="fp-pdf-rule"><span>Naming convention:</span> <code>${codeName(fileName(w))}</code></p>
-    <button class="btn btn-ghost btn-sm fp-ws-drive" type="button" onclick="this.nextElementSibling.click()">📤 Submit to my Drive Folder</button>
-    <input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden onchange="FTProcess.submitWorksheet('${e(set.file)}', this)">
-    <p class="fp-muted fp-ws-note">Fill it in, then 📤 Submit to my Drive Folder: it is saved to your Assessment and Activities Folder${FP.driveFolder ? ` (<a href="${e(FP.driveFolder)}" target="_blank" rel="noopener noreferrer">📁 open it</a>)` : ""}, named by the convention.</p></div>`;
+    <p class="fp-muted fp-ws-note">Fill it in while you listen: it is your own copy, nothing to hand in.</p></div>`;
 }
 async function submitWorksheet(file, input){
   const w = WORKSHEETS[file], f = input && input.files && input.files[0]; if(input) input.value = "";
@@ -253,9 +251,8 @@ async function submitWorksheet(file, input){
 // beside 📝 Submit for Grading: each file's naming convention and its 📄 Save PDF to my Folder, then its worksheet, if any
 function pdfBox(lesson, only){
   const sets = lessonFiles(lesson).filter(set => !only || set.file === only.file); if(!sets.length) return "";
-  return `<div class="fp-pdf">${sets.map(set => `<p class="fp-pdf-rule"><span>Naming convention:</span> <code>${codeName(fileName(set))}</code></p>`).join("")}
-    <button class="btn btn-ghost btn-sm fp-drive" type="button" onclick="FTProcess.savePdf(${Number(lesson)})">📄 Save PDF to my Folder</button>
-    <button class="btn btn-ghost btn-sm fp-dl" type="button" onclick="FTProcess.downloadPdf(${Number(lesson)})" title="The same PDF, downloaded to this computer: upload it to your Assessment and Activities Folder if saving to the folder doesn’t work">⬇ Download PDF</button></div>${sets.map(worksheetBox).join("")}`;
+  return `<div class="fp-pdf">${""}
+    <button class="btn btn-ghost btn-sm fp-dl" type="button" onclick="FTProcess.downloadPdf(${Number(lesson)})" title="Your answer sheet as a PDF, for your own records">⬇ Download PDF</button></div>${sets.map(worksheetBox).join("")}`;
 }
 // ⬇ Download PDF: the same answer sheet, as the same PDF under the same name, downloaded here (for when saving to the folder
 // doesn't work: the trainee uploads it to their Assessment and Activities Folder themselves). Each file of the lesson's page.
@@ -267,7 +264,7 @@ async function downloadPdf(lesson){
     if(!doc){ toast("Couldn't load the PDF tools — try again."); return; }
     doc.save(pdfName(set));
   }
-  toast(`⬇ Downloaded: ${sets.map(pdfName).join(", ")}. Upload it to your Assessment and Activities Folder.`);
+  toast(`⬇ Downloaded: ${sets.map(pdfName).join(", ")}.`);
 }
 async function savePdf(lesson){
   if(!isTraineeHere()){ toast("👁 Trainee view — a trainee saves their own answer sheet to their folder."); return; }
@@ -377,7 +374,7 @@ window.ftModuleStudied = moduleStudied;
 function lockedCard(title){
   return `<div class="card fp-set fp-locked"><div class="fp-head"><b>${e(title)}</b>
       <span class="fp-st st-none">🔒 Opens when you finish this module</span></div>
-      <p class="fp-muted fp-lockwhy">Work through the module's slides and press <b>📋 Classroom Activity</b> on the last one. It opens these questions, and takes you to the day's Activity deck.</p></div>`;
+      <p class="fp-muted fp-lockwhy">Work through the module's slides and press <b>📋 Lesson Activities</b> on the last one. It opens these questions, and takes you to the day's Activity deck.</p></div>`;
 }
 // A module's own page: its questions, its own Knowledge Check. Each module has its own PROCESS_SETS entry,
 // so "sets" is always one — the map()s below are left in place in case a future set ever spans two modules.
@@ -433,17 +430,16 @@ function moduleCard(lesson, after){   // after: a button beside 📝 Submit for 
   // (a module not finished yet: its locked note, and still its Submit — not yet pressable — and each sheet's naming convention)
   if(!qs.length){ const seen = new Set(), files = [...new Set(all.map(x => x.set))].filter(st => !seen.has(st.file) && seen.add(st.file));
     return lockedCard(title).replace(/<\/div>$/, `<div class="fp-actions"><button class="btn btn-navy btn-sm" type="button" disabled title="Opens when you finish this module">📝 Submit for Grading</button></div></div>
-      <div class="fp-pdf">${files.map(st => `<p class="fp-pdf-rule"><span>Naming convention:</span> <code>${codeName(fileName(st))}</code></p>`).join("")}
-      <button class="btn btn-ghost btn-sm" type="button" disabled title="Opens when you finish this module">📄 Save PDF to my Folder</button></div>`); }
+      `); }
   // (the count and status are the sheet on screen's — Day 1 shows one of its two sheets at a time — not the whole lesson's)
   const onScreen = shownSets(qs), sq = qs.filter(x => onScreen.includes(x.set));
   const done = sq.filter(x => has(((FP.data.sets[x.set.id] || {}).answers || [])[x.i])).length;
   // (the Knowledge Check's score is the module's own sheet's; on the 📖 Reading Task's page, the Reading Task's own score)
   const readOn = isReadPage(qs, onScreen), rr = readRec(lesson);
   const best = readOn ? (trainerScore(readReview(lesson)) != null ? trainerScore(readReview(lesson)) : rr && rr.attempts ? rr.best : null) : studied ? kcBest(lesson) : null, prog = (state.progress || {})[lesson] || {};
-  const st = readOn ? (rr && rr.attempts ? {k:"done", t:"Graded"} : done === sq.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"}) : prog.done && studied ? {k:"done", t:"Passed"} : done === sq.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"};
+  const st = readOn ? (rr && rr.attempts ? {k:"done", t:"Graded"} : done === sq.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"}) : prog.done && studied ? {k:"done", t:"Finished"} : done === sq.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"};
   return `<div class="card fp-set">
-    <div class="fp-head"><b>${e(title)}</b><span class="fp-count">${done} of ${sq.length} answered</span><span class="fp-st st-${st.k}">${e(st.t)}</span>${best != null ? `<span class="fp-st st-done">📎 ${readOn ? "Reading Task" : "Knowledge Check"} · not scored</span>` : ""}</div>
+    <div class="fp-head"><b>${e(title)}</b><span class="fp-count">${done} of ${sq.length} answered</span><span class="fp-st st-${st.k}">${e(st.t)}</span>${best != null ? `<span class="fp-st st-done">${readOn ? "Reading Task" : "Knowledge Check"} · best ${num(best)}%</span>` : ""}</div>
     <div class="fp-body">
       ${bySheet(qs, x => `<li value="${x.i+1}"><div class="fp-q">${e(x.q)}</div>
         <textarea rows="4" placeholder="Your answer, in complete sentences." ${studied && onScreen.includes(x.set) && kcLeft(lesson, readOn) <= 0 ? "readonly" : ""} oninput="FTProcess.set('${x.set.id}',${x.i},this.value)">${e(((FP.data.sets[x.set.id] || {}).answers || [])[x.i] || "")}</textarea></li>`)}
@@ -455,7 +451,7 @@ function moduleCard(lesson, after){   // after: a button beside 📝 Submit for 
               return `<button class="btn btn-navy btn-sm" type="button" onclick="FTProcess.submitOpen('${st.id}')">${sub ? "🔁 Submit again" : "📝 Submit"} · ${e(st.title)}</button>${sub ? `<span class="fp-st st-done">✓ Submitted ${e(new Date(sub).toLocaleDateString())}</span>` : ""}`; }).join("")}
         ${after || ""}
       </div>
-      ${studied ? "" : `<p class="fp-muted fp-lockwhy">🔒 The rest of this module's questions open when you finish the module (📋 Classroom Activity on its last slide). Submit these answers now and 📄 Save PDF to my Folder under the naming convention below; they are graded with the module's other questions then.</p>`}
+      ${studied ? "" : `<p class="fp-muted fp-lockwhy">🔒 The rest of this module's questions open when you finish the module (📋 Lesson Activities on its last slide). Submit these answers now; they are graded with the module's other questions then.</p>`}
     </div></div>
     ${pdfBox(lesson, onScreen.length === 1 && sets.length > 1 ? onScreen[0] : null)}
     ${kcSave(qs)}`;
@@ -470,10 +466,10 @@ function moduleRow(lesson){
   if(!qs.length) return lockedCard(title);
   const done = qs.filter(x => has(((FP.data.sets[x.set.id] || {}).answers || [])[x.i])).length;
   const best = studied ? kcBest(lesson) : null, prog = (state.progress || {})[lesson] || {};
-  const st = prog.done ? {k:"done", t:"Passed"} : done === qs.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"};
+  const st = prog.done ? {k:"done", t:"Finished"} : done === qs.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"};
   return `<button type="button" class="card fp-row" onclick="FTProcess.openLesson(${lesson}, true)">
     <span class="fp-row-main"><b>${e(title)}</b><span class="fp-muted">${done} of ${qs.length} answered</span></span>
-    <span class="fp-row-pills"><span class="fp-st st-${st.k}">${e(st.t)}</span>${best != null ? `<span class="fp-st st-done">📎 Knowledge Check · not scored</span>` : ""}</span>
+    <span class="fp-row-pills"><span class="fp-st st-${st.k}">${e(st.t)}</span>${best != null ? `<span class="fp-st st-done">Knowledge Check · best ${num(best)}%</span>` : ""}</span>
   </button>`;
 }
 
@@ -507,7 +503,7 @@ function worksheetCard(lesson){
   const g = WSG.id === state.traineeId ? WSG.g[w.key] : null, pct = g && isFinite(Number(g.pct)) ? Math.round(Number(g.pct)) : null;
   const grade = state.isAdmin ? `<p class="fp-ws-g">Trainers grade it on the trainee's 📋 Batch Sheet card (📦 Intake Packet → 📝 Intake Worksheet).</p>`
     : pct != null ? `<p class="fp-ws-g ok">✓ Graded: <b>${pct}%</b>${g.comment ? ` · “${e(g.comment)}”` : ""}</p>`
-    : `<p class="fp-ws-g">Your trainer grades your understanding and critical thinking, according to the intake documents, once you submit it. Your score shows here.</p>`;
+    : `<p class="fp-ws-g">It is graded as soon as you submit it, on your understanding of each document. Your score shows here.</p>`;
   return `<div class="card fp-set fp-assess fp-ws"><div class="fp-head"><b>📄 ${e(w.t)}</b><span class="fp-count">Part of this Knowledge Check: answer it here, then submit</span></div>
     <div class="fp-body">
       <div class="ftis-wsub"></div>
@@ -576,11 +572,11 @@ function renderPage(){
   if(lesson) return `<div class="fp-hero">${backBtn ? "" : `<button class="btn btn-ghost btn-sm" type="button" onclick="goto('process')">← Back to Process Questions</button>`}
       ${window.FTKCGames ? `<button class="btn btn-navy btn-sm" type="button" onclick="FTKCGames.open(${Number(lesson)})">🎮 Review with the Knowledge Games</button>` : ""}
       <h1>✍️ ${e(ftName(lesson))}</h1>
-      <p>Answer every question in complete sentences, then <b>📝 Submit for Grading</b>: each answer is scored in your facilitator's own feedback style, and your trainer adds their review. Your answers save as you type. Then <b>📄 Save PDF to my Folder</b> before the end of your shift: your answer sheet is saved as a PDF in your Assessment and Activities Folder, named by its convention. <span class="fp-save" id="fpSave"></span></p></div>
+      <p>Answer every question in complete sentences, then <b>📝 Submit for Grading</b>: each answer is scored right away, with feedback. Submit again any time: your best score counts. Your answers save as you type. <span class="fp-save" id="fpSave"></span></p></div>
     ${state.isAdmin && !state.adminPreview && window.ftPq && (ftPq.of(lesson) || {}).breakout ? `<div class="card fp-set"><div class="fp-body">${FTPqGroup.adminHtml(lesson)}</div></div>` : ""}
     ${assessCard(lesson)}${assessBack}${worksheetCard(lesson)}${moduleCard(lesson, backBtn)}`;
   return `<div class="fp-hero"><h1>✍️ Knowledge Check</h1>
-      <p>One set of questions per module, and each set is that module's Knowledge Check. A module's questions open when you finish the module — press <b>📋 Classroom Activity</b> on the module's last slide, do the day's activities, then answer them here. Each answer sheet is also saved in your Assessment and Activities Folder that day: the platform finds it there and checks its name and when it was saved.</p></div>
+      <p>One set of questions per module, and each set is that module's Knowledge Check. A module's questions open when you finish the module — press <b>📋 Lesson Activities</b> on the module's last slide, do the day's activities, then answer them here.</p></div>
     <div class="fp-index">${DAYS.filter(d => kcQuestionsFor(d.id).length).map(d => moduleRow(d.id)).join("")}</div>`;
 }
 
@@ -965,21 +961,17 @@ const trainerScore = r => r && r.score != null && r.score !== "" && isFinite(Num
    worker.js holds a trainee's process:<id> to the same count, so a new attempt past it is never saved. A grading that
    fails (the AI didn't answer) isn't an attempt. */
 const retryKey = (id, read) => (read ? "read" : "") + id;
-const kcAllowed = (rv, id, read) => 1 + Math.max(0, Math.floor(Number(((rv && rv.retries) || {})[retryKey(id, read)]) || 0));
+const kcAllowed = () => Infinity;   // (staff edition: retakes are open; the best score stands. worker.js holds the same rule)
 const myAllowed = (id, read) => kcAllowed(KR.id === state.traineeId ? KR.data : null, id, read);
 const kcUsed = (id, read) => { const r = read ? readRec(id) : kcRec(id); return (r && r.attempts) || 0; };
 const kcLeft = (id, read) => myAllowed(id, read) - kcUsed(id, read);
 // the Knowledge Check page's button (Submit, once; a retry the trainer granted; or ✓ Taken) and the line under it
 function kcButton(id, read){
-  const used = kcUsed(id, read), all = myAllowed(id, read);
-  return (used >= all ? `<button class="btn btn-navy" id="kcSubmit" type="button" disabled>✓ Taken · ${used} of ${all} attempt${all === 1 ? "" : "s"} used</button>`
-    : `<button class="btn btn-navy" id="kcSubmit" type="button" onclick="FTKc.submit(${id})">${used ? "🔁 Retry granted by your trainer: Submit for Grading" : "Submit for Grading"}</button>`) + `<span class="fp-save" id="fpSave"></span>`;
+  return `<button class="btn btn-navy" id="kcSubmit" type="button" onclick="FTKc.submit(${id})">${kcUsed(id, read) ? "🔁 Submit again for grading" : "Submit for Grading"}</button><span class="fp-save" id="fpSave"></span>`;
 }
 function kcNote(id, read){
-  const used = kcUsed(id, read), all = myAllowed(id, read), what = read ? "Reading Task" : "Knowledge Check";
-  return `<p class="fp-muted kc-once">🔒 ${used >= all ? `You've taken this ${what}: it is taken once. If a technical problem affected your attempt, ask your trainer: they can grant a retry.`
-    : used ? "Your trainer granted a retry: it is one more attempt, so submit when every answer is final."
-    : `You take this ${what} once: submit when every answer is final. (If a technical problem affects it, your trainer can grant a retry.)`}</p>`;
+  const used = kcUsed(id, read);
+  return `<p class="fp-muted kc-once">${used ? `${used} attempt${used === 1 ? "" : "s"} so far. ` : ""}Graded automatically. You can improve your answers and submit again; your best score counts.</p>`;
 }
 // The lesson's Knowledge Check score: the trainer's when they gave one, else the best graded attempt.
 function kcBest(id){ const t = trainerScore(kcReview(id)); if(t != null) return t; const r = kcRec(id); return r && r.attempts ? r.best : null; }
@@ -1039,13 +1031,13 @@ function kcReport(id, r){
   const tier = gradeTierFor(r.pct), color = GRADE_TIER_COLOR[tier] || "var(--ink-soft)", qs = kcQuestionsFor(id);
   return `<div class="eval-report kc-report">
     <div class="eval-report-header">
-      <div class="eval-score-ring" style="--ring-color:var(--navy);"><span>📎</span></div>
-      <div><div class="eval-tier" style="color:${color};">📎 feedback only</div>
-        <div class="eval-subscore-row">${(r.items||[]).map(it=>`<span>Q${num(it.i)+1} ✓</span>`).join("")}</div></div>
+      <div class="eval-score-ring" style="--ring-color:${color};"><span>${num(r.pct)}%</span></div>
+      <div><div class="eval-tier" style="color:${color};">${e(tier)}</div>
+        <div class="eval-subscore-row">${(r.items||[]).map(it=>`<span>Q${num(it.i)+1} · ${num(it.score)}/10</span>`).join("")}</div></div>
     </div>
     ${mindsetNote(r.pct)}
     ${r.summary ? `<div class="eval-section"><b>Overall</b><p style="margin:4px 0 0;">${e(r.summary)}</p></div>` : ""}
-    <p class="fp-muted" style="margin:8px 0 0;">Graded ${e(new Date(r.at).toLocaleString())} · ${qs.length} question${qs.length===1?"":"s"} · feedback is under each answer below.</p>
+    <p class="fp-muted" style="margin:8px 0 0;">Graded ${e(new Date(r.at).toLocaleString())} · ${(r.items||[]).length} question${(r.items||[]).length===1?"":"s"} · feedback is under each answer below.</p>
   </div>`;
 }
 // A lesson with process questions is finished on this page, not on the lesson itself. Until now that
@@ -1057,7 +1049,7 @@ function renderKc(){
   const back = `<a class="back-link" onclick="goto('modules')">&larr; Back to Dashboard</a>`;
   if(!d || !qs.length) return `${back}<div class="card" style="padding:28px;">This lesson has no Knowledge Check.</div>`;
   const intro = `<p class="eyebrow">Knowledge Check</p><h1>${e(d.title)}</h1>
-    <p>Answer each process question in complete sentences. Each answer is scored out of 10 for accuracy, depth and clarity, with feedback written the way your facilitator gives it; the Knowledge Check is for reference (📎): it isn’t scored or counted, and submitting it finishes the lesson. It is taken <b>once</b>, so submit when every answer is final; your trainer adds their own review (and can grant a retry if a technical problem affects your attempt).</p>`;
+    <p>Answer each process question in complete sentences. Each answer is scored out of 10 for accuracy, depth and clarity, with feedback. A graded Knowledge Check finishes the lesson; aim for 70% or more. You can take it again as often as you like: your best score counts.</p>`;
   if(state.isAdmin && !state.adminPreview) return `${back}<div class="kc-hero">${intro}</div>
     <div class="card kc-card">${bySheet(qs, x=>`<li value="${x.i+1}"><div class="fp-q">${e(x.q)}</div></li>`)}
     <p class="fp-muted">Trainees take this Knowledge Check. Their scores, and your review of each one, are under ✍️ Knowledge Check in the top bar.</p></div>`;
@@ -1220,7 +1212,7 @@ window.FTKc = {
       await storeSet("day-progress", state.progress);
       try{ syncToLedger(); }catch(err){}
       KC.shown[sk] = r;
-      toast(`✓ Submitted · ${ftName(id)} finished. Read the feedback under each answer; your trainer reviews it too.`);
+      toast(`✓ Submitted · ${ftName(id)} finished. Read the feedback under each answer`);
     }catch(err){
       toast((err && err.message) ? "Couldn't grade your answers: " + err.message : "Couldn't grade your answers. Please try again.");
     }finally{

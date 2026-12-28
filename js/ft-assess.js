@@ -229,11 +229,10 @@ root.FTAssess = {
     if(state.traineeId && A.id !== state.traineeId) return `<div class="card fp-set fa-form"><p class="fa-muted">${A.failAt ? "Couldn’t load your answers just now. Trying again…" : "Loading your answers…"}</p></div>`;
     const g = graded(doc);
     return `<div class="card fp-set fa-form">${f.intro ? `<section class="fa-part fa-intro">${f.intro}</section>` : ""}${f.parts.map(p => partHtml(doc, p)).join("")}
-      <div class="fa-foot">${g ? `<p class="fa-done">✓ Graded ${e(g.when || "")}${g.pending ? " · your trainer grades the essays" : ""}. Your score is on 🏅 My Performance. You can correct your answers and submit again.</p>` : `<p class="fa-muted">Your answers save as you type.</p>`}
+      <div class="fa-foot">${g ? `<p class="fa-done">✓ Graded ${e(g.when || "")}${g.pending ? " · some answers couldn’t be graded" : ""}. Your score is on 🏅 My Scores. You can correct your answers and submit again.</p>` : `<p class="fa-muted">Your answers save as you type.</p>`}
         <button type="button" class="btn btn-primary fa-submit" onclick="FTAssess.submit('${doc}')"${A.sending ? " disabled" : ""}>${A.sending ? "Grading…" : "📝 Submit for Grading"}</button></div>
-      <div class="fp-pdf"><p class="fp-pdf-rule"><span>Naming convention:</span> <code>${codeName(fileName(doc))}</code></p>
-        <button class="btn btn-ghost btn-sm fa-drive" type="button" onclick="FTAssess.savePdf('${doc}')"${A.saving ? " disabled" : ""}>${A.saving ? "Saving the PDF…" : "📄 Save PDF to my Folder"}</button>
-        <button class="btn btn-ghost btn-sm fa-dl" type="button" onclick="FTAssess.downloadPdf('${doc}')" title="The same PDF, downloaded to this computer: upload it to your Assessment and Activities Folder if saving to the folder doesn’t work">⬇ Download PDF</button></div></div>`;
+      <div class="fp-pdf">
+        <button class="btn btn-ghost btn-sm fa-dl" type="button" onclick="FTAssess.downloadPdf('${doc}')" title="Your answers as a PDF, for your own records">⬇ Download PDF</button></div></div>`;
   },
   set(doc, id, v){
     if(!state.traineeId || A.id !== state.traineeId) return;   // (not read yet: see load)
@@ -251,7 +250,7 @@ root.FTAssess = {
     A.sending = true; render();
     try{
       await post(doc);
-      toast("✓ Submitted for grading. Your score is on 🏅 My Performance.");
+      toast("✓ Submitted for grading. Your score is on 🏅 My Scores.");
     }catch(err){ toast(err.message && !/^(save|send)$/.test(err.message) ? err.message : "Couldn’t submit. Check your connection and try again."); }
     A.sending = false; render();
   },
@@ -261,7 +260,7 @@ root.FTAssess = {
     if(!Object.values(answers(doc)).some(x => String(x).trim())){ toast("Answer the assessment first, then ⬇ Download PDF."); return; }
     const pdf = await answersPdf(doc), name = fileName(doc) + ".pdf";
     if(!pdf){ toast("Couldn't load the PDF tools — try again."); return; }
-    pdf.save(name); toast(`⬇ Downloaded: ${name}. Upload it to your Assessment and Activities Folder.`);
+    pdf.save(name); toast(`⬇ Downloaded: ${name}.`);
   },
   async savePdf(doc){
     if(!FORMS[doc] || A.saving) return;

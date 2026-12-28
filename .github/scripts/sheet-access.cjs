@@ -40,7 +40,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const all = await call('/api/storage/list', { prefix: 'trainee:' }, admin);
   if (((all.body && all.body.keys) || []).length < 2) fail('the trainer was not given the list of trainees');
   // a trainee can't move another trainee's batch
-  const bobRec = JSON.parse(store.get('ft:trainee:' + bob.id) || store.get('trainee:' + bob.id) || '{}');
+  const bobRec = JSON.parse(store.get('ftstaff:trainee:' + bob.id) || store.get('trainee:' + bob.id) || '{}');
   const w = await call('/api/storage/set', { key: 'trainee:' + bob.id, value: JSON.stringify(Object.assign({}, bobRec, { batch: 'B010101', batchMovedBy: 'trainer' })) }, ann.token);
   const bobNow = JSON.parse((await call('/api/storage/get', { key: 'trainee:' + bob.id }, admin)).body.value || '{}');
   if (w.status === 200 && bobNow.batch !== 'B103026') fail(`a trainee moved another trainee's batch: ${bobNow.batch}`);

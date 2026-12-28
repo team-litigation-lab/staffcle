@@ -22,7 +22,7 @@ const failures = []; const fail = (m) => failures.push(m);
         LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
             list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) },
         ASSETS: { fetch: async () => new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } }) } };
-    const put = (k, v) => store.set('ft:' + k, JSON.stringify(v));
+    const put = (k, v) => store.set('ftstaff:' + k, JSON.stringify(v));
     put('trainee:' + ana, { id: ana, name: 'Ana Cruz', batch: B, approved: true });
     put('trainee:' + ben, { id: ben, name: 'Ben Diaz', batch: B, approved: true });
     put('trainee:old-ana--b090126', { id: 'old-ana--b090126', name: 'Ana Cruz', batch: 'B090126', approved: true });
@@ -95,7 +95,7 @@ const failures = []; const fail = (m) => failures.push(m);
 
     // 🔗 the batch
     const r = (await call('/api/drive/autolink', { batch: B }, admin)).body || {};
-    const get = (k) => JSON.parse(store.get('ft:' + k) || 'null') || {};
+    const get = (k) => JSON.parse(store.get('ftstaff:' + k) || 'null') || {};
     const A = get('drive:' + ana), Bn = get('drive:' + ben);
     const want = { tracker: 'https://docs.google.com/spreadsheets/d/' + id25('anaTracker') + '/edit', tam: 'https://docs.google.com/document/d/' + id25('anaTam') + '/edit',
         monitor: 'https://docs.google.com/document/d/' + id25('anaMonitor') + '/edit', typing: 'https://drive.google.com/drive/folders/' + id25('anaTyping'),
@@ -105,9 +105,9 @@ const failures = []; const fail = (m) => failures.push(m);
     if (!A.auto || !A.auto.tracker || A.startDate !== '2026-10-30') fail(`Ana's links weren't marked as auto-linked, or her start date isn't the batch's: ${JSON.stringify(A)}`);
     if (Bn.tracker !== benOwn) fail(`Ben's own ✓ tracker link was replaced: ${Bn.tracker}`);
     if (Bn.monitor !== 'https://docs.google.com/document/d/' + id25('benMonitor') + '/edit') fail(`Ben's Monitoring Sheet wasn't found by its name: ${Bn.monitor}`);
-    if (Object.values(store).length && [...store.keys()].some(k => k.startsWith('ft:drive:') && store.get(k).includes(id25('template')))) fail('the blank template was linked to someone');
-    if ([...store.keys()].some(k => k.startsWith('ft:drive:') && store.get(k).includes(id25('stranger')))) fail('a file naming no one of the batch was linked');
-    if ([...store.keys()].some(k => k.startsWith('ft:drive:') && store.get(k).includes(id25('otherBatch')))) fail("another batch's file was linked");
+    if (Object.values(store).length && [...store.keys()].some(k => k.startsWith('ftstaff:drive:') && store.get(k).includes(id25('template')))) fail('the blank template was linked to someone');
+    if ([...store.keys()].some(k => k.startsWith('ftstaff:drive:') && store.get(k).includes(id25('stranger')))) fail('a file naming no one of the batch was linked');
+    if ([...store.keys()].some(k => k.startsWith('ftstaff:drive:') && store.get(k).includes(id25('otherBatch')))) fail("another batch's file was linked");
     if (get('drive:old-ana--b090126').tracker) fail("a trainee of another batch got this batch's links");
     if (!(r.missing || {})[ben] || !r.missing[ben].includes('tam')) fail(`Ben's missing links aren't reported: ${JSON.stringify(r.missing)}`);
     // 🔎 what wasn't found in Drive is kept for the Batch Sheet to say exactly (Ben has no TAM in his Drive)

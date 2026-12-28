@@ -63,7 +63,7 @@ function coreChecks() {
 
 async function workerChecks({ perfect, practice }) {
   const worker = (await import(pathToFileURL(path.join(process.cwd(), 'worker.js')).href)).default;
-  const store = new Map([['ft:trainee:ana-cruz--b1', JSON.stringify({ id: 'ana-cruz--b1', name: 'Ana Cruz', batch: 'B1', approved: true })]]);
+  const store = new Map([['ftstaff:trainee:ana-cruz--b1', JSON.stringify({ id: 'ana-cruz--b1', name: 'Ana Cruz', batch: 'B1', approved: true })]]);
   const hooks = []; const realFetch = global.fetch;
   global.fetch = async (url, init) => { if (String(url).startsWith('https://hooks.test/')) { hooks.push({ url, init }); return new Response('ok'); } return realFetch(url, init); };
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off', CALWEEK_WEBHOOK_URL: 'https://hooks.test/calweek', CALWEEK_WEBHOOK_SECRET: 'whsec',
@@ -76,8 +76,8 @@ async function workerChecks({ perfect, practice }) {
   if (now.status !== 200 || typeof now.body.now !== 'number' || !now.body.current || now.body.next.monday !== C.nextWeek(now.body.now).monday) fail(`/api/calweek/now: ${JSON.stringify(now)}`);
   const saved = await call('/api/calweek/save', { events: perfect, id: 'ben-diaz--b1' }, t);
   if (saved.status !== 200 || saved.body.review.pct !== 100) fail(`a trainee can't save the perfect week: ${JSON.stringify(saved.body && saved.body.review && saved.body.review.pct)}`);
-  if (store.has('ft:calweek:ben-diaz--b1')) fail('a trainee saved into another trainee\'s record by naming them');
-  const rec = JSON.parse(store.get('ft:calweek:ana-cruz--b1') || 'null');
+  if (store.has('ftstaff:calweek:ben-diaz--b1')) fail('a trainee saved into another trainee\'s record by naming them');
+  const rec = JSON.parse(store.get('ftstaff:calweek:ana-cruz--b1') || 'null');
   if (!rec || rec.anchor !== now.body.next.monday || rec.events.some(x => x.w !== 1 || 'date' in x || 'startUtc' in x)) fail(`the record keeps dates, not offsets: ${JSON.stringify(rec)}`);
   // the stored offsets are re-placed on next week whenever they are read
   if (saved.body.placed[0].at.monday !== now.body.next.monday) fail('the saved bookings are not placed on next week');
@@ -105,18 +105,18 @@ async function workerChecks({ perfect, practice }) {
   global.fetch = async (url, init) => { if (String(url).startsWith('https://hooks.test/')) { hooks.push({ url, init }); return new Response('ok'); } return realFetch(url, init); };
 
   // 🧪 VA Practice Only: its own record and week, checked but never sent, listed or webhooked
-  const before = store.get('ft:calweek:ana-cruz--b1'), hooksBefore = hooks.length;
+  const before = store.get('ftstaff:calweek:ana-cruz--b1'), hooksBefore = hooks.length;
   const ps = await call('/api/calpractice/save', { events: practice }, t); await Promise.all(waits);
   if (ps.status !== 200 || ps.body.review.pct !== 100 || ps.body.record.activity !== 'std-calpractice') fail(`practice save: ${JSON.stringify(ps.body && ps.body.review && ps.body.review.pct)}`);
-  if (!store.has('ft:calpractice:ana-cruz--b1') || store.get('ft:calweek:ana-cruz--b1') !== before) fail('practice wrote outside its own record');
+  if (!store.has('ftstaff:calpractice:ana-cruz--b1') || store.get('ftstaff:calweek:ana-cruz--b1') !== before) fail('practice wrote outside its own record');
   if (hooks.length !== hooksBefore) fail('a practice save sent the webhook');
   if ((await call('/api/calpractice/save', { events: practice, submit: true }, t)).status !== 400) fail('practice was submitted to the trainer');
   if ((await call('/api/calpractice/list', { ids: ['ana-cruz--b1'] }, at)).status !== 404) fail('practice has a trainer list');
   if ((await call('/api/storage/set', { key: 'calpractice:ana-cruz--b1', value: '{}' }, t)).status === 200) fail('a trainee wrote calpractice:<id> around the controller');
   if ((await call('/api/calweek/reset', {}, t)).status !== 404) fail('the graded activity can be reset');
-  if ((await call('/api/calpractice/save', { events: practice, id: 'ben-diaz--b1' }, t)) && store.has('ft:calpractice:ben-diaz--b1')) fail('a trainee wrote another trainee\'s practice');
+  if ((await call('/api/calpractice/save', { events: practice, id: 'ben-diaz--b1' }, t)) && store.has('ftstaff:calpractice:ben-diaz--b1')) fail('a trainee wrote another trainee\'s practice');
   const rs = await call('/api/calpractice/reset', {}, t);
-  if (rs.status !== 200 || store.has('ft:calpractice:ana-cruz--b1') || rs.body.record !== null || store.get('ft:calweek:ana-cruz--b1') !== before) fail('↺ Start over did not clear practice alone');
+  if (rs.status !== 200 || store.has('ftstaff:calpractice:ana-cruz--b1') || rs.body.record !== null || store.get('ftstaff:calweek:ana-cruz--b1') !== before) fail('↺ Start over did not clear practice alone');
   global.fetch = realFetch;
 }
 
@@ -156,8 +156,8 @@ async function workerChecks({ perfect, practice }) {
   if (b.mine !== 1 || !b.ok) fail(`the booking isn't on next week's grid, checked: ${JSON.stringify(b)}`);
 
   // Day 6 links to it (the Attorney Calendar Management Activity's day since #649): the dashboard's day item and its slide
-  const day6 = await page.evaluate(() => (FTDays.of(6) || {}).items.map(i => i.id || ''));
-  if (!day6.includes('calweek')) fail(`Day 6 doesn't list the Calendaring Activity: ${JSON.stringify(day6)}`);
+  const day6 = await page.evaluate(() => (FTDays.of(5) || {}).items.map(i => i.id || ''));
+  if (!day6.includes('calweek')) fail(`Day 5 doesn't list the Calendaring Activity: ${JSON.stringify(day6)}`);
   await page.evaluate(() => FTCalWeek.attorneyActivity()); await page.waitForTimeout(1500);
   // (the activity's own page opens: its instructions and items beside the Portal's calendar)
   const slide = await page.evaluate(() => ({ view: state.view, items: document.querySelectorAll('main.main-ca .ftdd-cal-item').length }));

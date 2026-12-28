@@ -24,13 +24,13 @@ const failures = []; const fail = (m) => failures.push(m);
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off',
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
       list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
-  store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Dee Grade', batch: 'B110226', approved: true }));
-  store.set('ft:drive:' + id, JSON.stringify({ tracker: 'https://docs.google.com/spreadsheets/d/' + 'a'.repeat(30) + '/edit', monitor: 'https://docs.google.com/document/d/' + 'b'.repeat(30) + '/edit', days: {} }));
+  store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Dee Grade', batch: 'B110226', approved: true }));
+  store.set('ftstaff:drive:' + id, JSON.stringify({ tracker: 'https://docs.google.com/spreadsheets/d/' + 'a'.repeat(30) + '/edit', monitor: 'https://docs.google.com/document/d/' + 'b'.repeat(30) + '/edit', days: {} }));
   const excerpt = '- LSH-TRAINING | Reception Training Day 2 | status: Ongoing\n  Daily Note: Practiced the call flow with Mara; took 3 mock calls, missed the callback number once — will repeat the verification step tomorrow.';
   const entry = { topic: 'Reception Training Day 2', date: D, pct: 75, takeaways: 5, questions: 1, text: 'Date: 11/03/2026\nTakeaways\n1. Verify the caller before giving any detail\n2. ...', checks: [{ label: 'Date', ok: true }, { label: '5 takeaways', ok: true }, { label: 'Questions', ok: true }, { label: 'Understanding rated', ok: false }] };
   const rv = () => ({ days: { [D]: { date: D, pct: 50, rules: [{ id: 'daily-notes', label: 'Daily Notes filled in', pass: false, pct: 50, detail: '1 of 2' }], excerpt, source: 'drive' } },
     monitor: { entries: [entry, { topic: 'Reception Training Day 3', date: '2026-11-05', pct: 100, text: 'SHOULD NOT BE SENT', checks: [] }], checkedAt: D + 'T20:00:00Z' } });
-  store.set('ft:trackerreview:' + id, JSON.stringify(rv()));
+  store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv()));
 
   let calls = 0; const prompts = []; let midWrite = null;
   globalThis.fetch = async (url, init = {}) => {
@@ -52,7 +52,7 @@ const failures = []; const fail = (m) => failures.push(m);
     return { status: res.status, body: await res.json().catch(() => null) };
   };
   const admin = (await call('/api/auth/admin', { passphrase: 'ci-pass' })).body.token;
-  const day = () => (JSON.parse(store.get('ft:trackerreview:' + id)).compliance || {})[D] || {};
+  const day = () => (JSON.parse(store.get('ftstaff:trackerreview:' + id)).compliance || {})[D] || {};
 
   // 1. with the AI: each sheet's part is its grade of the day's input
   env.ANTHROPIC_API_KEY = 'ci-key';
@@ -70,12 +70,12 @@ const failures = []; const fail = (m) => failures.push(m);
   await call('/api/eod/grade', { id, date: D, score: 90 }, admin);
   if (calls !== 2) fail(`the same day's entries were graded again (${calls} AI requests)`);
   // 3. a changed entry is
-  { const r = JSON.parse(store.get('ft:trackerreview:' + id)); r.days[D].excerpt += '\n- ADMIN | Filed the call log | status: Completed'; store.set('ft:trackerreview:' + id, JSON.stringify(r)); }
+  { const r = JSON.parse(store.get('ftstaff:trackerreview:' + id)); r.days[D].excerpt += '\n- ADMIN | Filed the call log | status: Completed'; store.set('ftstaff:trackerreview:' + id, JSON.stringify(r)); }
   await call('/api/eod/grade', { id, date: D, score: 90 }, admin);
   if (calls !== 3) fail(`a changed tracker day wasn't graded again (${calls} AI requests)`);
   // 4. without the AI: the checks' score stands
   delete env.ANTHROPIC_API_KEY;
-  store.set('ft:trackerreview:' + id, JSON.stringify(rv()));
+  store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv()));
   await call('/api/eod/grade', { id, date: D, score: 80 }, admin);
   { const P = day().parts || {}; if (P.tracker !== 50 || P.monitor !== 75) fail(`without the AI the checks' scores don't stand: ${JSON.stringify(P)}`); }
 
@@ -89,10 +89,10 @@ const failures = []; const fail = (m) => failures.push(m);
     if ((await call('/api/compliance/today', { ids: [id] })).status < 400) fail('a request without a trainer\'s sign-in worked out today\'s compliance'); }
   // 7. 🔒 what another request saved to the record while the day was being graded (a trainer's 🌱 PDP) isn't overwritten
   env.ANTHROPIC_API_KEY = 'ci-key';
-  store.set('ft:trackerreview:' + id, JSON.stringify(rv()));
-  midWrite = () => { const r = JSON.parse(store.get('ft:trackerreview:' + id)); r.pdp = { w1: { score: 4, by: 'Trainer' } }; store.set('ft:trackerreview:' + id, JSON.stringify(r)); };
+  store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv()));
+  midWrite = () => { const r = JSON.parse(store.get('ftstaff:trackerreview:' + id)); r.pdp = { w1: { score: 4, by: 'Trainer' } }; store.set('ftstaff:trackerreview:' + id, JSON.stringify(r)); };
   await call('/api/eod/grade', { id, date: D, score: 80 }, admin);
-  { const r = JSON.parse(store.get('ft:trackerreview:' + id));
+  { const r = JSON.parse(store.get('ftstaff:trackerreview:' + id));
     if (!r.pdp || !r.pdp.w1 || r.pdp.w1.score !== 4) fail(`a write made while the day was being graded was lost: ${JSON.stringify(r.pdp)}`);
     if (!((r.compliance || {})[D] || {}).parts) fail('the day\'s compliance wasn\'t saved with the other request\'s write kept'); }
   if (failures.length) { console.error('Day AI grade test FAILED:\n- ' + failures.join('\n- ')); process.exit(1); }

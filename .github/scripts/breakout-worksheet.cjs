@@ -15,10 +15,10 @@ const failures = []; const fail = (m) => failures.push(m);
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off',
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
       list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
-  store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Bea Break', batch: 'B9', approved: true }));
+  store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Bea Break', batch: 'B9', approved: true }));
   const answers = { q1: 'Police report shows fault; photos show damage; medical records show the injuries; bills show the cost.', q2: 'Retainer, client info sheet, HIPAA authorization, accident questionnaire.',
     q3: 'Everything after it relies on it; a wrong claim number delays the LOR.', q4: 'Empathy, verifying spelling, logging it in the CMS at once.', q5: 'Get the date, place and police agency and request the report.' };
-  store.set('ft:assess:' + id, JSON.stringify({ v: 1, docs: { 'breakout-d7': { answers, updatedAt: D + 'T18:00:00Z' } } }));
+  store.set('ftstaff:assess:' + id, JSON.stringify({ v: 1, docs: { 'breakout-d7': { answers, updatedAt: D + 'T18:00:00Z' } } }));
   let calls = 0;
   globalThis.fetch = async (url, init = {}) => {
     if (String(url).startsWith('https://api.anthropic.com/')) { calls++;
@@ -30,7 +30,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const call = async (p, body, token) => { const res = await worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) }), env, { waitUntil() {} });
     return { status: res.status, body: await res.json().catch(() => null) }; };
   const admin = (await call('/api/auth/admin', { passphrase: 'ci-pass' })).body.token;
-  const g = () => (JSON.parse(store.get('ft:trackerreview:' + id) || '{}').assess || {})['breakout-d7'] || {};
+  const g = () => (JSON.parse(store.get('ftstaff:trackerreview:' + id) || '{}').assess || {})['breakout-d7'] || {};
   // 1. with the AI: each answer out of 5 (4 each: 20 of 25 = 80%)
   env.ANTHROPIC_API_KEY = 'ci-key';
   const r = await call('/api/assess/grade', { id, doc: 'breakout-d7' }, admin);
@@ -41,12 +41,12 @@ const failures = []; const fail = (m) => failures.push(m);
   // (the day it was graded, in Pacific time as the platform's days are: not the UTC date, a day ahead in the evening)
   const gd = g().at ? globalThis.FTTrackerRules.ptDate(new Date(g().at)) : D;
   await call('/api/eod/grade', { id, date: gd, score: 80 }, admin);
-  { const day = gd, c = ((JSON.parse(store.get('ft:trackerreview:' + id)).compliance) || {})[day] || {};
+  { const day = gd, c = ((JSON.parse(store.get('ftstaff:trackerreview:' + id)).compliance) || {})[day] || {};
     if ((c.graded || []).some(x => /Breakout Session Worksheet/.test(x.what))) fail(`a Breakout worksheet still counts in the day's graded work: ${JSON.stringify(c.graded)}`);
     if (JSON.stringify(c).includes('Breakout Session Worksheet')) fail(`a Breakout worksheet still shows in the day's outputs: ${JSON.stringify(c).slice(0, 300)}`); }
   // 3. without the AI: the answers wait for the trainer, never 0
   delete env.ANTHROPIC_API_KEY;
-  { const rv = JSON.parse(store.get('ft:trackerreview:' + id)); delete rv.assess; store.set('ft:trackerreview:' + id, JSON.stringify(rv)); }
+  { const rv = JSON.parse(store.get('ftstaff:trackerreview:' + id)); delete rv.assess; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv)); }
   await call('/api/assess/grade', { id, doc: 'breakout-d7' }, admin);
   if (!g().pending || Object.values(g().items || {}).some(x => x.ok === false && !x.pending)) fail(`without the AI the worksheet isn't left to the trainer: ${JSON.stringify(g()).slice(0, 300)}`);
   if (failures.length) { console.error('Breakout worksheet test FAILED:\n- ' + failures.join('\n- ')); process.exit(1); }

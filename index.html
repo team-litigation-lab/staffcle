@@ -7932,7 +7932,7 @@ window.logout = logout;
 
 async function forceRevokedLogout(msg){
   await clearTraineeDevice();
-  toast(msg || "Your access to this program has been revoked. Contact your trainer if you believe this is a mistake.");
+  toast(msg || "Your access to this program has been revoked. Contact the training team if you believe this is a mistake.");
 }
 // How often an open page asks the server. Every /api/ request counts toward Cloudflare's daily
 // Worker requests for the whole account (shared with the other LSH sites): when they run out, the
@@ -8564,7 +8564,7 @@ function renderDaySlideshow(d){
         ? (window.FT_ORIENTATION && Number(d.id) === Number(window.FT_ORIENTATION.id)
           // (the orientation is a module of its own, with no Activity deck: it ends here, back to 📚 Dashboard)
           ? `<button type="button" class="btn btn-primary ft-endmod" onclick="goto('modules')" title="Setting of Training Expectations is done: back to the 📚 Dashboard">✅ End of Module</button>`
-          : `<button class="btn btn-primary" onclick="goToKnowledgeCheckWithInterstitial()" title="Open this lesson’s Activity deck">📋 Classroom Activity</button>`)
+          : `<button class="btn btn-primary" onclick="goToKnowledgeCheckWithInterstitial()" title="Open this lesson’s Activity deck">📋 Lesson Activities</button>`)
         : `<button class="btn btn-primary" onclick="nextSlide()">Next &rarr;</button>`}
       <span class="nav-tools">
         <button class="btn btn-ghost btn-sm ${state.audioMode?"on":""}" id="narrBtn" onclick="listenToggle()" title="Read the slides aloud, moving on by itself after each one">${state.audioMode?"⏸ Stop":"🎧 Listen"}</button>
@@ -8573,7 +8573,7 @@ function renderDaySlideshow(d){
         ${state.isAdmin && typeof presenterStart === "function" ? `<button class="btn btn-primary btn-sm" onclick="presenterStart()" title="Share only the slides in Google Meet while you see the trainer cues here">🖥 Presenter</button>` : ""}
       </span>
     </div>
-    ${isLast ? `<div class="slide-done-banner">🎉 That's everything for this lesson — click Classroom Activity to go on to its activities.</div>` : ""}
+    ${isLast ? `<div class="slide-done-banner">🎉 That's everything for this lesson — click Lesson Activities to go on to its activities.</div>` : ""}
   `;
   if(state.stageInnerOnly){ state.stageInnerOnly = false; return inner; }
   if(state.dayViewMode==="intro") return renderDayIntro(d);
@@ -9417,7 +9417,7 @@ function assessSubmissionQuality(text){
 /* Plain-English reason for an AI failure (shown instead of a generic "check your connection"). */
 function friendlyAiError(e){
   const m = String((e && e.message) || e || "");
-  if(/x-api-key|authentication_error|invalid api key|API key not valid/i.test(m)) return /gemini/i.test(m) ? "A Gemini API key on the server is invalid — replace it (GEMINI_API_KEY5 … GEMINI_API_KEY9) in Cloudflare (Workers & Pages → foundational-training → Settings → Variables and Secrets)." : "The AI key on the server is invalid — replace it in Cloudflare (Settings → Variables and Secrets).";
+  if(/x-api-key|authentication_error|invalid api key|API key not valid/i.test(m)) return /gemini/i.test(m) ? "A Gemini API key on the server is invalid — replace it (GEMINI_API_KEY5 … GEMINI_API_KEY9) in Cloudflare (Workers & Pages → foundational-staff → Settings → Variables and Secrets)." : "The AI key on the server is invalid — replace it in Cloudflare (Settings → Variables and Secrets).";
   if(/quota|RESOURCE_EXHAUSTED|free tier/i.test(m)) return "AI generation limit reached. Try again in a minute.";
   if(/401|sign-in required|unauthor/i.test(m)) return (state.isAdmin || state.view==="admin") ? "Your admin sign-in has expired or was made before secure mode was switched on. Click 🛡 Admin → Sign out, then sign in again with the admin password and retry." : "Your session needs refreshing — sign out and back in, then try again.";
   // (a 403 with the server's own reason — the trainee's access revoked, their batch archived, the account merged: that reason,
@@ -9426,7 +9426,7 @@ function friendlyAiError(e){
   if(why403 && /revoked|ended|archived|merged/i.test(why403)) return why403;
   if(/AI service error 50\d: Not allowed/i.test(m)) return "The Training Portal refused this course's AI requests (a setup problem on the server, not your account): AI_GATEWAY_SECRET must be the same on this Worker and on the Portal. Tell your trainer.";
   if(/403|not allowed/i.test(m)) return "The server refused this request for your account type. Sign out and back in, then try again.";
-  if(/GEMINI_API_KEY|not configured|No AI key/i.test(m)) return "No AI key is set on the server — add ANTHROPIC_API_KEY (or GEMINI_API_KEY5, free from Google AI Studio) as a Secret in Cloudflare (Workers & Pages → foundational-training → Settings → Variables and Secrets).";
+  if(/GEMINI_API_KEY|not configured|No AI key/i.test(m)) return "No AI key is set on the server — add ANTHROPIC_API_KEY (or GEMINI_API_KEY5, free from Google AI Studio) as a Secret in Cloudflare (Workers & Pages → foundational-staff → Settings → Variables and Secrets).";
   if(/credit|billing|balance/i.test(m)) return "The Gemini account has hit its quota or billing limit — check Google AI Studio, then retry.";
   if(/429|rate limit/i.test(m)) return "AI generation limit reached. Try again in a minute.";
   if(/overloaded|529|503/i.test(m)) return "The AI service is busy right now. Try again in a minute.";
@@ -12358,7 +12358,6 @@ window.rejectTrainee = rejectTrainee;
 const TFB_AREAS = [
   {id:"platform", label:"Platform & ease of use", icon:"💻"},
   {id:"lessons", label:"Lessons & content", icon:"📚"},
-  {id:"facilitator", label:"Facilitator / trainer", icon:"🧑‍🏫"},
   {id:"practice", label:"Practice Lab & roleplays", icon:"🧪"},
   {id:"assessment", label:"Knowledge Checks & feedback", icon:"✅"}
 ];
@@ -12385,7 +12384,6 @@ function openTraineeFeedback(dayId, presetStars){
       <div class="tfb-grid">${TFB_AREAS.map(a=>`<div class="tfb-row"><span>${a.icon} ${esc(a.label)}</span>${tfbStars(a.id, (state.tfbDraft.ratings||{})[a.id]||0)}</div>`).join("")}</div>
       <label class="tfb-field">What worked well?<textarea id="tfbGood" rows="2" placeholder="e.g. The voice-call roleplays felt realistic."></textarea></label>
       <label class="tfb-field">What should we improve?<textarea id="tfbImprove" rows="3" placeholder="e.g. Day 3 slides were long; the inbox tool was slow to load."></textarea></label>
-      <label class="tfb-field">Anything for your facilitator?<textarea id="tfbFacil" rows="2" placeholder="Pace, clarity, support, examples…"></textarea></label>
       <label class="tfb-check"><input type="checkbox" id="tfbAnon"> Send anonymously (your name won't be shown to trainers)</label>
     </div>
     <div class="topics-modal-foot"><button class="btn btn-ghost btn-sm" onclick="this.closest('.overlay').remove()">Cancel</button>
@@ -12397,7 +12395,7 @@ function openTraineeFeedback(dayId, presetStars){
 async function submitTraineeFeedback(){
   const d = state.tfbDraft || {ratings:{}};
   const val = (id)=> (document.getElementById(id)||{}).value || "";
-  const good = val("tfbGood").trim(), improve = val("tfbImprove").trim(), facil = val("tfbFacil").trim();
+  const good = val("tfbGood").trim(), improve = val("tfbImprove").trim(), facil = "";
   if(!Object.keys(d.ratings).length && !good && !improve && !facil){ toast("Add at least one rating or comment."); return; }
   const anon = !!(document.getElementById("tfbAnon")||{}).checked;
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
@@ -12425,7 +12423,7 @@ function renderFeedbackDashCard(){
     const msg = state.adminPreview ? "Preview — trainees send feedback from this card." : "Sign in first to send feedback.";
     return `<div class="card stat tfb-dash">
     <div class="lbl">💬 Your feedback</div>
-    <div class="sub" style="margin:4px 0 10px;">Tell us how the platform, lessons and your facilitator are working for you.</div>
+    <div class="sub" style="margin:4px 0 10px;">Tell us how the platform and the lessons are working for you.</div>
     <div class="tfb-dash-stars">${[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n} stars" onclick="toast('${msg}')">★</button>`).join("")}</div>
     <div class="tfb-dash-actions"><button type="button" class="btn btn-primary btn-sm" onclick="toast('${msg}')">Write feedback</button></div>
   </div>`;
@@ -12433,7 +12431,7 @@ function renderFeedbackDashCard(){
   const cur = nextDayId();
   return `<div class="card stat tfb-dash">
     <div class="lbl">💬 Your feedback</div>
-    <div class="sub" style="margin:4px 0 10px;">Tell us how the platform, lessons and your facilitator are working for you.</div>
+    <div class="sub" style="margin:4px 0 10px;">Tell us how the platform and the lessons are working for you.</div>
     <div class="tfb-dash-stars">${[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n} stars" onclick="openTraineeFeedback(null, ${n})">★</button>`).join("")}</div>
     <div class="tfb-dash-actions">
       <button type="button" class="btn btn-primary btn-sm" onclick="openTraineeFeedback(null)">Write feedback</button>
@@ -13668,7 +13666,7 @@ window.refreshAdminData = refreshAdminData;
    that was clicked, and any failure is shown on screen instead of
    disappearing silently in the browser console.
    ============================================================ */
-var APP_BUILD = "ft-2026.12.22-fa5a0f53";
+var APP_BUILD = "ft-2026.12.28-710d1e1e";
 console.info("LSH EA/PA portal build", APP_BUILD);
 let busyDepth = 0;
 function showActionError(e, label){
@@ -13707,61 +13705,61 @@ window.addEventListener("unhandledrejection", (ev)=>{ const e = ev.reason; if(e 
 window.addEventListener("error", (ev)=>{ if(state.isAdmin && ev && ev.message && !/ResizeObserver|Script error/.test(ev.message)) showActionError(new Error(ev.message), ""); });
 
 </script>
-<script src="/js/eapa-updates.js?v=17aabc0b40"></script>
+<script src="/js/eapa-updates.js?v=5943a46580"></script>
 <script src="/js/ft-roster.js?v=908501ce65"></script>
-<script src="/js/ft-updates.js?v=4a8790a283"></script>
+<script src="/js/ft-updates.js?v=395b61f31d"></script>
 <script src="/js/ft-slides.js?v=4a4ebcc34d"></script>
 <script src="/js/ft-tracker-rules.js?v=6e7baafcb0"></script>
-<script src="/js/ft-tracker.js?v=49e68a23e1"></script>
-<script src="/js/ft-monitoring.js?v=c93e3c2768"></script>
-<script src="/js/ft-process.js?v=7137b8f0b1"></script>
-<script src="/js/ft-assess.js?v=4579831c39"></script>
+<script src="/js/ft-tracker.js?v=9bb43cbf08"></script>
+<script src="/js/ft-monitoring.js?v=2f7a5b5072"></script>
+<script src="/js/ft-process.js?v=b7457febe7"></script>
+<script src="/js/ft-assess.js?v=b174fb9010"></script>
 <script src="/js/ft-claims-email.js?v=6c36b7aced"></script>
-<script src="/js/ft-rules.js?v=6c1e592641"></script>
-<script src="/js/ft-calsim-core.js?v=8194ddd3e8"></script>
-<script src="/js/ft-calendar.js?v=8913b77adc"></script>
+<script src="/js/ft-rules.js?v=19ecb36eff"></script>
+<script src="/js/ft-calsim-core.js?v=a58be3e3c1"></script>
+<script src="/js/ft-calendar.js?v=e412ed806a"></script>
 <script src="/js/ft-cases-data.js?v=b0499a4c9c"></script>
 <script src="/js/ft-firms.js?v=51bac84659"></script>
-<script src="/js/ft-day-activities.js?v=0d44ad6648"></script>
-<script src="/js/ft-simulators.js?v=1934f3913a"></script>
+<script src="/js/ft-day-activities.js?v=a9d2faea4e"></script>
+<script src="/js/ft-simulators.js?v=080e9ab9a7"></script>
 <script src="/js/ft-rubrics.js?v=ffa171c3ef"></script>
-<script src="/js/ft-reference.js?v=d89ddbf6aa"></script>
-<script src="/js/ft-sessions.js?v=8e1d5ac025"></script>
+<script src="/js/ft-reference.js?v=fe01532e64"></script>
+<script src="/js/ft-sessions.js?v=be5cb4caa7"></script>
 <script src="/js/ft-score-recover.js?v=70623af972"></script>
 <script src="/js/ft-holidays.js?v=8ad11c4287"></script>
 <script src="/js/ft-demo-guides-data.js?v=b55b9d7dfd"></script>
 <script src="/js/ft-demo-guides.js?v=4d9f3afe04"></script>
 <script src="/js/ft-debrief-data.js?v=8f1b74fc00"></script>
-<script src="/js/ft-debrief.js?v=08a32cf9ef"></script>
-<script src="/js/ft-questions.js?v=9c4c7f14ba"></script>
-<script src="/js/ft-facilitator.js?v=072fd84847"></script>
+<script src="/js/ft-debrief.js?v=37f7858b7c"></script>
+<script src="/js/ft-questions.js?v=3e1c5f65be"></script>
+<script src="/js/ft-facilitator.js?v=99d5c39d89"></script>
 <script src="/js/ft-utilization.js?v=353cd7b5e9"></script>
-<script src="/js/ft-ranking.js?v=a11fd46d65"></script>
+<script src="/js/ft-ranking.js?v=3cce27a441"></script>
 <script src="/js/ft-ranking-summary.js?v=41248b1916"></script>
-<script src="/js/ft-overall.js?v=e1c701131a"></script>
-<script src="/js/ft-batch-sheet.js?v=22d5ad160e"></script>
-<script src="/js/ft-skilltests.js?v=fb477d16d6"></script>
+<script src="/js/ft-overall.js?v=1b6c91361f"></script>
+<script src="/js/ft-batch-sheet.js?v=916c4cfdc0"></script>
+<script src="/js/ft-skilltests.js?v=35c8de3c6a"></script>
 <script src="/js/ft-drills.js?v=0c903f00e7"></script>
-<script src="/js/ft-calrules.js?v=2a79112625"></script>
+<script src="/js/ft-calrules.js?v=ad4d943e8e"></script>
 <script src="/js/ft-writing.js?v=f939b19609"></script>
-<script src="/js/ft-calweek-core.js?v=d64da960e4"></script>
-<script src="/js/ft-calweek.js?v=85c84277e8"></script>
-<script src="/js/ft-calcheck.js?v=b1cb43ddf0"></script>
-<script src="/js/ft-listening.js?v=c3e8640996"></script>
+<script src="/js/ft-calweek-core.js?v=18756dda47"></script>
+<script src="/js/ft-calweek.js?v=d478a09ec7"></script>
+<script src="/js/ft-calcheck.js?v=958d84c7e3"></script>
+<script src="/js/ft-listening.js?v=d9d6f94cc8"></script>
 <script src="/js/ft-todo.js?v=dc1a7e6767"></script>
-<script src="/js/ft-next-step.js?v=70c138162b"></script>
-<script src="/js/ft-day-decks.js?v=8960eb6742"></script>
+<script src="/js/ft-next-step.js?v=321ad51f88"></script>
+<script src="/js/ft-day-decks.js?v=42f8675c61"></script>
 <script src="/js/ft-deck-motion.js?v=b320f9fe11"></script>
-<script src="/js/ft-checkin.js?v=c334f24366"></script>
+<script src="/js/ft-checkin.js?v=9479d97004"></script>
 <script src="/js/ft-lor-data.js?v=61d68793de"></script>
-<script src="/js/ft-minutes-rules.js?v=1cd2a8e69a"></script>
-<script src="/js/ft-transcribe.js?v=89c0acf712"></script>
-<script src="/js/ft-intake.js?v=01fd4651b5"></script>
-<script src="/js/ft-mockcall-links.js?v=6817de120e"></script>
-<script src="/js/ft-process-guide.js?v=a11a11308f"></script>
-<script src="/js/ft-lor.js?v=4a54b13d9d"></script>
+<script src="/js/ft-minutes-rules.js?v=110157f64c"></script>
+<script src="/js/ft-transcribe.js?v=9f231d616f"></script>
+<script src="/js/ft-intake.js?v=d99fe07fdb"></script>
+<script src="/js/ft-mockcall-links.js?v=1cb3b879fb"></script>
+<script src="/js/ft-process-guide.js?v=23d333dc9e"></script>
+<script src="/js/ft-lor.js?v=d03447ad2b"></script>
 <script src="/js/ft-trainer-feedback.js?v=c2535ff09f"></script>
-<script src="/js/ft-drive.js?v=a8d2a0f885"></script>
+<script src="/js/ft-drive.js?v=c875d3be97"></script>
 <script src="/js/ft-facilitator-dna.js?v=c883f59a8d"></script>
 <script src="/js/ft-activities.js?v=28795e65ba"></script>
 <script src="/js/ft-dna-learn.js?v=e7438242a6"></script>
@@ -13782,11 +13780,11 @@ window.addEventListener("error", (ev)=>{ if(state.isAdmin && ev && ev.message &&
 <script src="/js/lsh-footer.js?v=a1d63b0f6d"></script>
 <script src="/js/lsh-hero-logo.js?v=62d84403fd"></script>
 <script src="/js/lsh-topbar.js?v=db30091ce4"></script>
-<script src="/js/ft-program.js?v=7ea4b091fa"></script>
-<script src="/js/lsh-program.js?v=1ae5b8ed39"></script>
-<script src="/js/ft-my-pages.js?v=62814196ae"></script>
-<script src="/js/ft-day1-flow.js?v=b0a895932f"></script>
-<script src="/js/ft-day-locks.js?v=945549f92c"></script>
+<script src="/js/ft-program.js?v=91a76d0a7a"></script>
+<script src="/js/lsh-program.js?v=46a7867013"></script>
+<script src="/js/ft-my-pages.js?v=34b765548a"></script>
+<script src="/js/ft-day1-flow.js?v=3c696dbb52"></script>
+<script src="/js/ft-day-locks.js?v=de357f248b"></script>
 <script src="/js/ft-kb-articles.js?v=1ac12c7982"></script>
 <script src="/js/ft-kb-card.js?v=02e87de8eb"></script>
 <script src="/js/lsh-tool-links.js?v=9f51b4c733"></script>
@@ -13795,17 +13793,17 @@ window.addEventListener("error", (ev)=>{ if(state.isAdmin && ev && ev.message &&
 <script src="/js/ft-presenter-cues.js?v=902360375b"></script>
 <script src="/js/lsh-one-screen.js?v=a23c8cc0f9"></script>
 <script src="/js/ft-screen-fit.js?v=ef748a937b"></script>
-<script src="/js/ft-buffer.js?v=512157166a"></script>
+<script src="/js/ft-buffer.js?v=e86ae4c4b5"></script>
 <script src="/js/ft-admin-tidy.js?v=931b4fd74f"></script>
-<script src="/js/ft-trainees-tab.js?v=fa0799d804"></script>
+<script src="/js/ft-trainees-tab.js?v=8abadc43b6"></script>
 <script src="/js/ft-trainee-log.js?v=ea207c93b0"></script>
 <script src="/js/ft-announcement.js?v=e3cf2c4cfe"></script>
 <script src="/js/ft-eod-inbox.js?v=6fa2e41c7d"></script>
-<script src="/js/ft-points.js?v=b9c7e9d2f2"></script>
+<script src="/js/ft-points.js?v=d38f0065ec"></script>
 <!-- 🛠 The decks route to the Practice Lab for activities (← Back to the lesson), and the lab in the LSH elite design (js/ft-lab-route.js) -->
-<script src="/js/ft-lab-route.js?v=0d62cff1e5"></script>
+<script src="/js/ft-lab-route.js?v=282b2baa5c"></script>
 <!-- 🗓 the Attorney Calendar Management Activity, its own page: its cards beside the Portal's calendar, its score coming in (js/ft-calactivity.js) -->
-<script src="/js/ft-calactivity.js?v=476f864e88"></script>
+<script src="/js/ft-calactivity.js?v=d5b63df34a"></script>
     <!-- 🔄 Refresh everyone's Portal and programs: this page reloads the latest version when an LSH admin presses it in the Portal -->
     <script src="https://cm-training-activity.pages.dev/lsh-refresh.js" defer></script>
 </body>

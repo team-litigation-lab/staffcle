@@ -459,6 +459,7 @@ window.ftSkillItems = ctx => {
 // 📚 Dashboard: the daily deliverable beside the Task Tracker and Monitoring Sheet tiles: today's three tests (taken here
 // or a 📷 screenshot in Drive) and the compliance so far, the share of the tests due that were done. Both open the tests.
 (window.LSH_HOME_STATS = window.LSH_HOME_STATS || []).push(function(){
+  return "";   // (🧑‍💼 staff edition: no daily tests)
   if(state.isAdmin && !state.adminPreview && !state.traineeId) return adminTile();
   if(!state.traineeId || state.isAdmin) return "";
   if(!S.rec || S.id !== state.traineeId){ load(); return ""; }

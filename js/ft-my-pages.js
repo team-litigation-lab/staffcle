@@ -25,7 +25,7 @@ window.renderTopbar = function(){
     if(b.classList.contains("lp-focus") || b.classList.contains("nav-focus") || /openFocusPanel/.test(onc(b)) || (v && GONE.includes(v))) b.remove(); });
   const btn = (v, label, title) => `<button type="button" class="lp-sec${state.view === v ? " active" : ""}" onclick="goto('${v}')" title="${title}">${label}</button>`;
   // (🏅 My Performance is part of 📋 My Progress & Performance now, js/ft-batch-sheet.js: no button of its own)
-  const mine = btn("notes", "🗒 Notes", "Your own notes from the lessons") + (window.FTBatchSheet ? "" : btn("scorecard", "🏅 My Performance", "Your focus, your trainer’s feedback and your grades"));
+  const mine = btn("notes", "🗒 Notes", "Your own notes from the lessons") + btn("scorecard", "🏅 My Scores", "Every score the platform gives you");
   // these are their own buttons now, so 📚 Dashboard isn't lit on them
   if(["notes", "scorecard"].includes(state.view)) [...nav.children].forEach(b => { if(/goto\('modules'\)/.test(onc(b))) b.classList.remove("active"); });
   const portal = nav.querySelector(".lp-portal");
@@ -37,6 +37,7 @@ window.render = function(){
   if(state.view === "tasks"){ state.view = "modules"; return window.render.apply(this, arguments); }
   const r = __render.apply(this, arguments);
   // (🎯 the focus and 📬 My Feedback: on 🏅 My Performance, now part of 📋 My Progress & Performance, #/mysheet)
+  return r;   // (🧑‍💼 staff edition: no trainer focus or feedback on 🏅 My Scores)
   if(!["scorecard", "mysheet"].includes(state.view) || !isTrainee()) return r;
   const main = document.querySelector("#app > main.main-lp, #app > main.main-dash"); if(!main || main.querySelector(".ftmp-focus")) return r;
   if(state.view === "mysheet" && !main.querySelector(".bs-perf")) return r;

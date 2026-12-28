@@ -116,12 +116,12 @@ function make(cfg){
     const d = R.data, cur = d.current, nxt = d.next, mine = events(), rv = d.review || C.review(mine, W), rec = d.record;
     const showNext = R.week === "next", wk = showNext ? nxt : cur;
     return `<div class="cw-hero"><h1>${cfg.icon} ${e(W.title)}</h1>
-        ${cfg.practice ? `<p class="cw-practice">🧪 <b>VA Practice Only.</b> Your trainer doesn’t grade or see this calendar, and it counts nowhere. Practice as often as you like, then do the graded ${window.FTCalWeek && (!window.ftsToolOn || ftsToolOn("calweek")) ? `<a onclick="FTCalWeek.open()">Standard Training - Calendaring Activity</a>` : "Standard Training - Calendaring Activity"}.</p>` : ""}
+        ${cfg.practice ? `<p class="cw-practice">🧪 <b>VA Practice Only.</b> This calendar isn’t graded and counts nowhere. Practice as often as you like, then do the graded ${window.FTCalWeek && (!window.ftsToolOn || ftsToolOn("calweek")) ? `<a onclick="FTCalWeek.open()">Standard Training - Calendaring Activity</a>` : "Standard Training - Calendaring Activity"}.</p>` : ""}
         <p>${e(W.brief)}</p>
         <p class="cw-links">${cfg.practice ? "" : `${window.FTCalPractice ? `<button class="btn btn-ghost btn-sm" type="button" onclick="FTCalPractice.open()">🧪 Practice first (VA Practice Only)</button>` : ""}`}<button class="btn btn-ghost btn-sm" type="button" onclick="${G}.attorneyActivity()">📎 Attorney Calendar Management Activity (Day 5)</button>
           <a class="btn btn-ghost btn-sm" href="${ATTORNEY_ACTIVITY}" target="_blank" rel="noopener">The activity sheet ↗</a>
           <a class="btn btn-ghost btn-sm" href="${ATTORNEY_SAMPLES}" target="_blank" rel="noopener">Samples ↗</a>
-          ${window.FTSessions ? `<button class="btn btn-ghost btn-sm" type="button" onclick="FTSessions.open('calendaring')">☎ Standard Training - Appointment Setting Mock Calls</button>` : ""}</p></div>
+          ${window.FTSessions ? `<button class="btn btn-ghost btn-sm" type="button" onclick="FTSessions.open('calendaring')">☎ Practice Calendar Calls</button>` : ""}</p></div>
       ${R.err ? `<p class="cw-warn">⚠ The server didn’t answer (${e(R.err)}): the calendar uses this computer’s clock and nothing can be saved until it’s back. <button class="btn btn-ghost btn-sm" onclick="${G}.reload()">↻ Try again</button></p>` : ""}
       <div class="card cw-cal"><div class="cw-bar">
           <span class="cw-tabs"><button class="btn btn-sm ${showNext ? "btn-ghost" : "btn-navy"}" type="button" onclick="${G}.week('current')">This week</button><button class="btn btn-sm ${showNext ? "btn-navy" : "btn-ghost"}" type="button" onclick="${G}.week('next')">Next week · your bookings</button></span>
@@ -129,9 +129,9 @@ function make(cfg){
         ${showNext ? "" : `<p class="cw-note">This is the attorney’s week as it stands. Everything you book goes on <b>next week, ${e(nxt.label)}</b>: it moves on with the calendar, so it is always the coming week.</p>`}
         ${grid(wk, showNext ? mine : [])}</div>
       <div class="cw-score card"><b class="cw-pct ${rv.passed ? "ok" : rv.pct >= 50 ? "mid" : "low"}">${rv.pct}%</b>
-        <span>${rv.done} of ${W.tasks.length} tasks booked with every rule met · ${cfg.practice ? "practice only, never graded" : `${C.PASS}% passes`}.${rec && rec.submittedAt ? ` Sent to your trainer ${e(new Date(rec.submittedAt).toLocaleString())}.` : ""}</span>
+        <span>${rv.done} of ${W.tasks.length} tasks booked with every rule met · ${cfg.practice ? "practice only, never graded" : `${C.PASS}% passes`}.${rec && rec.submittedAt ? ` Submitted ${e(new Date(rec.submittedAt).toLocaleString())}.` : ""}</span>
         ${cfg.practice ? `<button class="btn btn-ghost btn-sm" type="button" ${R.saving || !mine.length || R.err ? "disabled" : ""} onclick="${G}.reset()">↺ Start over</button>`
-          : `<button class="btn btn-navy btn-sm" type="button" ${R.saving || !mine.length || R.err ? "disabled" : ""} onclick="${G}.submit()">📤 Submit to your trainer</button>`}</div>
+          : `<button class="btn btn-navy btn-sm" type="button" ${R.saving || !mine.length || R.err ? "disabled" : ""} onclick="${G}.submit()">📤 Submit</button>`}</div>
       <h2 class="cw-h2">The tasks to book <span class="fss-muted">· ${e(C.COLOR_RULE_TEXT)}</span></h2>
       ${W.tasks.map(k => taskRow(k, rv, mine.find(x => x.task === k.id), nxt)).join("")}`;
   }

@@ -15,7 +15,7 @@ const failures = []; const fail = m => failures.push(m);
 
 async function workerChecks() {
   const worker = (await import(pathToFileURL(path.join(process.cwd(), 'worker.js')).href)).default;
-  const store = new Map([['ft:trainee:ana-cruz--b1', JSON.stringify({ id: 'ana-cruz--b1', name: 'Ana Cruz', batch: 'B1', approved: true })]]);
+  const store = new Map([['ftstaff:trainee:ana-cruz--b1', JSON.stringify({ id: 'ana-cruz--b1', name: 'Ana Cruz', batch: 'B1', approved: true })]]);
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off',
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k), list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
   const call = async (p, body, token) => { const res = await worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) }), env, { waitUntil() {} }); return { status: res.status, body: await res.json().catch(() => null) }; };
@@ -107,12 +107,12 @@ async function workerChecks() {
 
   // (no Practice Lab: the Booking Rule Check opens from the Appointment Setting Mock Calls and #/calrules)
   await page.evaluate(() => { state.ftOpenDays = { all: [1, 2, 3, 4, 5, 6, 7], batches: {} }; });
-  if (!(await page.evaluate(() => (FTDays.of(7).items || []).some(x => x.at === 'tool' && x.id === 'calrules')))) fail('Day 7 doesn\'t point to the Booking Rule Check');
+  if (!(await page.evaluate(() => (FTDays.of(6).items || []).some(x => x.at === 'tool' && x.id === 'calrules')))) fail('Day 6 doesn\'t point to the Booking Rule Check');
 
   // a trainee records a booking with the trainer: a correct one but the reminder (12 rules apply to it)
   await page.evaluate(() => goto('calrules')); await page.waitForTimeout(900);
   if (await page.evaluate(() => state.view) !== 'calrules') fail('#/calrules doesn\'t open');
-  await page.selectOption('#crMode', 'trainer');
+  await page.selectOption('#crMode', 'graded');
   await page.selectOption('#crScn', 'new-pi'); await page.waitForTimeout(300);
   if (await page.inputValue('#crLength') !== '30' || await page.inputValue('#crFormat') !== 'Phone') fail('picking a consult doesn\'t fill its length and the phone format');
   await page.fill('#crClient', 'Jane Test'); await page.fill('#crCallback', '(702) 555-0142');
@@ -125,7 +125,7 @@ async function workerChecks() {
   const shown = await page.evaluate(() => (document.querySelector('.cr-book') || {}).innerText || '');
   if (!/92%/.test(shown) || !/11 of 12 rules/.test(shown) || !/An email reminder a day before/.test(shown)) fail(`the booking isn't shown checked with the reminder missed: ${shown.slice(0, 300)}`);
   const rec = await get('calrules:' + id);
-  if (!rec || rec.bookings.length !== 1 || rec.bookings[0].pct !== 92 || rec.bookings[0].mode !== 'trainer') fail(`the booking wasn't saved: ${JSON.stringify(rec)}`);
+  if (!rec || rec.bookings.length !== 1 || rec.bookings[0].pct !== 92 || rec.bookings[0].mode !== 'graded') fail(`the booking wasn't saved: ${JSON.stringify(rec)}`);
   // a failed read: the page says so, shows no form, and a booking or a removal saves nothing over the log
   await page.route('**/api/storage/get', async (route) => { if (/calrules:/.test(route.request().postData() || '')) return route.fulfill({ status: 503, body: '{}' }); return route.continue(); });
   await page.evaluate(() => { const R = FTCalRules.state(); R.rec = null; R.recId = null; render(); }); await page.waitForTimeout(1200);
@@ -141,61 +141,8 @@ async function workerChecks() {
   // (on 📅 Calendar checks, one card with the Calendar activity: no card of its own)
   { const main = await page.evaluate(() => document.querySelector('main').innerText);
     // (📎 Calendar checks are Additional Reference — js/ft-reference.js: shown, with no score)
-    if (!/Calendar checks[\s\S]*Booking rules · Mock call with the (?:trainer|facilitator)[\s\S]*📎 Not scored/.test(main)) fail('🏅 My Performance doesn\'t show the booking check on 📅 Calendar checks as Additional Reference');
+    if (!/Calendar checks[\s\S]*Booking rules · Graded call[\s\S]*📎 Not scored/.test(main)) fail('🏅 My Performance doesn\'t show the booking check on 📅 Calendar checks as Additional Reference');
     if (/Calendar booking rules/.test(main) || /Calendar activity check/.test(main)) fail('🏅 My Performance still has a separate calendar card'); }
-
-  // the trainer: 📅 Booking Rules, and Trainer Inputs filling the scorecard's rule criteria
-  await page.evaluate(() => { state.isAdmin = true; state.traineeId = null; state.adminData = null; state.adminTab = 'calrules'; FTCalRulesAdmin.reload(); goto('admin'); });
-  await page.waitForTimeout(2500);
-  await page.evaluate(b => FTCalRulesAdmin.batch(b), BATCH); await page.waitForTimeout(400);
-  const tab = await page.evaluate(() => (document.querySelector('.cr-admin') || {}).innerText || '');
-  if (!/Cara Calendar[\s\S]*92%/.test(tab) || !/An email reminder a day before \(1 of 1\)/.test(tab)) fail(`the 📅 Booking Rules tab doesn't list the booking: ${tab.slice(0, 400)}`);
-  // 🧾 Why this score: how the average is reached, the latest booking, the rule missed and why
-  if (!/Why this score/i.test(tab) || !/92% = the average of 1 booking/.test(tab) || !/met 11 of 12 rules/.test(tab) || !/Missed most/.test(tab)) fail(`the 📅 Booking Rules tab doesn't explain the score: ${tab.slice(0, 600)}`);
-  await page.evaluate(() => { state.adminTab = 'trainerinputs'; FTSessionsAdmin.reload && FTSessionsAdmin.reload(); render(); }); await page.waitForTimeout(2500);
-  await page.evaluate(b => FTSessionsAdmin.batch(b), BATCH); await page.waitForTimeout(600);
-  await page.evaluate(id => FTInputs.cell(id, 'calendar-live'), id); await page.waitForTimeout(1800);
-  const assist = await page.evaluate(() => (document.querySelector('.cr-assist') || {}).innerText || '');
-  if (!/11 of 12 rules met/.test(assist)) fail(`Trainer Inputs doesn't show the booking check: ${assist}`);
-  // a score already typed is kept
-  const slotIdx = await page.evaluate(() => FT_RUBRICS.list.calendar.criteria.findIndex(k => /Slot Identification/.test(k.n)));
-  await page.fill(`.ti-rub-tbl input[data-crit="${slotIdx}"]`, '3');
-  await page.click('.cr-assist button'); await page.waitForTimeout(400);
-  const vals = await page.evaluate(() => FT_RUBRICS.list.calendar.criteria.map((k, i) => [k.n, (document.querySelector(`.ti-rub-tbl input[data-crit="${i}"]`) || {}).value]));
-  const v = n => (vals.find(x => new RegExp(n).test(x[0])) || [])[1];
-  if (v('Slot Identification') !== '3') fail(`a typed score was overwritten: ${v('Slot Identification')}`);
-  if (v('Information Verification') !== '5' || v('Calendar Creation') !== '4') fail(`the rule criteria weren't filled from the check: ${JSON.stringify(vals)}`);
-  if (v('Alternative Time') !== '') fail('the alternatives criterion was filled though the slot wasn\'t taken');
-  if (v('Professional Introduction') !== '') fail('a call criterion was filled from the booking check');
-  if (!/\d/.test(await page.evaluate(() => (document.querySelector('[data-avg]') || {}).innerText || ''))) fail('the weighted average didn\'t follow the filled criteria');
-
-  // 📋 Mock Call Scorecards (🧑‍🏫 Graders), the Calendar Management Mock Call, one VA: the booking check fills its rule
-  // criteria there too, and 🧾 Score summary explains the score from what is entered
-  await page.evaluate(([b, id]) => { state.adminTab = 'graders'; render(); FTMockScores.batch(b); FTMockScores.act('calendar-live'); FTMockScores.va(id); }, [BATCH, id]); await page.waitForTimeout(2500);
-  const fa = await page.evaluate(() => (document.querySelector('.fms-assist') || {}).innerText || '');
-  if (!/11 of 12 rules met/.test(fa)) fail(`the Calendar Mock Call scorecard doesn't show the booking check: ${fa}`);
-  if (!/Score the criteria above/.test(await page.evaluate(() => (document.querySelector('.fms-why') || {}).innerText || ''))) fail('the 🧾 Score summary isn\'t there before any score');
-  await page.evaluate(() => document.querySelector('.fms-assist button').click()); await page.waitForTimeout(600);
-  const why = await page.evaluate(() => (document.querySelector('.fms-why') || {}).innerText || '');
-  if (!/Score summary/.test(why) || !/weighted average of \d/.test(why) || !/Strongest/.test(why) || !/Information Verification/.test(why) || !/Not scored yet/.test(why)) fail(`the 🧾 Score summary doesn't explain the score: ${why.slice(0, 500)}`);
-  // (it follows a score as it is typed: a low one shows under 🔧 To improve, with its feedback note)
-  const introIdx = await page.evaluate(() => FT_RUBRICS.list.calendar.criteria.findIndex(k => /Professional Introduction/.test(k.n)));
-  await page.evaluate(([i, id]) => { FTMockScores.crit(id, i, '2'); FTMockScores.fb(id, i, 'No firm name in the greeting'); }, [introIdx, id]); await page.waitForTimeout(300);
-  const why2 = await page.evaluate(() => (document.querySelector('.fms-why') || {}).innerText || '');
-  if (!/To improve[\s\S]*Professional Introduction[\s\S]*2\/5[\s\S]*No firm name/.test(why2)) fail(`a low score isn't explained under To improve with its note: ${why2.slice(0, 500)}`);
-  // (only the calendaring scorecard has it)
-  await page.evaluate(() => FTMockScores.act('reception-live')); await page.waitForTimeout(800);
-  if (await page.$('.fms-why')) fail('the 🧾 Score summary shows on a scorecard other than calendaring');
-  await page.evaluate(() => { state.adminTab = 'trainerinputs'; render(); }); await page.waitForTimeout(1200);
-  await page.evaluate(b => FTSessionsAdmin.batch(b), BATCH); await page.waitForTimeout(600);
-  await page.evaluate(id => FTInputs.cell(id, 'calendar-live'), id); await page.waitForTimeout(1800);
-
-  // 🛠 the scorecard ends with Tools Utilization (it was ✍️ Writing: Grammar, Spelling & Format), and no manual writing
-  // check under it any more; the booking rule check stays
-  const crit = await page.evaluate(() => FT_RUBRICS.list.calendar.criteria.map(c => c.n));
-  if (crit[crit.length - 1] !== 'Tools Utilization') fail(`the calendaring scorecard doesn't end with Tools Utilization: ${crit[crit.length - 1]}`);
-  if (await page.$('.wr-assist')) fail('the manual ✍️ writing check is still under the scorecard');
-  if (!(await page.$('.cr-assist'))) fail('the booking rule check is gone');
 
   await put('calrules:' + id, null);
   const r2 = await get('trainee:' + id); r2.archived = true; await put('trainee:' + id, r2);

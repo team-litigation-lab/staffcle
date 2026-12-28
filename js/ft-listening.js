@@ -176,11 +176,11 @@ function actCalls(cur){
     return `<div class="lnx-call"><p class="lnx-call-h"><span>${r.n}</span><b>${e(t)}</b>${sec ? `<small>${mmss(sec)}${set.va ? " · VA " + e(set.va) : ""}</small>` : ""}</p>
       ${r.audio ? `<audio controls preload="metadata" src="${e(r.audio)}" title="${e(r.title)}"></audio>`
         : emb(r.url) ? `<iframe class="lnx-call-emb" src="${e(emb(r.url))}" title="${e(r.title)}" loading="lazy" allow="autoplay"></iframe>`
-        : r.url ? `<a class="btn btn-ghost btn-sm lnx-call-link" href="${e(r.url)}" target="_blank" rel="noopener noreferrer">🎧 Listen ↗</a>` : `<p class="lnx-call-none">Your trainer hasn’t added this recording yet.</p>`}</div>`; }).join("")}</div></div>`;
+        : r.url ? `<a class="btn btn-ghost btn-sm lnx-call-link" href="${e(r.url)}" target="_blank" rel="noopener noreferrer">🎧 Listen ↗</a>` : `<p class="lnx-call-none">This recording isn’t available yet.</p>`}</div>`; }).join("")}</div></div>`;
 }
 function actSheet(cur, noAudio){
   const k = countDone(R.rec, cur), next = (cur.recs.find(r => !done(logOf(cur.id, r.n), cur)) || {}).n;
-  return `<div class="card ln-about"><div><b>Harbor &amp; Pine Injury Law · ${cur.n} practice calls</b><p>Your trainer reads your answers.</p></div>
+  return `<div class="card ln-about"><div><b>Harbor &amp; Pine Injury Law · ${cur.n} practice calls</b><p>Listen, then log each call.</p></div>
       <div><span class="ln-count">${k} of ${cur.n} logged</span><div class="ln-bar"><span style="width:${Math.round(k / cur.n * 100)}%"></span></div></div></div>
     ${cur.recs.map(r => recHtml(cur, r, next, {all: true, noAudio})).join("")}`;
 }
@@ -191,7 +191,7 @@ function setIns(cur){
       <p class="lnx-lead">${e(cur.about || "")}</p>
       <div class="lnx-steps">${step(1, "🎧", "Listen", "Play each recording carefully. Pause, rewind and replay it as often as you need.")}${step(2, "🔍", "Notice", "How the VA opens the call, verifies the caller, handles the request and closes.")}${step(3, "📝", "Log", "Fill in every field of the recording's log on the right, then <b>💾 Save this log</b>. A recording counts once all its fields are filled.")}</div></div>
     <div class="lnx-card"><p class="lnx-card-h">📋 What to log for each call</p><ol class="lnx-pts">${FIELDS.map(f => `<li><b>${e(f[1])}</b>${f[3] ? `: ${e(f[3])}` : ""}</li>`).join("")}</ol></div>
-    <div class="lnx-card lnx-done"><p>There’s no right answer to find: your log is what your trainer reads. Log ${cur.n === 1 ? "the recording" : `all ${cur.n} recordings`} to complete the set.</p>${deckBack(true)}</div>`;
+    <div class="lnx-card lnx-done"><p>There’s no right answer to find: the log is your own notes on each call. Log ${cur.n === 1 ? "the recording" : `all ${cur.n} recordings`} to complete the set.</p>${deckBack(true)}</div>`;
 }
 // 📋 the activity's instructions, in the deck's cards (Day 3's Reception Listening Activity slide, build/day-decks.cjs PI_HTML)
 function actIns(){
@@ -208,14 +208,14 @@ function actIns(){
     <div class="lnx-card"><p class="lnx-card-h">💭 The call's challenge</p><div class="lnx-two">
       <div><b>🚧 The Obstacle</b>What made the call difficult? (emotional distress, missing details, a language barrier, an aggressive caller, an urgent legal deadline)</div>
       <div><b>🤝 The VA's Response</b>How did the receptionist handle it? (active listening, de-escalation, boundary setting, clarifying questions)</div></div></div>
-    <div class="lnx-card lnx-done"><p>Save each call as you go, then <b>📝 Submit for Grading</b>. Your trainer reads your answers.</p>${deckBack(true)}</div>`;
+    <div class="lnx-card lnx-done"><p>Save each call as you go, then <b>📝 Submit for Grading</b>.</p>${deckBack(true)}</div>`;
 }
 function renderPage(){
   if(!R.rec || !X.data){ load(); loadSets(); return `<div class="card" style="padding:24px;">Loading…</div>`; }
   // a set opens with its day: 🔓 once the trainer has opened the day (js/ft-day-locks.js); a trainee catches up on any set opened
   // (📝 the Reception Listening Activity is a tab of the log, beside the sets: its five calls, its 📝 Submit for Grading)
   const open = SETS.filter(s => setOpen(s));
-  if(!open.length) return `<div class="card" style="padding:24px;"><h2 style="margin:0 0 6px;">🔒 Call Listening</h2><p style="margin:0;">The recordings open when your trainer unlocks the Call Listening step of the day.</p></div>`;
+  if(!open.length) return `<div class="card" style="padding:24px;"><h2 style="margin:0 0 6px;">🔒 Call Listening</h2><p style="margin:0;">The recordings open with the Call Listening step of the day.</p></div>`;
   const cur = mine(setLive(R.set && open.some(s => s.id === R.set) ? R.set : open[0].id), state.traineeId); R.set = cur.id;
   const k = countDone(R.rec, cur);
   // 📝 the Reception Listening Activity's answers: a page of its own, its five calls only
@@ -233,7 +233,7 @@ function renderPage(){
     <div class="lnx">
       <aside class="lnx-ins">${setIns(cur)}</aside>
       <section class="lnx-work">${actCalls(cur)}
-        <div class="card ln-about"><div><b>${cur.icon} ${e(cur.title)}: your log</b><p>Your trainer reads it.</p></div>
+        <div class="card ln-about"><div><b>${cur.icon} ${e(cur.title)}: your log</b><p>Your own notes on each call.</p></div>
           <div><span class="ln-count">${k} of ${cur.n} logged</span><div class="ln-bar"><span style="width:${Math.round(k / cur.n * 100)}%"></span></div></div></div>
         ${cur.recs.map(r => recHtml(cur, r, 0, {all: true, noAudio: true})).join("")}
         <div class="ln-end">${deckBack()}</div></section>
@@ -284,7 +284,7 @@ function popHtml(){
       <button type="button" class="ln-pop-x" onclick="FTListen.close()" title="Close (Esc)">✕</button></div>
     <div class="ln-pop-b">
       <p class="ln-pop-lead">For each call: play it, then log its <b>5 data points</b> and its <b>challenge</b> (the obstacle, and how the VA handled it). 💾 Save each call as you go, then 📝 Submit for Grading.</p>
-      ${g ? `<p class="ln-pop-score">✓ Graded ${e(g.when || "")}: <b>${g.score} of ${g.max}</b> (${g.pct}%)${g.pending ? " · your trainer grades the rest" : ""}. Correct your answers and submit again any time; your score is on 🏅 My Performance.</p>` : ""}
+      ${g ? `<p class="ln-pop-score">✓ Graded ${e(g.when || "")}: <b>${g.score} of ${g.max}</b> (${g.pct}%)${g.pending ? " · some answers couldn’t be graded" : ""}. Correct your answers and submit again any time; your score is on 🏅 My Performance.</p>` : ""}
       ${cur.recs.map(r => recHtml(cur, r, null, {all: true, graded: g})).join("")}</div>
     <div class="ln-pop-f"><span>${k} of ${cur.n} calls logged</span>
       <button type="button" class="btn btn-ghost" onclick="FTListen.close()">Close</button>
@@ -435,7 +435,7 @@ window.ftListenItems = ctx => { const rec = ctx.rec["listening:"], logs = (rec &
       // (ref: a trainer can edit it in place, js/ft-batch-sheet.js; why: each answer the grading marked down, with its note)
       const why = ok ? Object.entries(g.items || {}).filter(([, x]) => x && !x.ok && !x.pending).map(([k, x]) => `${FTListen.answerName ? FTListen.answerName(s.id, k) : k}${x.note ? ": " + x.note : ""}`).join("; ") : "";
       return {name: `${s.icon} Reception Listening Activity`, ref: "assess:" + s.id, why: why ? "Marked down: " + why : "", pct: ok ? g.pct : null, at: (g && g.at) || "", assess: s.id,
-        note: ok ? `${g.score} of ${g.max} points${g.when ? " · graded " + g.when : ""}${g.pending ? " · your trainer grades the rest" : ""}`
+        note: ok ? `${g.score} of ${g.max} points${g.when ? " · graded " + g.when : ""}${g.pending ? " · some answers couldn’t be graded" : ""}`
           : g && g.score != null ? "Being graded again: the earlier grading marked right answers ✗"
           : `Not graded yet · ${c} of ${l.n} calls logged · 📝 Submit for Grading on the Call Listening Log`}; }
     return {name: `${s.icon} ${s.title}`, pct: Math.round(c / l.n * 100), note: `${c} of ${l.n} recordings logged`}; }).filter(Boolean); };

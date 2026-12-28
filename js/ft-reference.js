@@ -35,7 +35,11 @@ const assessScored = doc => SCORED_ASSESS.includes(String(doc || ""));
 // a Scorecard item (js/lsh-program.js compute): scored only when the guide scores it
 function scored(it, s){
   const ref = String((it && it.ref) || ""), sid = s && s.id;
-  if(!it || it.auto) return false;
+  if(!it) return false;
+  // (🧑‍💼 staff edition: the platform does the grading, so its scores count; the booking checks and practice calendars don’t)
+  if(sid === "trainer" && /^act:transcription-[12]$/.test(ref)) return true;
+  if(sid === "calcheck") return !/booking rules/i.test(String(it.name || ""));
+  if(it.auto) return false;
   if(sid === "trainer" && /^act:/.test(ref)) return SCORED_ACTS.includes(ref.slice(4)) || (it.rubric ? SCORED_RUBRICS.includes(it.rubric) : actScored(ref.slice(4)));
   if(sid === "drive" && /^assess:/.test(ref)) return assessScored(ref.slice(7));
   // (🎧 Call Listening counts on the Score Card: each set's share logged, and the Reception Listening Activity by its grade)

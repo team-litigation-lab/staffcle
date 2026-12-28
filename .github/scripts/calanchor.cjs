@@ -16,7 +16,7 @@ const SCN = 'attorney-activity', ID = 'ana-cruz--b1';
 
 async function workerChecks() {
   const worker = (await import(pathToFileURL(path.join(process.cwd(), 'worker.js')).href)).default;
-  const store = new Map([['ft:trainee:' + ID, JSON.stringify({ id: ID, name: 'Ana Cruz', batch: 'B1', approved: true })]]);
+  const store = new Map([['ftstaff:trainee:' + ID, JSON.stringify({ id: ID, name: 'Ana Cruz', batch: 'B1', approved: true })]]);
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off',
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k), list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
   const call = async (p, body, token) => { const res = await worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) }), env, { waitUntil() {} }); return { status: res.status, body: await res.json().catch(() => null) }; };
@@ -29,15 +29,15 @@ async function workerChecks() {
 
   // what isn't an anchor is dropped
   for (const [label, bad] of [['a Tuesday', '2026-11-03'], ['a Monday before July 6, 2026', '2026-06-29'], ['"<b>"', '<b>'], ['a date that isn\'t one', '2026-02-30'], ['a number', 20261102]]) {
-    store.delete('ft:' + K);
+    store.delete('ftstaff:' + K);
     await set(K, rec({ [SCN]: bad }));
     const r = await get(K);
     eq(`${label} as the anchor`, r && r.anchors, {});
     eq('the trainee\'s reviews', r && r.reviews, {});
   }
   // a valid anchor is saved, July's own too
-  store.delete('ft:' + K); await set(K, rec({ [SCN]: '2026-07-06' })); eq('July 6, 2026 as the anchor', (await get(K)).anchors, { [SCN]: '2026-07-06' });
-  store.delete('ft:' + K); await set(K, rec({ [SCN]: '2026-11-02', '<x>': '2026-11-09' }));
+  store.delete('ftstaff:' + K); await set(K, rec({ [SCN]: '2026-07-06' })); eq('July 6, 2026 as the anchor', (await get(K)).anchors, { [SCN]: '2026-07-06' });
+  store.delete('ftstaff:' + K); await set(K, rec({ [SCN]: '2026-11-02', '<x>': '2026-11-09' }));
   eq('a valid anchor (and no odd scenario id)', (await get(K)).anchors, { [SCN]: '2026-11-02' });
   // first write wins: another anchor, none, a broken one, all keep the first
   await set(K, rec({ [SCN]: '2026-11-09' })); eq('a second anchor', (await get(K)).anchors, { [SCN]: '2026-11-02' });
@@ -54,7 +54,7 @@ async function workerChecks() {
   await set(K, rec({}, [sub(undefined), sub('<b>', '2026-11-06T10:00:00.000Z'), sub('2026-11-03', '2026-11-07T10:00:00.000Z')]));
   eq('a submission\'s anchor taken off, a new one\'s not a Monday', (await get(K)).submissions.map(z => z.anchor), ['2026-11-02', '2026-11-30', undefined]);
   // a submission from before anchors stays without one
-  store.set('ft:' + K, JSON.stringify(rec({}, [sub(undefined, '2026-07-08T10:00:00.000Z')])));
+  store.set('ftstaff:' + K, JSON.stringify(rec({}, [sub(undefined, '2026-07-08T10:00:00.000Z')])));
   await set(K, rec({}, [sub('2026-11-02', '2026-07-08T10:00:00.000Z')]));
   eq('an anchor given to a submission from before anchors', (await get(K)).submissions.map(z => 'anchor' in z), [false]);
 
@@ -66,11 +66,11 @@ async function workerChecks() {
   // calcheck:<id>: the record's anchor is kept once set, each snapshot's frozen
   const C = 'calcheck:' + ID, snap = (a, at2) => ({ at: at2 || '2026-11-05T10:00:00.000Z', met: 1, total: 1, pct: 100, checks: [['1', 'Title', true, '']], snap: Object.assign({ entries: { 1: { title: 'Client Meeting' } }, final: {} }, a === undefined ? {} : { anchor: a }) });
   for (const [label, bad] of [['a Tuesday', '2026-11-03'], ['a Monday before July 6, 2026', '2026-06-29'], ['"<b>"', '<b>']]) {
-    store.delete('ft:' + C);
+    store.delete('ftstaff:' + C);
     await set(C, { anchor: bad, entries: {}, final: {}, submits: [snap(bad)] });
     const r = await get(C); eq(`${label} as the activity check's anchors`, [r && 'anchor' in r, r && 'anchor' in r.submits[0].snap], [false, false]);
   }
-  store.delete('ft:' + C);
+  store.delete('ftstaff:' + C);
   await set(C, { entries: {}, final: {} }); eq('no anchor yet', 'anchor' in (await get(C)), false);
   await set(C, { anchor: '2026-11-02', entries: {}, final: {}, submits: [snap('2026-11-02')] });
   let r = await get(C); eq('the activity check\'s anchors saved', [r.anchor, r.submits[0].snap.anchor], ['2026-11-02', '2026-11-02']);

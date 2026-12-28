@@ -21,7 +21,7 @@ const STEPS = [
   {n: 1, label: "Setting of Training Expectations", go: "goto('day', 12)"},
   {n: 2, label: "Know Your Tools", go: "goto('knowtools')"},
   {n: 3, label: "Personal Injury Reading", go: "FTDay1.openStep(3)"},   // each: its first slide in Day 1's Activity deck (3: the card)
-  {n: 4, label: "Classroom Discussion", go: "FTDay1.openStep(4)"},
+  {n: 4, label: "Lesson", go: "FTDay1.openStep(4)"},
   {n: 5, label: "Handouts and Videos", go: "FTDay1.openStep(5)"},
   {n: 6, label: "Process Questions", go: "FTDay1.openStep(6)"},
   {n: 7, label: "Installation of SA", go: "FTDay1.openStep(7)"},
@@ -31,7 +31,8 @@ const FINISH = 8;
 const key = b => typeof ftBatchKey === "function" ? ftBatchKey(b) : String(b || "").trim().toLowerCase();
 // the last step unlocked for this batch
 // (and ⏰ by the day's schedule, when the trainer put Day 1 on one: js/ft-day-locks.js)
-function stepsFor(batch){ const o = state.ftDay1Steps || {}, sc = window.FTDayLocks ? FTDayLocks.day1(batch) : 0; return Math.max(1, Number(o.all) || 0, Number((o.batches || {})[key(batch)]) || 0, sc); }
+function stepsFor(batch){ return FINISH;   // (🧑‍💼 staff edition: self-paced)
+  const o = state.ftDay1Steps || {}, sc = window.FTDayLocks ? FTDayLocks.day1(batch) : 0; return Math.max(1, Number(o.all) || 0, Number((o.batches || {})[key(batch)]) || 0, sc); }
 // has the trainer set this batch's Day 1 steps of its own (settings:day1steps batches)?
 const ownSteps = batch => ((state.ftDay1Steps || {}).batches || {})[key(batch)] != null;
 function active(){

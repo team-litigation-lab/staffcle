@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    Shared by the page and the Worker (worker.js /api/transcribe/grade), so the checks a trainee sees while typing are the
    ones the automatic score is worked out from:
-     checks(run, n, first)      the 7 checks, [{id, label, ok, detail}]
+     checks(run, n, first)      the 6 checks, [{id, label, ok, detail}]
      autoScores(run, n, rows)   the scorecard's criteria these checks can score (js/ft-rubrics.js transcription, in its
                                 order), each 0–5 in half points; null where the AI or the trainer scores it
    No imports: loaded as a plain script before js/ft-transcribe.js, and imported by the Worker.
@@ -30,7 +30,7 @@ const isDriveLink = u => /^https:\/\/(drive|docs)\.google\.com\//.test(String(u 
 const fileWant = (n, first) => `Transcription - Recording ${n} (${first || "VA’s first name"})`;
 // (the report back's four parts: a greeting, what is done, where it is, a thank-you)
 const reportParts = rep => [/\b(hi|hello|good (morning|afternoon|day|evening)|dear)\b/i.test(rep), /minutes|transcri/i.test(rep),
-  isDriveLink((rep.match(/https?:\/\/\S+/) || [""])[0]) || /assessments|folder|drive/i.test(rep), /thank|regards/i.test(rep)];
+  isDriveLink((rep.match(/https?:\/\/\S+/) || [""])[0]) || /attach|assessments|folder|drive|file|saved|transcription - recording/i.test(rep), /thank|regards/i.test(rep)];
 
 function checks(run, n, first){
   const r = run || {}, f = r.f || {};
@@ -44,7 +44,6 @@ function checks(run, n, first){
     {id: "stamps", label: "Timestamps at the points discussed (3 or more)", ok: stamps(f.discussion) >= 3, detail: `${stamps(f.discussion)} timestamps`, n: stamps(f.discussion)},
     {id: "actions", label: "Action items, one per line (2 or more)", ok: acts >= 2, detail: `${acts}`, n: acts},
     {id: "file", label: "The file named by the convention", ok: new RegExp(`^Transcription - Recording ${n} \\([^()]+\\)$`).test(file) && (!fn || file.toLowerCase().includes("(" + fn + ")")), detail: fileWant(n, first)},
-    {id: "link", label: "Filed in your Assessments/Activities folder (its Drive link)", ok: isDriveLink(r.link), detail: ""},
     {id: "report", label: "Reported back to the attorney: greeting, what’s done, where it is, thanks", ok: rp.every(Boolean), detail: "", n: rp.filter(Boolean).length}
   ];
 }
@@ -58,8 +57,8 @@ function autoScores(run, n, rows){
   s[3] = half(by.filled.n / FIELDS.length * 5); notes[3] = `${by.filled.detail} parts of the minutes filled in.`;
   s[4] = half(Math.min(1, by.stamps.n / 3) * 5); notes[4] = `${by.stamps.detail} in the discussion (3 or more expected).`;
   s[6] = by.actions.n >= 2 ? 5 : by.actions.n === 1 ? 2.5 : 0; notes[6] = `${by.actions.n} action item line${by.actions.n === 1 ? "" : "s"} (2 or more expected).`;
-  s[8] = (by.file.ok ? 2.5 : 0) + (by.link.ok ? 2.5 : 0);
-  notes[8] = `${by.file.ok ? "File named by the convention" : "File not named " + by.file.detail}; ${by.link.ok ? "its Drive link given" : "no Drive link to the Assessments/Activities folder"}.`;
+  s[8] = by.file.ok ? 5 : 0;   // (🧑‍💼 staff edition: nothing is filed in a Drive folder)
+  notes[8] = `${by.file.ok ? "File named by the convention" : "File not named " + by.file.detail}.`;
   s[9] = [0, 1, 2.5, 4, 5][by.report.n]; notes[9] = `${by.report.n} of 4 parts of the report back (greeting, what is done, where it is, thanks).`;
   // (about 3× the recording is ideal: 4× 4, 5× 3, 6× 2, longer 1)
   const min = minutesOf(r), secs = (RECS[n] || {}).secs;

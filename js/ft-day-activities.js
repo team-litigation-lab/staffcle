@@ -50,141 +50,53 @@
 // On every training day. (The daily Typing and Spelling Tests aren't listed day after day: Day 1 sets them up, and keeping
 // them up is the trainee's own habit, a recurring task they are expected to handle unreminded. The end-of-shift check still
 // counts them in Daily compliance.)
-const DAILY = [
-  {t:"Free Communication Upskill (1–1½ hrs)", kind:"Upskill", at:"room"}
-];
-
+// 🧑‍💼 staff edition: self-paced, so only what is done alone and checked by the platform
+const DAILY = [];
+const P = {t:"Process Questions", kind:"Process questions", at:"tool", id:"process"};
+const H = {t:"Digital Handouts", kind:"Handouts", at:"self"};
 const DAYS = [
-  {day:1, role:"VA Essentials", lessons:[1], items:[
-    {t:"Setting of Expectations (8:00–9:00 AM)", kind:"Discussion", at:"room"},
-    {t:"Typing & Spelling Activity (8:00–8:10 AM): the tests set up and named", kind:"Skill test", at:"tool", id:"skills"},
-    {t:"Digital Handouts for Breakout Session (Group Activity)", kind:"Breakout", at:"gc"},   // (no worksheet: not in the curriculum)
-    {t:"Process Questions", kind:"Process questions", at:"tool", id:"process"},
-  ]},
-  {day:2, role:"Law Firm Communication", lessons:[1, 2], items:[
-    {t:"Buffer Time: Day 1 carryover", kind:"Buffer", at:"room"},
+  {day:1, role:"VA Essentials", lessons:[1], items:[{t:"PI Reading Task", kind:"Process questions", at:"tool", id:"process"}, H, P]},
+  {day:2, role:"Law Firm Communication", lessons:[2], items:[
     {t:"Common Terms Used — Assessment", kind:"Assessment", at:"drive"},
-    {t:"Auto Liability Insurance — Assessment", kind:"Assessment", at:"drive"},
-    {t:"Digital Handouts for Breakout Session (Group Activity)", kind:"Breakout", at:"gc"},   // (no worksheet: not in the curriculum)
-    {t:"Process Questions", kind:"Process questions", at:"tool", id:"process"},
-  ]},
+    {t:"Auto Liability Insurance — Assessment", kind:"Assessment", at:"drive"}, H, P]},
   {day:3, role:"Reception Training", lessons:[3, 4], items:[
-    {t:"Classroom Discussion on PI Workflow", kind:"Discussion", at:"room"},
-    {t:"Classroom Discussion on Reception Training (Lesson 4 on the platform)", kind:"Discussion", at:"room"},
-    {t:"🎧 Call Listening on 10 Sample Recordings (logged on the platform)", kind:"Activity", at:"tool", id:"listening"},
-    {t:"Process Questions", kind:"Process questions", at:"tool", id:"process"},
-    // (its t and at stay as they were: the trainer's ticks, daycheck:<id>, and 📝 Send Feedback's list are keyed by them)
-    {t:"Reception Listening Activity: 5 practice calls with challenges (worksheet to your Assessments/Activities folder)", kind:"Activity", at:"gc", assess:"recact"}
-  ]},
+    {t:"🎧 Call Listening on 10 Sample Recordings", kind:"Activity", at:"tool", id:"listening"}, P,
+    {t:"Reception Listening Activity: 5 practice calls with challenges", kind:"Activity", at:"self", assess:"recact"}]},
   {day:4, role:"Reception Training", lessons:[4], items:[
-    {t:"Training Video Viewing", kind:"Activity", at:"room"},
-    {t:"Mock Call Preparation", kind:"Activity", at:"room"},
-    {t:"Reception Mock Calls", kind:"Session", at:"session", id:"reception"},
-    {t:"Reception Mock Call with the trainer", kind:"Mock call", at:"trainer", id:"reception-live"},
-    {t:"Reception Mock Calls Metrics (how the call is scored)", kind:"Activity", at:"gc"}
-  ]},
-  {day:5, role:"Reception Training", lessons:[4, 5], items:[
-    {t:"Buffer Time for Reception Mock Calls", kind:"Buffer", at:"session", id:"reception"},
-    {t:"Classroom Discussion on Appointment Setting and Calendar Management", kind:"Discussion", at:"room"}
-  ]},
-  // (📅 Day 6: the Attorney Calendar Management Activity; the Calendar Management Mock Calls on Day 7, as the trainers run them)
+    {t:"Reception Training with Julio", kind:"Video", at:"self"},
+    {t:"Practice Reception Calls with the AI caller", kind:"Session", at:"session", id:"reception"}]},
+  {day:5, role:"Calendar Management Training", lessons:[5], items:[
+    {t:"Attorney Calendar Management Activity on the 📅 Calendaring Sims", kind:"Activity", at:"tool", id:"calactivity"},
+    {t:"Attorney Calendar Management Activity: the 📅 Calendar Activity Check", kind:"Activity", at:"tool", id:"calcheck"},
+    {t:"Standard Training - Calendaring Activity", kind:"Activity", at:"tool", id:"calweek"}]},
   {day:6, role:"Calendar Management Training", lessons:[5], items:[
-    {t:"Attorney Calendar Management Activity on the 📅 Calendaring Sims (done there, graded through the 📅 Calendar Activity Check)", kind:"Activity", at:"tool", id:"calactivity"},
-    {t:"Attorney Calendar Management Activity (each event entered on the 📅 Calendar Activity Check and submitted there)", kind:"Activity", at:"tool", id:"calcheck"},
-    {t:"Standard Training - Calendaring Activity (the Attorney Calendar Management Activity booked on next week’s calendar)", kind:"Activity", at:"tool", id:"calweek"},
-    {t:"Training Video Viewing", kind:"Activity", at:"room"}
-  ]},
-  {day:7, role:"Calendar Management Training", lessons:[5], items:[
-    {t:"Calendar Management Mock Calls", kind:"Session", at:"session", id:"calendaring"},
-    {t:"Calendar Management Mock Call with the trainer", kind:"Mock call", at:"trainer", id:"calendar-live"},
-    {t:"Appointments booked on the Google Calendar Sim (the time zone set on every appointment)", kind:"Activity", at:"tool", id:"calsim"},
-    {t:"Additional Activity: Calendar Management — Mock Call Scenarios (each booking checked against the scheduling rules)", kind:"Activity", at:"tool", id:"calrules"},
-    {t:"Calendar Management Mock Calls Metrics (how the call is scored)", kind:"Activity", at:"gc"},
-    // (no breakout handouts worksheet on Day 7: the trainers don't run one there)
-    // (and no Knowledge Check: Day 7 is the Calendar Management mock calls' day, the Intake Process Questions are on Day 8,
-    // the Intake deck's first day, with its call listening and fillable forms)
-  ]},
+    {t:"Calendar Management Training Videos", kind:"Video", at:"self"},
+    {t:"Practice Calendar Calls with the AI caller", kind:"Session", at:"session", id:"calendaring"},
+    {t:"Appointments booked on the Google Calendar Sim", kind:"Activity", at:"tool", id:"calsim"},
+    {t:"Each booking checked against the scheduling rules", kind:"Activity", at:"tool", id:"calrules"}]},
+  {day:7, role:"Intake Training", lessons:[6], items:[H, P,
+    {t:"🎧 Call Listening on the intake recordings", kind:"Activity", at:"tool", id:"listening"}]},
   {day:8, role:"Intake Training", lessons:[6], items:[
-    {t:"🎧 Call Listening on the intake recordings (logged on the platform)", kind:"Activity", at:"tool", id:"listening"},
-    {t:"Process Questions", kind:"Process questions", at:"tool", id:"process"},
-    {t:"Fillable Intake Forms (Dog Bite, Medical Malpractice, Premise Liability, Slip & Fall, MVC/MVA)", kind:"Activity", at:"gc"},
-    {t:"📘 Process Guide: Saving the Intake Packet in SA (built from the tutorial, before the demo)", kind:"Activity", at:"tool", id:"guide"},
-    // (graded by the trainer on the 📦 Intake Packet card, on the trainee's understanding and critical thinking (no answer sheet): trackerreview:<id>.assess.intakews)
-    {t:"Intake Worksheet", kind:"Assessment", at:"drive", assess:"intakews"},
-    {t:"Intake Mock Call Activity (Training Platform / LSH CaseWorX)", kind:"Session", at:"session", id:"intake"},
-    {t:"Practice intake calls on the Call Sim while waiting for your turn", kind:"Activity", at:"tool", id:"callsim"},
-    {t:"Demo Tutorial Viewing and Demo Preparation", kind:"Activity", at:"room"},
-    {t:"🏷 Naming & Reporting Drill: Intake Packet (file names, Notes/Tasks entries, subject lines)", kind:"Activity", at:"tool", id:"drills"},
-    {t:"Saving Intake Packet and Extracted Intake Documents to SA Demo", kind:"Demo", at:"trainer", id:"intake-packet-demo"}
-  ]},
+    {t:"Intake videos and documents", kind:"Video", at:"self"},
+    {t:"Practice Intake Calls with the AI caller", kind:"Session", at:"session", id:"intake"},
+    {t:"Intake Worksheet", kind:"Assessment", at:"drive", assess:"intakews"}]},
   {day:9, role:"Intake Training", lessons:[6], items:[
-    {t:"Buffer Time for the Intake Demo", kind:"Buffer", at:"trainer", id:"intake-packet-demo"},
-    {t:"Intake Mock Call Preparation", kind:"Activity", at:"room"},
-    {t:"Minutes of the Meeting Transcription Activity: Client-to-Attorney", kind:"Activity", at:"tool", id:"transcribe"},
-    {t:"Minutes Transcription: Recording 1 (scored automatically)", kind:"Activity", at:"trainer", id:"transcription-1"},
-    {t:"Minutes Transcription: Recording 2 (scored automatically)", kind:"Activity", at:"trainer", id:"transcription-2"},
-    {t:"Intake Mock Call with the trainer", kind:"Mock call", at:"trainer", id:"intake-live"},
-    {t:"Intake Mock Calls Metrics (how the call is scored)", kind:"Activity", at:"gc"}
-  ]},
-  {day:10, role:"Insurance Communication Training", lessons:[7], items:[
-    {t:"Digital Handouts for Breakout Session (Individual Activity): Claims Specialist Best Practices", kind:"Breakout", at:"gc"},   // (no worksheet: not in the curriculum)
-    {t:"Process Questions", kind:"Process questions", at:"tool", id:"process"},
-  ]},
+    {t:"Minutes of the Meeting Transcription Activity: Client-to-Attorney", kind:"Activity", at:"tool", id:"transcribe"}]},
+  {day:10, role:"Insurance Communication Training", lessons:[7], items:[H, P]},
   {day:11, role:"Insurance Communication Training", lessons:[7], items:[
-    {t:"Claim and Liability Evaluation: Assessment Activities 1 & 2", kind:"Assessment", at:"drive"},
-    {t:"Policy Disclosure activity (the Dec Page for each claim)", kind:"Activity", at:"gc"},
-    {t:"LOR Drafting Activity: the 1P and 3P letters", kind:"Activity", at:"tool", id:"lor"}
-  ]},
+    {t:"Policy Disclosure, Claim & Liability Evaluation", kind:"Assessment", at:"drive"},
+    {t:"LOR Drafting Activity: the 1P and 3P letters", kind:"Activity", at:"tool", id:"lor"}]},
   {day:12, role:"Insurance Communication Training", lessons:[7], items:[
-    {t:"📘 Process Guide: Saving and sending the LORs (built from the tutorial, before the demo)", kind:"Activity", at:"tool", id:"guide"},
-    {t:"Tutorial Demo Recording on Saving LORs to SA and Sending to 1P & 3P Insurance Companies", kind:"Activity", at:"room"},
-    {t:"🏷 Naming & Reporting Drill: LORs (file names, Notes/Tasks entries, subject lines)", kind:"Activity", at:"tool", id:"drills"},
-    {t:"LOR Uploading and Sending Demo (1P & 3P)", kind:"Demo", at:"trainer", id:"lor-demo"}
-  ]},
+    {t:"Tutorial: Saving LORs to SA and Sending to 1P & 3P Insurance Companies", kind:"Video", at:"self"}]},
   {day:13, role:"Provider Communication Training", lessons:[8], items:[
-    {t:"Buffer Time for the LOR Drafting Demo", kind:"Buffer", at:"trainer", id:"lor-demo"},
-    {t:"Digital Handouts for Breakout Session (Individual Activity)", kind:"Breakout", at:"gc"},   // (no worksheet: not in the curriculum)
-    {t:"🎧 Sample provider communication recordings and reference documents (Sample SOPs): for reference, not scored", kind:"Reference", at:"tool", id:"listening", sample:true},
-    {t:"Process Questions", kind:"Process questions", at:"tool", id:"process"},
-  ]},
+    {t:"🎧 Sample provider communication recordings: for reference, not scored", kind:"Reference", at:"tool", id:"listening", sample:true}, H, P,
+    {t:"HIPAA Training 101", kind:"Activity", at:"self"}]},
   {day:14, role:"Provider Communication Training", lessons:[8], items:[
-    {t:"📘 Process Guide: Sending the MedLOR (built from the tutorial, before the demo)", kind:"Activity", at:"tool", id:"guide"},
-    {t:"Drafting: the MedLOR with Unsworn COR and the client’s signed HIPAA, merged into one PDF (practice before the demo)", kind:"Activity", at:"tool", id:"medlor"},
-    {t:"🏷 Naming & Reporting Drill: MedLOR (file names, Notes/Tasks entries, subject lines)", kind:"Activity", at:"tool", id:"drills"},
-    {t:"Medical Records: MedLOR and Request for Bills & Records (practice before the demo)", kind:"Session", at:"session", id:"records"},
-    {t:"Demo Metrics (how the demo is scored)", kind:"Activity", at:"gc"}
-  ]},
+    {t:"Sending MedLOR & Requesting Bills and Records", kind:"Video", at:"self"}]},
   {day:15, role:"Provider Communication Training", lessons:[8], items:[
-    {t:"Recorded Demonstration — Sending MedLOR and Requesting Medical Bills & Records (entire day)", kind:"Demo", at:"trainer", id:"medlor-recorded-demo"},
-    {t:"Demo Metrics (how the demo is scored)", kind:"Activity", at:"gc"}
-  ]},
-  {day:16, role:"Provider Communication Training", lessons:[8], items:[
-    {t:"📘 Process Guide: The Lien Balance Verification request (built from the tutorial, before the demo)", kind:"Activity", at:"tool", id:"guide"},
-    {t:"Drafting: the Lien Balance Verification request letter (practice before the demo)", kind:"Activity", at:"tool", id:"lienbv"},
-    {t:"🏷 Naming & Reporting Drill: Lien Balance Verification (file names, Notes/Tasks entries, subject lines)", kind:"Activity", at:"tool", id:"drills"},
-    {t:"LV (Lien Verification) Request Demo", kind:"Demo", at:"trainer", id:"lv-demo"},
-    {t:"Demo Metrics (how the demo is scored)", kind:"Activity", at:"gc"}
-  ]}
+    {t:"Lien Balance Verification Request", kind:"Video", at:"self"}]}
 ];
-
-// Every day carries the daily skill tests and the upskill hour; the guide repeats them on all 16.
-/* 📴 Outside training hours. Most days carry work the guide sets for after the session or for idle time —
-   the homework videos and PPTs, the assessments to finish and upload, the reading and the modules to go
-   through while waiting for a turn. They were only in the GC and the day's deck; they are part of the day. */
-const OFFLINE = {
-  // (no Nitro Pro 12 / Adobe Acrobat Pro videos: off the training)
-  1: ["PI Reading Task (6 questions, 40 points) in your Assessments/Activities folder"],
-  2: ["Common Terms Used — Assessment and Auto Liability Insurance — Assessment: finish them and upload both to your Assessments/Activities subfolder",
-      "Softphones: watch one sample type from the instructional video for your takeaways",
-      "The PPTs on Documents & Spreadsheets, Keyboard Shortcuts and Shadowing Etiquette",
-      "The VLF articles on Personal Injury, while you wait for your teammates"],
-  3: ["The CRM/CMS training videos, then update item #12 on your Monitoring Sheet"],
-  4: ["Reception Training with Julio (1:49:49): watch it and update items #10 and #11 on your Monitoring Sheet"],
-  6: ["Calendaring 101 and the Calendar Management videos (Parts 1–2), while you wait for your turn"],
-  7: ["The intake modules and the fillable intake forms, as additional reference in your idle time"],
-  10: ["The insurance communication videos and the job aid / work guide article, in your idle time"],
-  13: ["The sample recordings and documents for the medical records role, in your idle time"]
-};
+const OFFLINE = {};
 DAYS.forEach(d => {
   const off = (OFFLINE[d.day] || []).map(t => ({t, kind: "Offline", at: "offline"}));
   d.items = d.items.concat(DAILY, off);

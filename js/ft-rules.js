@@ -1,5 +1,5 @@
 /* ============================================================
-   Setting of Training Expectations and Company Policies — a slide lesson of its own, beside
+   How This Course Works — a slide lesson of its own, beside
    Virtual Assistant Essentials (first in the lessons row).
    Loaded after js/ft-tracker.js. Each part below is one slide; the trainer can run
    it in Presenter view and the slides window like the other lessons.
@@ -293,193 +293,23 @@ const habitCard = h=>`<div class="ftr-chan ftr-test">
       ${h.links.length ? `<div class="ftr-linkgrid">${h.links.map(l=>`<div class="ftr-aux"><span><b>${esc(l[0])}</b><br><small>${esc(l[2])}</small></span><a class="btn btn-ghost btn-sm" href="${esc(l[1])}" target="_blank" rel="noopener noreferrer">Open ↗</a></div>`).join("")}</div>` : ""}
     </div>`;
 
-const SLIDES = [
-  ["welcome", "Welcome to LSH!", ()=>`
-    <div class="ftr-stakes"><b>👋 Welcome to Legal Support Help!</b>
-      <p>You’re starting the Legal VA Foundational Track: the training that prepares you to work as a legal VA for U.S. Law Firms. Before your first lesson, this orientation walks you through how training runs and what’s expected of you every day.</p></div>
-    <div class="ftr-lessons">${[["⏱", "Hubstaff", "How-Tos, your To-Dos, notes and lost hours"], ["☕", "Breaks and Auxes", "Your schedule, your hour of breaks, and reporting your status"],
-      ["📷", "Camera", "On in every meeting"], ["💬", "Discord", "Mindfulness and response rates"], ["📦", "Your 4 Deliverables", "Typing and spelling tests, Daily Task Tracker and EOD email every day; the Monitoring Sheet when a slide asks"],
-      ["🎯", "Setting of Expectations", "What training is, your role and the use of AI"], ["🌱", "Free Upskill", "After your shift"]].map(([i, t, d])=>`<div class="ftr-lesson"><b>${i} ${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>
-    <p class="ftr-sub ftr-after">Your training shift: <b>${esc(SHIFT)}</b>.</p>`],
-  // Hubstaff: why it matters, and the reminder that integrity is a must in a virtual setting (the To-Dos, notes and lost
-  // hours are the slides that follow)
-  ["howto", "Hubstaff: How-Tos and Why They Matter", ()=>`<div class="ftr-why"><b>Why it matters:</b> Hubstaff is where your training time is tracked. Your To-Dos and notes help the audit team review your work easily, and keep a clear record of what you completed each day. Set them every day, for the session you’re in. Don’t miss this routine.</div>
-    <div class="ftr-remind"><b>🛡 A reminder: Integrity is a must.</b>
-      <p>We work in a virtual setting, so the trust your trainers, your team and our clients place in you rests on your honesty. Track only the time you truly work, keep your To-Dos and notes accurate, don’t access or open sites that aren’t related to your training while you’re tracking, and do what is expected of you every day, whether or not anyone is watching.</p></div>`],
-  // the Hubstaff To-Dos, laid out like the Notes slide: Part 1 (how to add today's) and Part 2 (the 15 To-Dos to copy)
-  // on the left, the Hubstaff picture big on the right (📋 Copy each, 📋 Copy All puts every To-Do on the clipboard, one per line)
-  ["todos", "Your Hubstaff To-Dos: How to Add Them", ()=>{
-    // each row is the whole To-Do as the trainer writes it ("To-Do: Classroom Discussion: …"), and 📋 Copy / Copy All
-    // copy it that way, "To-Do:" included, as it reads in Hubstaff
-    const full = t=>"To-Do: " + t;
-    const row = (t, n)=>`<div class="ftr-todo">
-      <span class="ftr-todo-n">${n}</span>
-      <span class="ftr-todo-tx" title="${esc(full(t))}"><b class="ftr-todo-lbl">To-Do:</b> ${esc(t)}</span>
-      <button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(full(t))}" onclick="ftrCopy(this)">📋 Copy</button></div>`;
-    return `<div class="ftr-notes ftr-todos-one" data-ftr-max="1"><div class="ftr-parts">
-    <div class="ftr-part">
-      <div class="ftr-part-h"><span>Part 1</span>Add Today’s To-Do</div>
-      <ol>
-        <li>Click <b>📋 Copy</b> next to the session you’re in (Part 2).</li>
-        <li>In the Hubstaff app, click your training project.</li>
-        <li>Click in <b>Create a to-do</b>, paste it (Ctrl+V), then click <b>+</b> or press Enter.</li>
-        <li>Click the button inside that to-do, at its left, to track your time on it.</li>
-      </ol>
-      <p class="ftr-tip">💡 More on To-Dos: <a href="${esc(TODO_GUIDE)}" target="_blank" rel="noopener noreferrer">LSH VA Guide | “Create a to-do” task list ↗</a></p></div>
-    <div class="ftr-part ftr-todos">
-      <div class="ftr-part-h ftr-todos-h"><div class="ftr-todos-t"><span>Part 2</span>Your ${TODOS.length} Hubstaff To-Dos</div><button class="btn btn-navy btn-sm" type="button" data-copy="${esc(TODOS.map(full).join("\n"))}" data-toast="Copied all ${TODOS.length} To-Dos, one per line." onclick="ftrCopy(this, '📋 Copy All')">📋 Copy All</button></div>
-      <p class="ftr-todos-pre">📋 Copy copies the whole To-Do, <b>To-Do:</b> included, ready to paste into Hubstaff.</p>
-      <div class="ftr-todos-grid">${TODOS.map((t, i)=>row(t, i + 1)).join("")}</div></div></div>
-    ${fig(FIGS.todo())}</div>`; }],
-  // the steps on the left, the picture (Part 2) big on the right
-  ["notes", "How to Create Notes in Hubstaff", ()=>`<div class="ftr-notes"><div class="ftr-parts">${partCards(NOTE_PARTS)}</div>
-    ${NOTE_PARTS.filter(p=>p.fig).map(p=>fig(FIGS[p.fig]())).join("")}</div>`],
-  ["time-adjustment", "Lost Hours? Manual Time Adjustment Request", ()=>`
-    <p class="ftr-sub">If you lose hours on your tracker because of a system issue, send this request by email. Keep it for future reference.</p>
-    <div class="ftr-adj"><div class="ftr-part">
-      <div class="ftr-part-h">📧 The Email</div>
-      ${copyRow("Subject", TIME_ADJ.subject)}
-      ${copyRow("Send To", TIME_ADJ.to)}
-      ${TIME_ADJ.cc.map(c=>copyRow("CC", c[1], c[0])).join("")}
-    </div><div class="ftr-part">
-      <div class="ftr-part-h">📝 In the Email</div>
-      <ul class="ftr-list">${TIME_ADJ.include.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>
-    </div></div>`],
-  // Breaks and auxes
-  ["schedule", "Breaks: Your Schedule and Your Hour of Breaks", ()=>
-    rule(`⏰ Hubstaff Tracking Is Strict: ${esc(SHIFT)}`, "We follow a strict schedule. Log out no later than 5:00 PM. No tracking is allowed beyond it.") +
-    rule("🕗 Managing Your Time Is Essential", "If you don’t finish a deliverable by the end of your shift, stop tracking and finish it unpaid, since you didn’t manage your time well. You may keep tracking only if you ask your trainer and they approve it.") +
-    rule("🕖 Log In Up to 10 Minutes Early", "You may log in up to 10 minutes before your shift, no earlier. Use it to prepare your tools, and as a buffer for any break beyond your 1-hour total.") +
-    rule("☕ Breaks: 1 Hour Total, Maximum", "The prescribed total break during training is 1 hour. How you split it is up to you, as long as you don’t go over 1 hour. Going over is your choice only if you accept not getting 8 hours for your shift, since tracking beyond 5:00 PM isn’t allowed.")],
-  // one table: each status, its command in #⏳-timestamps and its update in #trainingchannel, side by side; then the
-  // no-double-stamping rule and the Discord profile status, side by side under it
-  ["auxes", "Auxes: Reporting Your Status", ()=>{ const [bot, chan] = AUX_CHANNELS; return `<div class="ftr-auxes">
-    <p class="ftr-sub">Your aux is your status: logging in, taking a break, logging out, or an outage. Every time it changes, post it in both channels.</p>
-    <table class="ftr-aux-tbl"><thead><tr><th>Your Status</th>
-      <th>${esc(bot.ch)}<small>LSH BOT: type the command, then check its reply.</small></th>
-      <th>${esc(chan.ch)}<small>Your batch’s channel: the same update, at the same time.</small></th></tr></thead>
-      <tbody>${bot.rows.map(([label, cmd]) => { const other = (chan.rows.find(r => r[0] === label) || [])[1] || "";
-        return `<tr><td>${esc(label)}</td><td><code>${esc(cmd)}</code></td><td><code>${esc(other)}</code></td></tr>`; }).join("")}</tbody></table>
-    <div class="ftr-aux-foot">
-      <div class="ftr-rule ftr-rule-aux"><b>🚫 No Double Stamping</b><span>Post each aux once in each channel.</span></div>
-      <div class="ftr-part ftr-status">
-        <div class="ftr-part-h">💬 Your Discord Profile Status</div>
-        <p class="ftr-when">Format: <code class="ftr-code">${esc(DISCORD_STATUS.format)}</code></p>
-        <p class="ftr-when">Example: <code class="ftr-code">${esc(DISCORD_STATUS.example)}</code> ${esc(DISCORD_STATUS.note)}</p>
-      </div></div></div>`; }],
-  // Camera, then Discord
-  ["camera", "Camera: On in Every Meeting", ()=>
-    `<div class="ftr-goal"><b>📷 Your Camera Is Part of Showing Up</b><p>Training is a simulation of working with a client, and your trainers are your first clients: in every meeting and classroom discussion, they see you.</p></div>` +
-    rule("📷 Cameras On, Always", "Keep your camera on during every meeting. It tests and gauges your internet speed and connectivity.") +
-    `<div class="ftr-grid ftr-cam">${CAMERA.map(c=>`<div class="ftr-part"><div class="ftr-part-h">${c.h}</div><ul class="ftr-list">${c.rows.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`).join("")}</div>`],
-  ["communication", "Discord: Mindfulness and Response Rates", ()=>
-    rule("⏱ Be Mindful of Discord: Reply Within 5 Minutes", "Responsiveness is a key trait of an effective and efficient VA. You’re expected to be in front of your computer during your shift, so there’s no reason not to reply within 5 minutes of a message. Turn on your notifications so you never miss one.") +
-    rule("✅ Respond With a Message or Acknowledge With a Reaction", "Acknowledge every instruction and activity posted in your channel, with a message or an emoji reaction, so we know everything was received correctly.") +
-    rule("📅 All Meetings and Schedules Are Sent: No Need to Ask", "Every discussion meeting is posted on its day, so you don’t need to ask for it.")],
-  // Setting of expectations
-  ["why", "Setting Expectations: What Training Is", ()=>`
-    <div class="ftr-stakes"><b>🎯 Training Is Not the End Goal: You Need to Pass</b>
-      <p>Training is your chance to show what you can do, so give it your best every day. Your progress is reviewed each week, and those reviews help decide whether you continue on to your project.</p></div>
-    <div class="ftr-why2">
-    ${rule("💪 Training Is Hard on Purpose, and You Can Overcome It", "The program is intentionally challenging. It prepares you for future client tasks and gives you a feel for the challenges VAs face working in a law firm.")}
-    ${rule("🤝 Your Trainers Are Your First Clients", "Training is a simulation of working with a client. For all intents and purposes, your trainers are your first clients: they see if you can really thrive in the legal VA environment. It tests your resilience, how you handle pressure, how well you manage your time, the quality of your output and your progression.")}
-    ${rule("🧩 This Is Not Your Typical Training", "Not everything will be laid out for you. Your ability to adapt, think outside the box and stay resilient, while maintaining your composure, is part of what training tests.")}
-    ${rule("🌱 Keep an Open Mind", "Your past exposures can help, but keep in mind that we are building new skill sets here, so keep an open mind. If you have concerns, positive or negative, your trainers are the best people to talk to.")}
-    ${rule("🔄 Unlearn, and Live the Moment", "Be ready to unlearn: some habits from past jobs won't fit how we work here, so let them go. Live the moment: give each task, discussion and feedback your full focus as it happens, not what came before or what comes next.")}
-    ${rule("👔 Be Professional, Always", "You are working in the legal industry, alongside experts and for paying clients. The quality of the work you hand in today shows how professionally you handle things, so treat every task as client work.")}
-    <div class="ftr-rule ftr-values"><b>🫱 Respect, and the Right Channel</b><span>Treat everyone with respect. When you have a concern, bring it to your trainers or the proper channel, not to people who can only make it worse. Live by our 9 Core Values:</span>
-      <button type="button" class="ftr-vals-btn" onclick="ftrValues()">🫱 Our 9 Core Values</button></div>
-    </div>
-`],
-  ["generalist", "You’re a General VA, Ready for Any Role", ()=>`<div class="ftr-calm">
-    <div class="ftr-goal"><b>🧭 Tagged as General VAs, but You May Be Assigned to Different Roles</b>
-      <p>This standard, foundational training gives you the general, basic knowledge of the roles clients most often ask for and what they do. When a client picks you, you can take on the role with ease.</p></div>
-    ${rule("🙋 Take Initiative", "Knowing every role lets you take on other work when your tasks run low or what you’re assigned is limited.")}
-    ${rule("🛡 Stay Placed", "When a firm restructures, you can move into a different role instead of being laid off.")}
-    ${rule("🧱 A Foundation, Not Mastery", "This training gives you the foundation only. Mastery comes once a role is assigned to you: you get further training for it then, or during the Free Trial period, when you do actual client tasks.")}</div>`],
-  ["work", "Rules: Your Work and the Use of AI", ()=>
-    rule("📛 Follow the Naming Conventions Strictly", "Name your Hubstaff To-Dos, test screenshots and files exactly as given.") +
-    rule("🤖 Don’t Rely on AI to Draft or Complete Your Work", "As Legal VAs, you’re trained to draft legal documents from actual case information, instructions and established legal processes. Training develops your own legal reasoning, attention to detail, writing skills and understanding of the case lifecycle. If AI drafts for you, you may produce something that looks correct without understanding why it’s correct, or fail to spot its errors. You may use AI to improve your grammar, spelling and sentence structure.") +
-    rule("🔒 Protect Client Information", "Every document we handle is sensitive. It’s protected by attorney-client privilege and confidentiality rules (HIPAA). Uploading case details or sensitive information to an unauthorized AI tool creates serious risks for the client and the law firm. Never paste client, case or medical information into one.") +
-    rule("⚖️ AI Is a Tool, Not a Replacement", "It never replaces your understanding, judgment or responsibility as a Legal VA. Some law firms allow AI, depending on the client you’re assigned to.")],
-  ["free-skills", "Free Upskill Training: After Your Shift", ()=>`
-    <div class="ftr-why"><b>Why It Matters:</b> These sessions develop important skills beyond the legal training: communication, accent reduction, grammar, email writing and client interviews. They directly affect your performance and professionalism in a law firm. Attendance isn’t mandatory, but taking initiative is part of being a professional. We provide the opportunity and the resources; you’re responsible for making the effort. Take advantage of these sessions while they’re available: they help you become more confident, capable and prepared when you start working with a law firm.</div>
-    ${rule("🕔 Unpaid, and Not Mandatory, but Highly Encouraged", "Don’t track your time for them. Everyone is highly encouraged to attend.")}
-    ${rule("🙋 Missed a Session? Take the Initiative to Catch Up", "Reach out to your trainers to find out what was covered, review the materials or exercises, and complete the practice on your own time. Missing a session doesn’t mean the lesson no longer applies to you.")}`],
-  // the answer sheets, in the Hubstaff how-tos' way: saved daily in the Assessment and Activities Folder, named by the convention; the platform finds and checks them
-  ["answer-sheets", "Setting Expectations: Save Your Answer Sheets", ()=>`<div class="ftr-parts ftr-mon-how">${partCards([
-      {h:"Name It", steps:["Naming Conventions are provided by trainers.", "Example: PI Overview_Answers (Your First Name)."], tip:"Spaces, underscores and capitals all count."},
-      {h:"Save It", steps:["Save it in your Assessment and Activities Folder. Link your outputs on the platform so trainers can monitor them.", "Do it the same day, before your shift ends.",
-        ["Your daily output is automatically monitored and scored on:", ["Naming Convention", "Timely Submission", "Accuracy and Attention to Detail", "Quality of Output"]]]},
-      {h:"It Is Checked", steps:["You are expected to consistently follow this workflow all throughout your training."]},
+const SLIDES = [   // (🧑‍💼 staff edition: the trainees' shift, attendance, EOD, tracker and Drive rules are off; how this course works instead)
+  ["welcome", "Welcome", ()=>`
+    <div class="ftr-stakes"><b>👋 Legal Foundational Training: Staff Edition</b>
+      <p>The same lessons, simulators and assessments as the Legal VA Foundational Track, for you to take on your own. There are no live sessions to attend, no mock calls or demos to schedule, and nothing to hand in to anyone.</p></div>
+    <div class="ftr-lessons">${[["📚", "8 lessons, 15 parts", "From VA Essentials to Medical Records. Every part is open: go in order, or straight to the one you need"],
+      ["🛠", "Practice Lab", "Calls with an AI caller, the calendar, call listening, transcription and letter drafting"],
+      ["✍️", "Knowledge Checks", "Scored right away with feedback on each answer. Take one again any time: your best score counts"],
+      ["🏅", "My Scores", "Every score in one place"]].map(([i, t, d])=>`<div class="ftr-lesson"><b>${i} ${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>`],
+  ["how", "How Each Part Runs", ()=>`<div class="ftr-parts">${partCards([
+      {h:"Learn", steps:["Open the part from the Dashboard.", "Read the lesson and watch its videos.", "Open the digital handouts."]},
+      {h:"Practice", steps:["Do the part’s activity: it opens from the slide or from 🛠 Practice Lab.", "Practice calls ring in the Call Sim, with an AI caller. Use a headset."]},
+      {h:"Check", steps:["Answer the Knowledge Check in complete sentences, then 📝 Submit for Grading.", "Read the feedback and submit again if you want a better score. 70% passes."]},
     ])}</div>`],
-  // The 4 daily deliverables: an overview (the tests on the sites the training uses, TESTS), the Daily Task Tracker, the Monitoring Sheet and the EOD email
-  // (the shift wrap-up, deliverables to the filled-in entry: one heading on every slide of it)
-  ["deliverables", "Daily Routine: Shift Wrap-Up - Updating Monitoring Sheets and Task Trackers and sending EODs", ()=>`
-    <p class="ftr-sub">Submit your 4 deliverables—the EOD email, tracker and test files every day, the monitoring sheet when a slide asks you to update it—to your Assessment and Activities Folder using the standard naming convention.</p>
-    <div class="ftr-lessons ftr-two"><div class="ftr-lesson ftr-tests"><b>🧪 1. Typing and Spelling Tests</b>
-      <span>Typing twice a day (in the morning and before the end of your shift), spelling once. Screenshot each result and save it in your Assessment and Activities Folder as <b>Typing Test [date taken][AM/PM]</b> or <b>Spelling Test [date taken][AM/PM]</b>.</span>
-      ${TESTS.map(t=>`<span class="ftr-test-links"><b>${t.icon} ${esc(t.name)}:</b> ${t.links.map(l=>`<a class="btn btn-ghost btn-sm" href="${esc(l[1])}" target="_blank" rel="noopener noreferrer">${esc(l[0].replace(/^Alternative:\s*/, ""))} ↗</a>`).join("")}</span>`).join("")}</div>
-    ${[["📋", "2. Your Daily Task Tracker", "Before the end of your shift: a Daily Note for every open task, as detailed as you can make it."],
-      ["📒", "3. Your Training Progress Monitoring Sheet", "Only when a slide asks you to update it, once its discussion or activity is done, following its specific instructions: the date and 5 takeaways in complete, specific sentences. Not checked daily. For your training only."],
-      ["📧", "4. Your EOD Email", "Before the end of every shift, with the template: your accomplishments, 3 learnings and tomorrow’s queue."]].map(([i, t, d])=>`<div class="ftr-lesson"><b>${i} ${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>`],
-  ["habits", `Building Your Habits: ${HABITS[0].name}`, ()=>`
-    <p class="ftr-sub">Complete these steps every training day before your shift ends. Building consistent habits now ensures seamless execution with live clients.</p>
-    <div class="ftr-grid ftr-habit">${habitCard(HABITS[0])}</div>`],
-  ["eod", "Daily Routine: Shift Wrap-Up - Updating Monitoring Sheets and Task Trackers and sending EODs", ()=>`
-    <div class="ftr-part ftr-eod">
-      <div class="ftr-part-h">📧 Your EOD Email</div>
-      <div class="ftr-to"><b>Send To</b>${HABITS[0].to.map(a=>`<span>${esc(a)}</span>`).join("")}${EOD_CC_HTML()}</div>
-      ${copyRow("Subject", EOD.subject, "or: " + EOD.subjectAlt)}
-      ${EOD.parts.map(p=>`<div class="ftr-def"><b>${esc(p[0]).replace(/\//g, "/<wbr>")}</b><span>${esc(p[1])}</span></div>`).join("")}
-      <div class="ftr-links" style="margin-top:10px;"><button class="btn btn-navy btn-sm" type="button" data-copy="${esc(EOD.body)}" data-toast="Copied. Paste it in your EOD email." onclick="ftrCopy(this)">📋 Copy the Template</button></div>
-    </div>
-    <p class="ftr-sub ftr-after">Replace mm/dd/yy with today’s date. Fill in every part. Your detailed learnings go in your tracker.</p>`],
-  // Update Your Trackers, in two, so each fits one screen: the Task Tracker (before its two slides), then the Monitoring
-  // Sheet (before its own)
-  ["habits-trackers", "Daily Routine: Shift Wrap-Up - Updating Monitoring Sheets and Task Trackers and sending EODs", ()=>`
-    <p class="ftr-sub">Complete these steps every training day before your shift ends. Building consistent habits now ensures seamless execution with live clients.</p>
-    <div class="ftr-grid ftr-habit">${habitCard(Object.assign({}, HABITS[1], {name:"Update Your Task Tracker", lines:HABITS[1].lines.slice(0, 2), links:HABITS[1].links.slice(0, 1)}))}</div>`],
-  ["tracker", "Daily Routine: Shift Wrap-Up - Updating Monitoring Sheets and Task Trackers and sending EODs", ()=>`
-    <p class="ftr-sub ftr-sub-big">Make your tracker as comprehensive as possible: fill in every part, for every task, every day.</p>
-    <div class="ftr-cols2"><div class="ftr-parts">${tpart("The Three Sections", TRACKER_PARTS.sections)}</div>
-    <div class="ftr-parts">${tpart("The Columns, Left to Right", TRACKER_PARTS.cols)}</div></div>`],
-  // (the tracker's Other Tabs slide is off the orientation; its Daily Check is read with the Monitoring Sheet slide next)
-  ["habits-monitoring", "Daily Routine: Shift Wrap-Up - Updating Monitoring Sheets and Task Trackers and sending EODs", ()=>`
-    <p class="ftr-sub">Update it on the days a slide tells you to, before your shift ends, once its topic has been covered: it isn't checked daily. Building consistent habits now ensures seamless execution with live clients.</p>
-    <div class="ftr-grid ftr-habit">${habitCard(Object.assign({}, HABITS[1], {icon:"📒", name:"Update Your Monitoring Sheet", lines:HABITS[1].lines.slice(2), example:null, links:HABITS[1].links.slice(1)}))}</div>
-    <div class="ftr-why" style="margin-top:14px;"><b>The Daily Check:</b> ${esc(TRACKER_PARTS.check)}</div>`],
-  // the Monitoring Sheet: a drawn preview of a filled-in entry (where to get it, and how it is kept, are on the last slide:
-  // MON_PARTS)
-  // the sheet with numbered arrows, and beside it what goes at each number
-  ["monitoring-entry", "Daily Routine: Shift Wrap-Up - Updating Monitoring Sheets and Task Trackers and sending EODs", ()=>`<div class="ftr-mon-entry">${fig(FIGS.monitor())}
-    <ol class="ftr-mon-steps">${[["The discussion and its date", "The classroom discussion’s title, as on your To-Do, and the date it was covered."],
-      ["5 Major Takeaways", "Five things you learned, each a complete, specific sentence in your own words."],
-      ["3 Questions You Still Have", "What is still unclear to you. Your trainer reads them and answers in the next session."],
-      ["Rate Your Understanding", "Tick the one line that fits you honestly. It tells your trainer where to help."]].map(([h, t], i) => `<li><i>${i + 1}</i><div><b>${esc(h)}</b><span>${esc(t)}</span></div></li>`).join("")}</ol></div>`],
-  // the last step of the orientation, in its order (Part 5 names all six links, js/ft-drive.js MONITORED, and that each is checked
-  // as the trainee's own, worker.js verifyLinks): once the tracker, the Monitoring Sheet and the answer sheets have all
-  // been explained, the trainee links their Drive (📁 the Drive links window, js/ft-drive.js). Only the Task Tracker is
-  // given at onboarding: the Monitoring Sheet is downloaded here (MON_PARTS, the sheet in js/ft-monitoring.js), put in
-  // the trainee's own Drive and linked with the rest
-  ["drive-link", "Last Step: Link Your Google Drive", ()=>`<div class="ftr-parts ftr-mon-how ftr-drive">${partCards([
-      {h:"Your Task Tracker", steps:["It is in the Google Drive you got during onboarding."]},
-      MON_PARTS[0], MON_PARTS[1],
-      {h:"Your Assessment and Activities Folder", steps:["Save your daily outputs here."]},
-      {h:"Link Them Once", steps:["Paste the links of your six: Monitoring Sheet, TAM, Typing Tests and Spelling Tests folders, Assessments/Activities folder and Task Tracker.", "Use your own copies: each has your Batch ID and name in its name.", "Save: the system checks each link and tells you if one isn’t right."], link:true},
-    ])}</div>
-    <div class="ftr-links ftr-mon ftr-drive-acts">${monGet()}</div>`],   // (📁 Link My Google Drive is on the next slide, How to Correctly Link Your Google Drive)
-  // how to copy each item's link in Google Drive (the trainer's screenshot: ⋮ → Share → Copy link), then 📁 Link My Google Drive
-  ["drive-copy-link", "How to Correctly Link Your Google Drive", ()=>`<div class="ftr-dcl">
-      <figure class="ftr-dcl-shot"><img src="/img/drive-copy-link.webp" alt="Google Drive: your LSH Trainee folder, the ⋮ menu of an item open at Share, then Copy link" loading="lazy"></figure>
-      <div class="ftr-dcl-side">
-        <ol class="ftr-dcl-steps">
-          <li><span class="ftr-dcl-n">1</span><span class="ftr-dcl-t">In Google Drive, open <b>Shared with me › your Batch ID › your LSH Trainee folder</b>.</span></li>
-          <li><span class="ftr-dcl-n">2</span><span class="ftr-dcl-t">Click <b>⋮</b> at the right of an item.</span></li>
-          <li><span class="ftr-dcl-n">3</span><span class="ftr-dcl-t">Choose <b>Share › Copy link</b>.</span></li>
-          <li><span class="ftr-dcl-n">4</span><span class="ftr-dcl-t">Click <b>📁 Link My Google Drive</b> below and paste it in that item’s box.</span></li></ol>
-        <p class="ftr-dcl-note">Be sure to copy the links for each item.</p>
-        ${!FT_AUDIENCE() ? `<div class="ftr-dcl-act"><button class="btn btn-navy ftr-dcl-btn" type="button" onclick="FTDrive.linkMine()">📁 Link My Google Drive</button></div>` : ""}</div></div>`]
+  ["work", "Your Work, AI and Client Information", ()=>
+    rule("🔒 Protect Client Information", "Every document we handle is sensitive. It’s protected by attorney-client privilege and confidentiality rules (HIPAA). Never paste client, case or medical information into an unauthorized AI tool.") +
+    rule("🤖 Answer in Your Own Words", "The checks score your understanding. You may use AI to improve grammar and spelling, but not to answer or draft for you: you may produce something that looks correct without knowing why it’s correct.") +
+    rule("🏛 Firms Differ", "The tools and steps shown are the firm’s own protocols. The process may vary with the law firm you work with.")]
 ];
 // The page splitter (eapa-updates.js) measures each slide with its content at the top: centered, the room
 // above it would count as heading and leave less for the content, so a short intro could end up alone on a page.
@@ -582,7 +412,7 @@ function keepLead(html){
   return t.innerHTML;
 }
 const ORIENT_ID = 12;   // not used by any lesson (1–8; 9–11 were retired lessons and stay unused)
-const ORIENT = {id:ORIENT_ID, title:"Setting of Training Expectations and Company Policies", heading:"Setting of Training Expectations and Company Policies", label:"Orientation", short:"📌",
+const ORIENT = {id:ORIENT_ID, title:"How This Course Works", heading:"How This Course Works", label:"Orientation", short:"📌",
   sections: SLIDES.map(([id, h, fn])=>({id, h, get html(){ return keepLead(`<div class="ftr-slide">${fn()}</div>`); }})),
   quiz:[], quickChecks:[]};
 ORIENT.lessons = ORIENT.sections.map(x=>({h:x.h}));
@@ -642,7 +472,7 @@ body.ft-orient #lessonSlideWrap{position:relative;container-type:inline-size;
   background-repeat:no-repeat !important;
   border:1px solid rgba(255,255,255,.14) !important;border-radius:20px !important;box-shadow:0 18px 40px -22px rgba(20,24,48,.65) !important;
   padding:124px 20px 16px !important;justify-content:flex-start !important;align-items:stretch !important;}
-body.ft-orient #lessonSlideWrap::before{content:"Setting of Training Expectations and Company Policies";position:absolute;top:14px;left:22px;right:120px;z-index:2;pointer-events:none;
+body.ft-orient #lessonSlideWrap::before{content:"How This Course Works";position:absolute;top:14px;left:22px;right:120px;z-index:2;pointer-events:none;
   background:none;border:0;clip-path:none;padding:2px 0 2px 4px;width:auto;height:auto;bottom:auto;
   font:800 clamp(18px,1.8vw,28px)/1.15 'Poppins','Inter',sans-serif;color:#fff;letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   -webkit-text-stroke:4px #DB8437;paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.18);}

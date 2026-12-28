@@ -35,7 +35,7 @@ window.LSH_PROGRAM = {
   // move here, and their pages get the section's bar of tabs.
   modules: [
     {view:"notes", icon:"🗒", label:"Notes", who:"trainee", about:"Your own notes from the lessons."},
-    {view:"scorecard", icon:"🏅", label:"My Performance", who:"trainee", about:"Your focus, your trainer’s feedback and every grade the platform gives you, from all of its grading systems — the same scores the Main Portal's scorecard collects."},
+    {view:"scorecard", icon:"🏅", label:"My Performance", who:"trainee", about:"Every score the platform gives you, in one place."},
     {view:"orientation", icon:"🧭", label:"Orientation", who:"admin", about:"The platform orientation slides (the Blueprint PDF)."}
   ],
   // No 📁 Client Profile button in the top bar — My Firm (js/ft-firms.js) is still reachable from the
@@ -44,7 +44,7 @@ window.LSH_PROGRAM = {
   // 📌 Setting of Training Expectations and Company Policies, then 🧰 Know Your Tools (js/ft-day-decks.js), before Lesson 1
   pinned: () => [window.FT_ORIENTATION, window.FT_TOOLS_PIN].filter(Boolean),
   moduleViews: ["day"],   // 📚 Dashboard holds the modules. ✍️ Knowledge Check (#/process) and its graded view (#/kc) are their own feature, with their own button in the top bar (js/ft-process.js)
-  labViews: ["simulators", "intakepacket", "intakews", "lorhand", "calsim", "firm", "session", "lor", "transcribe", "guide", "skills", "drills", "calcheck", "calrules", "calweek", "calpractice", "listening", "shadowing"],  // 🛠 Practice Lab: its page, a Practice Session, 🏛 My Firm, the 🧰 Drafting Tools' LOR Drafting Activity (and the older Calendaring Simulators page)
+  labViews: ["simulators", "intakews", "calsim", "firm", "session", "lor", "transcribe", "calcheck", "calrules", "calweek", "calpractice", "listening"],  // 🛠 Practice Lab: its page, a Practice Session, 🏛 My Firm, the 🧰 Drafting Tools' LOR Drafting Activity (and the older Calendaring Simulators page)
   shared: ["settings:trainer-acts", "settings:listening"],   // the trainer-led activities' names; the Call Listening sets as the trainer set them (how many recordings each)
   // the Admin screen's tabs by section (any other tab sits under 🛡 Admin Master Control)
   // the Admin screen's sections renamed for this program
@@ -70,7 +70,7 @@ window.LSH_PROGRAM = {
     graders: ["graders"],
     debrief: ["debrief"],   // 🗣 Debrief Roundtable: the LEAP roundtable after every mock call and demo, as slides (js/ft-debrief.js)
     questions: ["questions"],   // ❓ Trainee Questions: the questions in the trainees' Monitoring Sheets, answered by the trainers (js/ft-questions.js)
-    scorecard: ["batchsheet", "skilltests", "sendfeedback", "audit", "tfeedback"]   // (📊 Weekly Ranking: in 📋 Batch Sheet, under the Day 1–16 scores)
+    scorecard: ["scorecards", "batchsheet", "skilltests", "sendfeedback", "audit", "tfeedback"]   // (📊 Weekly Ranking: in 📋 Batch Sheet, under the Day 1–16 scores)
   },
   // tabs that keep their route but have no button (📊 Weekly Ranking: in 📋 Batch Sheet, js/ft-ranking.js toRanking)
   // (💬 Trainee Feedback: removed)
@@ -82,19 +82,19 @@ window.LSH_PROGRAM = {
   // 📝 Send Feedback opens in each trainee's table on 📋 Batch Sheet; their routes stay)
   // (📅 Calendaring, 🟢 Practice Sessions and 🎧 Call Listening: no buttons either — every grade of theirs is in each
   // trainee's table on 📋 Batch Sheet, whose 📅 / 🟢 / 🎧 Review buttons open these screens)
-  adminHidden: ["skilltests", "sendfeedback", "ranking", "audit", "trackers", "drivetrackers", "tfeedback", "trainerinputs", "calscores", "calcheck", "calrules", "calweek"],
+  adminHidden: ["batchsheet", "curriculum", "attendance", "sops", "orientation", "calendaring", "sessions", "listening", "opendays", "monitor", "fbstyle", "weeklyreports", "intake", "lorassign", "eodinbox", "drivelinks", "graders", "debrief", "questions", "skilltests", "sendfeedback", "ranking", "audit", "trackers", "drivetrackers", "trainerinputs", "calscores", "calcheck", "calrules", "calweek"],
   // 📋 Batch Sheet (js/ft-batch-sheet.js) leads the 🏅 Scorecard section: its button opens on it
   // 📊 Weekly Reports: a section button of its own, beside 🏅 Scorecard (js/ft-batch-sheet.js, the weekly ranking report)
   // 📦 Intake Packets: a section button of its own too, beside 📊 Weekly Reports
   adminSections: [{id: "weekly", label: "📊 Weekly Reports"}, {id: "drivelinks", label: "🔗 Drive Links"}, {id: "graders", label: "🧑‍🏫 Graders: Mock Calls & Demos"}, {id: "debrief", label: "🗣 Debrief Roundtable"}, {id: "questions", label: "❓ Trainee Questions"}, {id: "intake", label: "📦 Intake Packets"}, {id: "lorassign", label: "📄 Assign LORs"}, {id: "announcements", label: "📢 Announcements"}, {id: "eodinbox", label: "📧 EOD Inbox"}],
-  adminLead: {scorecard: "batchsheet"},
+  adminLead: {scorecard: "scorecards"},
   // the section buttons' order: 🏅 Scorecard, 📊 Weekly Reports, 🔗 Drive Links, 🧑‍🏫 Graders, 📦 Intake Packets, then 🛡 Admin Master Control, then 🔓 Open Lessons
-  adminOrder: ["scorecard", "weekly", "drivelinks", "graders", "debrief", "questions", "intake", "lorassign", "announcements", "eodinbox", "admin", "modules", "lab"],
+  noPulse: true,   // (🧑‍💼 staff edition: no trainers, so no TrainerPulse link)
+  adminOrder: ["scorecard", "announcements", "admin", "modules"],
   // 🏅 Scorecards and 📈 Overall Performance are folded into the 📋 Batch Sheet (its 🏅 Scores and 📤 Daily outputs): no tabs of their own
-  adminScorecardsTab: "batchsheet",
   sources: [
     {id:"kc", icon:"✍️", label:"Knowledge Checks", key:"kcreview:",   // (scored: the curriculum's assessment after each lesson and breakout, js/ft-reference.js)
-      about:"Each lesson’s process questions, graded out of 100 in the facilitator’s feedback style. Your best attempt counts, or your trainer’s final score once they give one; 70% passes the lesson.",
+      about:"Each lesson’s process questions, graded out of 100. Your best attempt counts; 70% passes the lesson.",
       items: ctx => DAYS.filter(d => typeof window.ftKcQuestions === "function" && window.ftKcQuestions(d.id).length).map(d => {
         const p = ctx.progress[d.id] || {}, rv = (((ctx.rec["kcreview:"] || {}).lessons) || {})[d.id];
         // (✍️ each breakout's Process Questions, named by the topics it covers — js/ft-process.js ftPq; alt: the lesson's own
@@ -109,15 +109,6 @@ window.LSH_PROGRAM = {
         const kr = ((((ctx.rec["process:"] || {}).kc) || {})[d.id]) || null;
         const sc0 = p.trainerScore != null && "gradedScore" in p ? p.gradedScore : p.score, sc = typeof sc0 === "number" ? sc0 : kr && kr.attempts && typeof kr.best === "number" ? kr.best : sc0;
         if(typeof sc !== "number") return {name:nm, alt, ref:"kc:" + d.id, pct:null, note:"Not taken yet"};
-        // (🗣 a breakout's Process Questions — or Day 3's Classroom Discussion's — as correct answers over items, an answer graded
-        // 7/10 or more correct, as 📋 Batch Sheet shows them: the share correct is the score)
-        if(pq && pq.day && kr && kr.last && Array.isArray(kr.last.items)){
-          const qs = window.ftKcQuestions(d.id), sets = [...new Set(qs.map(x => x.set))], rs = sets.length > 1 ? sets.find(st => st.open) : null;
-          const own = qs.filter(x => x.set !== rs), ids = new Set(own.map(x => x.set.id + "|" + x.i));
-          const graded = kr.last.items.filter(y => y && typeof y.score === "number" && ids.has(y.sid + "|" + y.i));
-          if(graded.length && own.length){ const right = graded.filter(y => Number(y.score) >= 7).length, v = Math.round(100 * right / own.length);
-            return {name:nm, alt, ref:"kc:" + d.id, pct:v, note:`${right}/${own.length} correct (graded 7/10 or more) · ${plural(p.kcAttempts || kr.attempts || 1, "attempt")}`, why:(rv && rv.comment) || ""}; }
-        }
         return {name:nm, alt, ref:"kc:" + d.id, pct:sc, note:`${sc >= 70 ? "Passed" : "Not yet · 70% passes"} · ${plural(p.kcAttempts || 1, "attempt")}`, why:(rv && rv.comment) || ""};
       }).flatMap((it, k, arr) => {
         // 📖 a lesson's Reading Task (Day 1's PI Overview), scored on its own (js/ft-process.js): its own line after the lesson's
@@ -135,9 +126,9 @@ window.LSH_PROGRAM = {
     // (hidden: the Knowledge Checks' graded attempts, process:<id>.kc / .kcRead — read for ✍️ Knowledge Checks above, no card)
     {id:"kcrec", reference:true, icon:"✍️", label:"Knowledge Check attempts", key:"process:", hidden:true, noOverall:true, items: () => []},
     {id:"calls", reference:true, icon:"🎯", label:"Graded calls", key:"callsim:",
-      about:"Each mock-call line: your trainer’s Mock Call scorecard (🧑‍🏫 Graders, Passed or Failed); until your trainer scores it, your best graded call on the Call Sim.",
+      about:"Each practice-call line: your best graded call on the Call Sim.",
       items: ctx => CALL_LESSONS.map(id => {
-        const b = ((ctx.rec["callsim:"] || {}).best || {})["lesson" + id], name = title(id) + " · Mock Calls";
+        const b = ((ctx.rec["callsim:"] || {}).best || {})["lesson" + id], name = title(id) + " · Practice Calls";
         const t = typeof window.ftMockCallItem === "function" ? window.ftMockCallItem(ctx, id) : null;
         if(t && t.pct != null) return {name, ref:t.ref, pct:t.pct, at:t.at, note:t.note + (b ? ` · Call Sim best ${Number(b.score)}%` : ""), why:t.why || ""};
         const redo = t && t.redo ? "The trainer asked for a redo · " : "";
@@ -164,11 +155,11 @@ window.LSH_PROGRAM = {
     {id:"sessions", reference:true, icon:"🟢", label:"Practice Sessions", key:"sessions:", hidden:true, noOverall:true,
       about:"Your live Practice Sessions at your firm: your trainer’s score once they review one, until then its automated checks.",
       items: ctx => typeof window.ftSessionItems === "function" ? window.ftSessionItems(ctx) : []},
-    {id:"trainer", icon:"🧑‍🏫", label:"With your trainer", key:"labreview:",
-      about:"The demos and mock calls you do live with your trainer, as your trainer recorded them.",
+    {id:"trainer", icon:"🧑‍🏫", label:"Transcription", key:"labreview:",
+      about:"Your two transcriptions, scored by the platform.",
       items: ctx => typeof window.ftTrainerItems === "function" ? window.ftTrainerItems(ctx) : []},
-    {id:"drive", icon:"📋", label:"Task Tracker & Monitoring Sheet", key:"trackerreview:",
-      about:"Your Daily Task Tracker and Training Progress Monitoring Sheet in your main Google Drive: the system’s checks, or your trainer’s score where they gave one.",
+    {id:"drive", icon:"📋", label:"Assessments & Worksheets", key:"trackerreview:",
+      about:"The assessments and the Intake Worksheet you submitted here.",
       items: ctx => typeof window.ftDriveItems === "function" ? window.ftDriveItems(ctx) : []},
     {id:"skills", reference:true, icon:"🧪", label:"Typing & Spelling", key:"skills:",
       about:"Your daily tests (Typing twice a day, Spelling once), taken in the Practice Lab or saved as a screenshot in your Drive folder: your daily compliance, your typing speed against the 60 WPM clients look for (the average of your last 10), and your spelling average.",
@@ -185,7 +176,7 @@ window.LSH_PROGRAM = {
     // (📅 one card for the two calendar checks: Day 5's Attorney Calendar Management Activity and the mock-call bookings
     //  against the scheduling rules, each booking set named "📅 Booking rules · …")
     {id:"calcheck", reference:true, icon:"📅", label:"Calendar checks", key:"calcheck:",
-      about:"Day 5’s Attorney Calendar Management Activity (each event you entered in Google Calendar, checked field by field: the share of fields right on your latest submission) and your calendar mock-call bookings (each checked against the guide’s scheduling rules: the share of rules met, practice calls and mock calls with your trainer apart).",
+      about:"Day 5’s Attorney Calendar Management Activity (each event you entered in Google Calendar, checked field by field: the share of fields right on your latest submission) and your practice-call bookings (each checked against the guide’s scheduling rules: the share of rules met).",
       items: ctx => [].concat(
         // (the activity graded by the trainer on 🧑‍🏫 Graders → 📝 Assessments counts there, With your trainer, instead)
         ((r => r && r.status !== "Redo" && !r.redo && (r.score != null && r.score !== ""))((((ctx.rec["labreview:"] || {}).acts) || {})["atty-calendar-activity"]) ? []
@@ -214,6 +205,6 @@ window.LSH_PROGRAM = {
     {id:"portalsims", reference:true, icon:"🧰", label:"Portal simulators", key:"simresults:",
       about:"Your best result on each LSH Training Portal simulator you opened from this program (the Google Calendar Sim, Medical Records Requests, …).",
       items: ctx => Object.entries(((ctx.rec["simresults:"] || {}).best) || {}).map(([name, b]) => ({name, pct:Number(b.score), note:`Best of ${plural(b.count || 1, "attempt")}`}))}
-  ]
+  ].filter(x => ["kc", "kcrec", "drive", "listening", "calcheck", "calrules", "calweek", "trainer"].includes(x.id))   // (🧑‍💼 staff edition)
 };
 })();

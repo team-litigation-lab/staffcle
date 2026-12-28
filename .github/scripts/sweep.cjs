@@ -16,7 +16,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const call = async (p, body, token) => { const res = await worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body || {}) }), env, { waitUntil() { } });
     return { status: res.status, body: await res.json().catch(() => null) }; };
   const admin = (await call('/api/auth/admin', { passphrase: 'ci-pass' })).body.token;
-  const put = (k, v) => store.set('ft:' + k, JSON.stringify(v)), has = k => store.has('ft:' + k);
+  const put = (k, v) => store.set('ftstaff:' + k, JSON.stringify(v)), has = k => store.has('ftstaff:' + k);
   const T = (id, x) => put('trainee:' + id, Object.assign({ id, name: id.split('--')[0].replace(/-/g, ' '), batch: id.split('--')[1].toUpperCase(), registeredAt: '2026-10-01T00:00:00Z' }, x));
   const ana = await call('/api/auth/trainee', { name: 'Ana Cruz', batch: 'B103026' }); T(ana.body.id, { approved: true });
   T('wai-ting--b103026', { approved: false });

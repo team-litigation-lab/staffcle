@@ -56,7 +56,7 @@ const SCN = [
 const scnOf = id => SCN.find(s => s.id === id);
 const FORMATS = ["Phone", "Video", "In-office"];
 const TONES = ["Easy", "Anxious", "Irritated", "Impatient", "Emotional"];
-const MODES = [["practice", "Practice call"], ["trainer", "Mock call with the trainer"]];
+const MODES = [["practice", "Practice call"], ["graded", "Graded call"]];
 // The guide's ✅ Scheduling Rules and 📌 Additional Notes, as the trainee reads them on the page
 const RULES = ["Identify available slots only; avoid lunch, buffer time and blocked events.", "Offer 2–3 alternative times when a requested slot is unavailable.",
   "Clarify the meeting type (phone, video or in-person). All consultation meetings are phone consults only.", "The calendar is in EST. Set an email reminder a day before the event.",
@@ -181,8 +181,8 @@ function renderPage(){
   if(!R.rec && R.failed) return `<div class="card cr-loadfail" style="padding:24px;"><b>Couldn’t load your bookings.</b> Nothing has been changed: check your connection, then <button class="btn btn-ghost btn-sm" type="button" onclick="FTCalRules.reload().then(render)">↻ Try again</button></div>`;
   if(!R.rec){ load(); return `<div class="card" style="padding:24px;">Loading…</div>`; }
   const bs = R.rec.bookings.slice().reverse(), sc = bs.length ? Math.round(bs.reduce((n, b) => n + (b.pct || 0), 0) / bs.length) : null;
-  return `<div class="cr-hero"><p class="lp-eyebrow">Day 6 · Calendar Management Mock Call Scenarios</p><h1>📅 Booking Rule Check</h1>
-      <p>After each calendar mock call, record the booking you made. It’s checked on the spot against the guide’s scheduling rules, so your trainer can score the call itself. ${sc != null ? `<b>Your average: ${sc}% over ${bs.length} booking${bs.length === 1 ? "" : "s"}.</b>` : ""}</p></div>
+  return `<div class="cr-hero"><p class="lp-eyebrow">Day 6 · Calendar Management Call Scenarios</p><h1>📅 Booking Rule Check</h1>
+      <p>After each practice calendar call, record the booking you made. It’s checked on the spot against the guide’s scheduling rules. ${sc != null ? `<b>Your average: ${sc}% over ${bs.length} booking${bs.length === 1 ? "" : "s"}.</b>` : ""}</p></div>
     <details class="card cr-rules"><summary>📌 The scheduling rules</summary><ul>${RULES.map(r => `<li>${e(r)}</li>`).join("")}${X.lunch ? `<li>The attorney’s lunch: ${e((lunchOf() || []).map(hhmm).join(" – "))}.</li>` : ""}</ul></details>
     ${formHtml()}
     ${bs.length ? `<h2 class="cr-h2">Your bookings</h2>${bs.map(bookingRow).join("")}` : ""}`;

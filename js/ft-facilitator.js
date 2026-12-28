@@ -9,9 +9,10 @@
    ============================================================ */
 (function(){
 "use strict";
-const RX = /\b(TRAINERS?|Trainers?|trainers?)\b/g;
-const swap = s => s.replace(RX, w => w === w.toUpperCase() ? "FACILITATOR" + (w.length > 7 ? "S" : "") : (w[0] === "T" ? "F" : "f") + "acilitator" + (w.length > 7 ? "s" : ""));
-const has = s => typeof s === "string" && /rainer|RAINER/.test(s) && (RX.lastIndex = 0, RX.test(s));
+const RX = /\b(TRAINERS?|Trainers?|trainers?|TRAINEES?|Trainees?|trainees?)\b/g;   // (🧑‍💼 staff edition: and a trainee reads learner)
+const LEARN = {TRAINEE: "LEARNER", TRAINEES: "LEARNERS", Trainee: "Learner", Trainees: "Learners", trainee: "learner", trainees: "learners"};
+const swap = s => s.replace(RX, w => LEARN[w] || (w === w.toUpperCase() ? "FACILITATOR" + (w.length > 7 ? "S" : "") : (w[0] === "T" ? "F" : "f") + "acilitator" + (w.length > 7 ? "s" : "")));
+const has = s => typeof s === "string" && /raine[re]|RAINE[RE]/.test(s) && (RX.lastIndex = 0, RX.test(s));
 const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "NOSCRIPT", "CODE", "PRE"]);
 const ATTRS = ["title", "placeholder", "aria-label", "alt", "data-tip"];
 const skipEl = el => { for(let x = el; x && x.nodeType === 1; x = x.parentElement){ if(SKIP.has(x.tagName) || x.isContentEditable || (x.dataset && x.dataset.keepTrainer != null)) return true; } return false; };

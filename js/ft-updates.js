@@ -584,6 +584,7 @@ async function ftLoadOpenDays(){
    for all batches or one batch: settings:openvideos = {all:[lesson ids], batches:{"<batch key>":[lesson ids]}}. */
 state.ftOpenVideos = null;
 function ftVideoUnlocked(id){
+  return true;   // (staff edition: every lesson's video is open)
   if(state.isAdmin || state.adminPreview) return true;
   if((state.ftVideoAccess || {})[String(id)]) return true;   // approved for this trainee (videoaccess:<id>)
   const o = state.ftOpenVideos || {};
@@ -593,7 +594,7 @@ window.dayUnlocked = function(id){
   id = Number(id);
   const d = DAYS.find(x=>x.id===id); if(!d) return false;
   if(state.isAdmin || state.adminPreview) return true;
-  if(!d.sections.length) return false;
+  return !!d.sections.length;   // (staff edition: every lesson is open, at the learner's own pace)
   const own = state.progress && state.progress[id];
   if(own && own.done) return true;
   // opened for this one trainee (Admin → 📅 Open Lessons → 👤 Open for one trainee: unlockedDays on their record)
@@ -614,7 +615,7 @@ window.openRouteFromHash = function(){
 window.dayLockReason = function(id){
   const d = DAYS.find(x=>x.id===id);
   if(d && !d.sections.length) return `${ftName(id)} hasn't been added to the platform yet.`;
-  return `Your trainer opens this lesson when your batch starts it.`;
+  return `This lesson isn't available yet.`;
 };
 /* A lesson a trainer opens reaches open pages within 3 minutes while the page is in view, on coming back
    to the tab when a check is due, and on going back to the dashboard (unless read in the last minute).
@@ -964,7 +965,9 @@ window.certData = function(src){
 // a trainer sends one from Admin → 🎲 Random Tasks (js/ft-admin-ops.js) and it is graded here.
 // (🧭 Orientation stays, with this program's slides: js/ft-orientation.js.)
 const FT_OFF_VIEWS = {clientprofile:"renderClientProfile", practice:"renderPracticeHub", tool:"renderTool", handouts:"renderHandouts",
-  crisisroleplay:"renderCrisisRoleplayHub", openroleplay:"renderOpenRoleplay", facilitatorguide:"renderFacilitatorGuide"};
+  crisisroleplay:"renderCrisisRoleplayHub", openroleplay:"renderOpenRoleplay", facilitatorguide:"renderFacilitatorGuide",
+  // (🧑‍💼 staff edition: no Task Tracker or Monitoring Sheet)
+  tracker:"renderTrackerOff", monitoring:"renderMonitoringOff"};
 Object.keys(FT_OFF_VIEWS).forEach(v=>{ window[FT_OFF_VIEWS[v]] = function(){ state.view = "dashboard"; return renderDashboard(); }; });
 const __ftGotoOff = window.goto;
 window.goto = function(view){ if(FT_OFF_VIEWS[view]) arguments[0] = "dashboard"; return __ftGotoOff.apply(this, arguments); };
@@ -1043,7 +1046,7 @@ window.FT_FACILITATOR_DECKS = FT_FACILITATOR_DECKS;
 window.ftOpenVideo = function(id){
   const d = DAYS.find(x=>x.id===id), deck = FT_FACILITATOR_DECKS[Number(id)];
   if(d && (d.video || deck) && !ftVideoUnlocked(id)){ toast("🔒 Ask your trainer for this video: it opens once they approve it."); return; }
-  const tabs = [d && d.video ? {label:"🎬 AI Discussion Video", url:d.video} : null, deck ? {label:"🎨 Facilitator Training Deck", url:deck} : null].filter(Boolean);
+  const tabs = [d && d.video ? {label:"🎬 AI Discussion Video", url:d.video} : null, deck ? {label:"🎨 Training Deck", url:deck} : null].filter(Boolean);
   if(d && tabs.length) lvOpen({kind:"video", title:`${d.title} — Video Presentation`, url:tabs[0].url, tabs});
 };
 // what the viewer shows: the embed, or (a link that can't be embedded) a way to open it in a new tab

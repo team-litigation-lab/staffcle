@@ -53,7 +53,7 @@ const TRACKS = [
 
 const SCENARIOS = [
   {id:"rivera", track:"standard", short:"Standard · Week 1", title:"Week 1 · Attorney Rivera", level:"Core", gap:15,
-   brief:"Attorney Rivera’s week already has a hearing, a mediation, a deposition and two meetings. Build the calendar: add each task below as an event (drag on an empty part of the week), keep clear of the fixed events, lunch and travel time, leave 15 minutes between events, and follow each task’s notes. Give every event a description, add Google Meet and the email reminder where the task asks for them, then submit it to your trainer.",
+   brief:"Attorney Rivera’s week already has a hearing, a mediation, a deposition and two meetings. Build the calendar: add each task below as an event (drag on an empty part of the week), keep clear of the fixed events, lunch and travel time, leave 15 minutes between events, and follow each task’s notes. Give every event a description, add Google Meet and the email reminder where the task asks for them, then submit it.",
    fixed:[
     {id:"review", title:"Weekly case review", day:0, start:t(9), end:t(9, 30), kind:"fixed"},
     {id:"hearing", title:"Court hearing: Smith v. Allied", day:1, start:t(9, 30), end:t(12), kind:"court", buffer:30, note:"Travel: keep 30 minutes free before and after."},
@@ -358,7 +358,7 @@ const remText = r => `${r.type === "email" ? "Email" : "Notification"} ${leadTex
    of the trip legs' own reminders) shows as ℹ lines.
    ------------------------------------------------------------ */
 const CK = () => root.FTCalCheck && Array.isArray(root.FTCalCheck.key) && typeof root.FTCalCheck.checkAll === "function" ? root.FTCalCheck : null;
-const GAP = "The activity gives 8:30–9:00 AM to reach SEA, right before the 9:00 AM flight: keep the given times. Your trainer may talk through a more realistic airport buffer with you.";
+const GAP = "The activity gives 8:30–9:00 AM to reach SEA, right before the 9:00 AM flight: keep the given times.";
 const TRAVEL_COL = "A travel block takes its appointment’s color (Red for the court appearance); Purple is accepted.";
 const SIM = {
   "1": {cat:"client"}, "2": {cat:"internal"},
@@ -606,16 +606,16 @@ function reviewAct(scn, events){
   return {kind:"activity", score:sc.met, max:sc.total, pct, of5:allOk ? 5 : Math.min(sc.of5 != null ? sc.of5 : Math.round(sc.pct * 5) / 100, 4.99), passed:pct >= PASS, items, done:items.filter(i => i.perfect).length,
     rows, check:C.score(rows), sim:{met:simRows.filter(r => r[2]).length, total:simRows.length}, entries,
     extras:dupes.map(d => ({title:d.x.title, when:whenOf(d.x), why:[`A duplicate of “${m[d.o.n].title}”`].concat(fl[d.x.id] || [])}))
-      .concat(extras.map(d => ({title:d.x.title, when:whenOf(d.x), why:fl[d.x.id] || [], info:"Not matched to an item or travel block. If it is one, name it as the activity does (e.g. “Doctor’s Appointment”); if not, your trainer will look at it."})))};
+      .concat(extras.map(d => ({title:d.x.title, when:whenOf(d.x), why:fl[d.x.id] || [], info:"Not matched to an item or travel block. If it is one, name it as the activity does (e.g. “Doctor’s Appointment”)."})))};
 }
 
 /* ---------- the scenario: the activity's own words (verbatim), its legend, the guest directory and the ten items ---------- */
 TRACKS.push({id:"activity", icon:"🗓", title:"Attorney Calendar Management Activity", where:"Day 5 · Calendar Management",
   get blurb(){ return `The attorney’s own Google Calendar (Seattle, Pacific Time), ${spanText(LAST)}, ${dYear(LAST)}: put every item and travel block on it with its time zone, color, location, guests, reminders and notes.`; }});
 SCENARIOS.push({id:"attorney-activity", track:"activity", kind:"activity", short:"Attorney Calendar Activity", title:"Attorney Calendar Management Activity", level:"Day 5", gap:0, fixed:[],
-  brief:"Plot the ten activity items, and each item’s travel blocks, on the attorney’s Google Calendar (Pacific Time), with every detail the item gives. Run the automated review, fix what it marks, then submit to your trainer.",
+  brief:"Plot the ten activity items, and each item’s travel blocks, on the attorney’s Google Calendar (Pacific Time), with every detail the item gives. Run the automated review, fix what it marks, then submit.",
   intro:"Please answer the Attorney Calendar Management Activity. Make sure to follow the instructions carefully, and don’t forget to signify done here as soon as you finish. Thanks.",
-  standIn:"Here, this calendar stands in for your work Google Calendar (instruction 3), and 📤 Submit to my trainer is how you signify done.",
+  standIn:"Here, this calendar stands in for your work Google Calendar (instruction 3), and 📤 Submit is how you signify done.",
   instructions:[
     {t:"Manage the calendar of an attorney by reviewing and scheduling the provided appointments."},
     {t:"Review the given appointment details carefully."},

@@ -49,13 +49,13 @@ const failures = []; const fail = (m) => failures.push(m);
   };
   const admin = (await call('/api/auth/admin', { passphrase: 'ci-pass' })).body.token;
   const ann = 'ana-cruz--b103026', ben = 'ben-diaz--b103026';
-  store.set('ft:trainee:' + ann, JSON.stringify({ id: ann, name: 'Ana Cruz', batch: 'B103026', approved: true }));
-  store.set('ft:trainee:' + ben, JSON.stringify({ id: ben, name: 'Ben Diaz', batch: 'B103026', approved: true }));
+  store.set('ftstaff:trainee:' + ann, JSON.stringify({ id: ann, name: 'Ana Cruz', batch: 'B103026', approved: true }));
+  store.set('ftstaff:trainee:' + ben, JSON.stringify({ id: ben, name: 'Ben Diaz', batch: 'B103026', approved: true }));
   const link = { doc: id => `https://docs.google.com/document/d/${id}/edit`, sheet: id => `https://docs.google.com/spreadsheets/d/${id}/edit`, folder: id => `https://drive.google.com/drive/folders/${id}` };
   const six = (o = {}) => Object.assign({ monitor: link.doc('annMonitor0001'), tam: link.doc('annTam00000001'), typing: link.folder('annTyping00001'),
     spelling: link.folder('annSpelling001'), folder: link.folder('annFolder00001'), tracker: link.sheet('annTracker0001') }, o);
   const verify = async (who, links) => {
-    store.set('ft:drive:' + who, JSON.stringify(Object.assign({ days: {} }, links)));
+    store.set('ftstaff:drive:' + who, JSON.stringify(Object.assign({ days: {} }, links)));
     const r = await call('/api/drive/verify', { id: who }, admin); return (r.body || {}).verify || {};
   };
 
@@ -67,7 +67,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const okAll = Object.keys(six()).filter(k => !(v[k] && v[k].ok && v[k].mine));
   if (okAll.length) fail(`Ana's own six aren't all ✓ as hers: ${okAll.map(k => k + ': ' + (v[k] || {}).error).join(' | ')}`);
   // every wrong one, ✗ with why and the name it should have
-  store.delete('ft:trackerreview:' + ann);
+  store.delete('ftstaff:trackerreview:' + ann);
   v = await verify(ann, six({ monitor: link.doc('template000001'), tracker: link.sheet('benTracker0001'), tam: link.doc('oldTam00000001'),
     typing: link.folder('benTyping00001'), spelling: link.folder('annTyping00001'), folder: link.folder('benFolder00001') }));
   const want = {
@@ -80,7 +80,7 @@ const failures = []; const fail = (m) => failures.push(m);
   // (a Spelling Tests link to her Typing Tests folder: the name rule catches it first)
   if (!v.spelling || v.spelling.ok !== false) fail(`spelling linked to the Typing Tests folder isn't ✗: ${JSON.stringify(v.spelling)}`);
   // 🔔 the links that turned ✗ are named for the trainee
-  const alert = JSON.parse(store.get('ft:trackerreview:' + ann)).verifyAlert || {};
+  const alert = JSON.parse(store.get('ftstaff:trackerreview:' + ann)).verifyAlert || {};
   if (!['monitor', 'tracker', 'tam', 'typing', 'folder'].every(k => (alert.keys || []).includes(k))) fail(`verifyAlert doesn't name the links that turned ✗: ${JSON.stringify(alert)}`);
   // the same file twice; no name; no Batch ID where the rule has one
   F.dupDoc00000001 = { name: 'LSH VA Training Monitoring Sheet__Ana Cruz', mimeType: DOC };
@@ -101,7 +101,7 @@ const failures = []; const fail = (m) => failures.push(m);
   if (!v.tam || !v.tam.ok) fail(`a TAM named "| B103026_ Ana Cruz" isn't ✓: ${JSON.stringify(v.tam)}`);
   // a batch-mate whose name has hers in it (Ana Cruz Lopez): each one's file is told apart, both ways
   const acl = 'ana-cruz-lopez--b103026';
-  store.set('ft:trainee:' + acl, JSON.stringify({ id: acl, name: 'Ana Cruz Lopez', batch: 'B103026', approved: true }));
+  store.set('ftstaff:trainee:' + acl, JSON.stringify({ id: acl, name: 'Ana Cruz Lopez', batch: 'B103026', approved: true }));
   F.aclTracker0001 = { name: 'LSH Daily Task Tracker | B103026 Ana Cruz Lopez', mimeType: SHEET };
   v = await verify(ann, six({ tracker: link.sheet('aclTracker0001') }));
   if (!v.tracker || v.tracker.ok !== false || !/Ana Cruz Lopez's/.test(v.tracker.error)) fail(`Ana Cruz took Ana Cruz Lopez's tracker as hers: ${JSON.stringify(v.tracker)}`);
@@ -111,31 +111,31 @@ const failures = []; const fail = (m) => failures.push(m);
   if (!va.tracker || !va.tracker.ok) fail(`Ana Cruz Lopez's own tracker isn't ✓: ${JSON.stringify(va.tracker)}`);
   // a two-letter name (Bo Li): their own file is ✓
   const bo = 'bo-li--b103026';
-  store.set('ft:trainee:' + bo, JSON.stringify({ id: bo, name: 'Bo Li', batch: 'B103026', approved: true }));
+  store.set('ftstaff:trainee:' + bo, JSON.stringify({ id: bo, name: 'Bo Li', batch: 'B103026', approved: true }));
   F.boTracker00001 = { name: 'LSH Daily Task Tracker | B103026 Bo Li', mimeType: SHEET };
   const vbo = await verify(bo, { tracker: link.sheet('boTracker00001') });
   if (!vbo.tracker || !vbo.tracker.ok) fail(`a two-letter name's own tracker isn't ✓: ${JSON.stringify(vbo.tracker)}`);
   // moved by a trainer from batch B090126: her files named with the old batch are still hers
-  store.set('ft:trainee:' + ann, JSON.stringify({ id: ann, name: 'Ana Cruz', batch: 'B103026', batchFrom: 'B090126', batchMovedBy: 'trainer', approved: true }));
+  store.set('ftstaff:trainee:' + ann, JSON.stringify({ id: ann, name: 'Ana Cruz', batch: 'B103026', batchFrom: 'B090126', batchMovedBy: 'trainer', approved: true }));
   v = await verify(ann, six({ tam: link.doc('oldTam00000001') }));
   if (!v.tam || !v.tam.ok) fail(`a trainee moved from B090126 has her old-batch TAM ✗: ${JSON.stringify(v.tam)}`);
-  store.set('ft:trainee:' + ann, JSON.stringify({ id: ann, name: 'Ana Cruz', batch: 'B103026', approved: true }));
+  store.set('ftstaff:trainee:' + ann, JSON.stringify({ id: ann, name: 'Ana Cruz', batch: 'B103026', approved: true }));
   // a ✓ from before these checks (no v) is checked again
-  const rv = JSON.parse(store.get('ft:trackerreview:' + ann));
+  const rv = JSON.parse(store.get('ftstaff:trackerreview:' + ann));
   rv.verify.monitor = { ok: true, url: link.doc('template000001'), at: 'x' };
-  store.set('ft:trackerreview:' + ann, JSON.stringify(rv));
+  store.set('ftstaff:trackerreview:' + ann, JSON.stringify(rv));
   v = await verify(ann, six({ monitor: link.doc('template000001') }));
   if (!v.monitor || v.monitor.ok !== false) fail(`an old ✓ wasn't checked again with the new rules: ${JSON.stringify(v.monitor)}`);
 
   // ⏳ Google busy (429, too many requests: a batch is checked all at once) is tried again, then said as busy — never "can't
   // open it, share it" — isn't put in the trainee's 🔔, and a link already checked keeps its last answer
-  store.delete('ft:trackerreview:' + ann);
+  store.delete('ftstaff:trackerreview:' + ann);
   v = await verify(ann, six({ monitor: link.doc('busyMonitor001') }));
   if (!v.monitor || v.monitor.ok !== false || !v.monitor.retry || /Share it/.test(v.monitor.error) || !/busy/.test(v.monitor.error) || busyHits < 3) fail(`a busy Drive reads as can't open it: ${JSON.stringify(v.monitor)} (${busyHits} tries)`);
-  if (((JSON.parse(store.get('ft:trackerreview:' + ann)).verifyAlert || {}).keys || []).includes('monitor')) fail('a busy Drive was put in the trainee\'s 🔔');
-  const rv2 = JSON.parse(store.get('ft:trackerreview:' + ann));
+  if (((JSON.parse(store.get('ftstaff:trackerreview:' + ann)).verifyAlert || {}).keys || []).includes('monitor')) fail('a busy Drive was put in the trainee\'s 🔔');
+  const rv2 = JSON.parse(store.get('ftstaff:trackerreview:' + ann));
   rv2.verify.monitor = { ok: false, url: link.doc('busyMonitor001'), error: 'earlier answer', at: 'x', v: 2 };
-  store.set('ft:trackerreview:' + ann, JSON.stringify(rv2));
+  store.set('ftstaff:trackerreview:' + ann, JSON.stringify(rv2));
   v = await verify(ann, six({ monitor: link.doc('busyMonitor001') }));
   if (!v.monitor || v.monitor.error !== 'earlier answer') fail(`a busy Drive overwrote the link's last answer: ${JSON.stringify(v.monitor)}`);
 

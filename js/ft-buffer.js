@@ -13,50 +13,7 @@
 (function(){
 const root = window;
 // the slides that get a screen, by "<day>:<slide id>" (js/ft-day-decks-data.js); act: the activity in 🧑‍🏫 Trainer Inputs
-const ACTS = {
-  // a set of tasks that ends on Done, as a buffer does, on the slide's own content
-  // (Day 2's Common Terms tasks end on the Personal Injury Readings, s2b, after the Auto Liability Insurance – Assessment,
-  // which the Auto Liability video's Next opens: their Done is there, under the key it was saved under when the tasks were
-  // one slide. submit: the Done is 📤 Submit, which has the platform check and grade the Monitoring Sheet's items #5–7
-  // first, /api/monitor/items: Timely Completion, the context of the progress, red flags and things to improve. gate: the
-  // trainee sees only the panel until then, and reads the slide's own content, the readings, while the batch finishes.
-  // opens: a slide that stays shut for a trainee until this Done is in, the Softphones and PPTs)
-  // (now a corner card, as Day 4's: at the lower right of the Auto Liability Insurance video slide, s2l, under the key it was
-  // saved under (2:s2); no gate on the readings and no lock on the Softphones and PPTs)
-  "2:s2l": {kind: "buffer", task: true, corner: true, float: true, key: "2:s2", title: "📒 Update items #5–7 in your Monitoring Sheet", lead: "Once done, hit Submit.",
-    submit: {items: [5, 6, 7], activity: "Common Terms Used & Auto Liability Insurance"}},
-  // Day 2's Homework (Softphones and PPTs): its items #8–9, the same corner card and 📤 Submit (the Monitoring Sheet is
-  // already linked, so no link on the slide: update, then Submit)
-  "2:s4": {kind: "buffer", task: true, corner: true, title: "📒 Update items #8–9 in your Monitoring Sheet", lead: "Once done, hit Submit.",
-    submit: {items: [8, 9], activity: "Softphones and PPTs on Documents & Spreadsheets, Keyboard Shortcuts, and Shadowing Etiquette"}},
-  // Day 4's Monitoring Sheet update (items #10–11): no slide of its own any more. Its card and 📤 Submit sit at the lower right of
-  // the mock calls' metrics page, the preparation slide's last (s2b), under the key it was saved under (4:s2m). corner: a small
-  // card after the slide's content, nothing on the trainer's slide, and the slide stays readable
-  "4:s2b": {kind: "buffer", task: true, corner: true, key: "4:s2m", title: "📒 Update items #10–11 in your Monitoring Sheet", lead: "Once done, hit Submit.",
-    submit: {items: [10, 11], activity: "Reception Training with Julio"}},
-  // Day 5 opens on the same update, in place of its Buffer Time for Reception Mock Calls: under Day 4's key, so a trainee
-  // who submitted on Day 4 is done here too (the card's next stop is the lesson deck)
-  "5:s1": {kind: "buffer", task: true, gate: true, key: "4:s2m", title: "📒 Update items #10–11 in your Monitoring Sheet", lead: "Once done, hit Submit.",
-    submit: {items: [10, 11], activity: "Reception Training with Julio"}},
-  // (Day 5's Attorney Calendar Management Activity has no Submit panel here: it is submitted on the Main Portal's
-  // Calendaring Activity calendar, 📤 Submit for evaluation, and its scores come back to the Scorecard: simresults)
-  // (Day 9's Buffer Time is off the deck: build/day-decks.cjs SKIP[9])
-  // (Day 13's Buffer Time is off the deck too: build/day-decks.cjs SKIP[13])
-  // (simple: no "Mock Calls Ongoing" box: the trainee sees the slide, its metrics read only, until the trainer scores the call)
-  "4:s3": {kind: "mock", name: "Reception", line: "Reception Mock Calls", act: "reception-live", when: "this afternoon", simple: true},
-  // (key: where a day's guide section was cut into one slide per card row, build/day-decks.cjs ROWS, the activity moved to
-  // its own slide; its records keep the key they were saved under)
-  // (Day 6's One-on-One slide is off the deck: its mock calls have no panel of their own)
-  // (Days 8–16 as Day 4: the instructions and metrics on the preparation slide before, build/day-decks.cjs PREP; here, simple)
-  "9:s3b": {kind: "mock", name: "Intake", line: "Intake Mock Calls", act: "intake-live", when: "this afternoon", key: "9:s3", simple: true},
-  "8:s3": {kind: "demo", name: "Saving the Intake Packet and Extracted Intake Documents", act: "intake-packet-demo", simple: true},
-  "12:s1d": {kind: "demo", name: "Uploading and Sending 1P & 3P LORs", act: "lor-demo", rec: true, key: "12:s1", simple: true},
-  "14:s1e": {kind: "demo", name: "Sending MedLOR and Requesting Medical Bills & Records", act: "medlor-recorded-demo", rec: true, key: "14:s1", simple: true},
-  // (Day 15's recorded demo: no Demos Ongoing box and no Done: the trainer's saved scoresheet makes it done, as a mock call's)
-  "15:s1b": {kind: "demo", name: "Sending MedLOR and Requesting Medical Bills & Records", act: "medlor-recorded-demo", rec: true, key: "15:s1", simple: true, noTracker: true,
-    plain: "Record your demonstration when your trainer calls you. Your trainer scores it, and it shows as done on your card."},
-  "16:s2": {kind: "demo", name: "LV (Lien Verification) Request", act: "lv-demo", simple: true}
-};
+const ACTS = {};   // (🧑‍💼 staff edition: no Monitoring Sheet updates, mock calls or demos)
 const e = v => esc(String(v == null ? "" : v));
 const isAdminView = () => !!state.isAdmin && !state.adminPreview;
 const trainee = () => !!state.traineeId && !state.isAdmin && !state.adminPreview;

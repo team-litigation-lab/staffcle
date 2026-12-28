@@ -24,9 +24,9 @@ const failures = []; const fail = (m) => failures.push(m);
   if (r.status !== 200 || !got || got['set-1'][0] !== wording['set-1'][0]) fail(`a trainee doesn't get the trainer's wording (${r.status} ${JSON.stringify(r.body)})`);
   // a trainee can't reword one (or wipe the trainer's)
   r = await call('/api/storage/set', { key: KEY, value: JSON.stringify({ 'set-1': { 0: 'TRAINEE-FORGED' } }) }, t.token);
-  if (r.status === 200 || /TRAINEE-FORGED/.test(store.get('ft:' + KEY) || '')) fail(`a trainee rewrote a Process Question (${r.status})`);
+  if (r.status === 200 || /TRAINEE-FORGED/.test(store.get('ftstaff:' + KEY) || '')) fail(`a trainee rewrote a Process Question (${r.status})`);
   r = await call('/api/storage/delete', { key: KEY }, t.token);
-  if (!store.has('ft:' + KEY)) fail(`a trainee deleted the trainer's rewording (${r.status})`);
+  if (!store.has('ftstaff:' + KEY)) fail(`a trainee deleted the trainer's rewording (${r.status})`);
   // nobody signed in reads nothing
   r = await call('/api/storage/get', { key: KEY });
   if (r.status < 400) fail(`the rewording is read without a sign-in (${r.status})`);

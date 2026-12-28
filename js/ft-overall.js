@@ -10,19 +10,19 @@
    ============================================================ */
 (function(){
 "use strict";
-const openSheet = () => { state.adminTab = "batchsheet"; goto("admin"); };
+const openSheet = () => { state.adminTab = "scorecards"; goto("admin"); };
 window.FTOverall = { open: openSheet };
 const __render = window.render;
 window.render = function(){
-  if(state.view === "admin" && state.adminTab === "overall") state.adminTab = "batchsheet";
+  if(state.view === "admin" && state.adminTab === "overall") state.adminTab = "scorecards";
   return __render.apply(this, arguments);
 };
 
 // 📋 on a trainer's dashboard (never a trainee's, nor 👁 Trainee view): the batch, on one sheet
 (window.LSH_HOME_STATS = window.LSH_HOME_STATS || []).push(function(){
   if(!state.isAdmin || state.adminPreview || state.traineeId) return "";
-  return `<div class="card stat gs-dash" onclick="FTOverall.open()" style="cursor:pointer;" title="Every trainee of the batch on one sheet: Drive links, lessons, day by day, Practice Lab, scores, daily outputs and recent progress">
-    <div class="num">📋</div><div class="lbl">Batch Sheet<span style="display:block;font-weight:400;margin-top:2px;">Progress · scores · daily outputs · rank</span></div></div>`;
+  return `<div class="card stat gs-dash" onclick="FTOverall.open()" style="cursor:pointer;" title="Every learner’s progress and scores">
+    <div class="num">🏅</div><div class="lbl">Scorecards<span style="display:block;font-weight:400;margin-top:2px;">Progress and scores</span></div></div>`;
 });
 
 (function(){ const s = document.createElement("style"); s.id = "ft-overall"; s.textContent = `

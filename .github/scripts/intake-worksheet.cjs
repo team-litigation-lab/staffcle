@@ -10,7 +10,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off',
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
       list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
-  store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Ina Take', batch: 'B9', approved: true }));
+  store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Ina Take', batch: 'B9', approved: true }));
   const DOC = '1AbCdEfGhIjKlMnOpQrStUvWxYz012345';
   let shared = true;
   globalThis.fetch = async (url) => { const u = String(url);
@@ -20,12 +20,12 @@ const failures = []; const fail = (m) => failures.push(m);
   const admin = (await (await worker.fetch(new Request('http://x/api/auth/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passphrase: 'ci-pass' }) }), env, { waitUntil() {} })).json()).token;
   let r = await call({ id }, admin);
   if (!r.body || r.body.link !== '' || r.body.why !== 'none') fail(`nothing submitted and no folder: not "none": ${JSON.stringify(r.body)}`);
-  store.set('ft:actsub:' + id, JSON.stringify({ items: { intakews: { answer: `https://docs.google.com/document/d/${DOC}/edit`, submittedAt: '2026-11-10T10:00:00Z' } } }));
+  store.set('ftstaff:actsub:' + id, JSON.stringify({ items: { intakews: { answer: `https://docs.google.com/document/d/${DOC}/edit`, submittedAt: '2026-11-10T10:00:00Z' } } }));
   r = await call({ id }, admin);
   if (!r.body || !/Client's Info Sheet: personal details/.test(r.body.text || '') || r.body.submittedAt !== '2026-11-10T10:00:00Z') fail(`the submitted Doc wasn't read: ${JSON.stringify(r.body)}`);
   shared = false; r = await call({ id }, admin);
   if (!r.body || r.body.text !== null || r.body.why !== 'not-shared') fail(`a Doc the platform can't read isn't "not-shared": ${JSON.stringify(r.body)}`);
-  store.set('ft:actsub:' + id, JSON.stringify({ items: { intakews: { answer: 'https://drive.google.com/file/d/1WordFile000000000000000/view' } } }));
+  store.set('ftstaff:actsub:' + id, JSON.stringify({ items: { intakews: { answer: 'https://drive.google.com/file/d/1WordFile000000000000000/view' } } }));
   r = await call({ id }, admin);
   if (!r.body || r.body.why !== 'not-a-doc') fail(`a Word file on Drive isn't "not-a-doc": ${JSON.stringify(r.body)}`);
   if (failures.length) { console.error('Intake Worksheet test FAILED:\n- ' + failures.join('\n- ')); process.exit(1); }

@@ -12,14 +12,14 @@ const failures = []; const fail = (m) => failures.push(m);
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off',
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
       list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
-  store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Gia Grade', batch: 'B9', approved: true }));
+  store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Gia Grade', batch: 'B9', approved: true }));
   // her log: call 1 answered right, the way the screenshot showed it
   const call1 = { caller: 'gloria benton, client', callback: '555-019-2047', verified: 'gloria benton, DOB-July 5th 1960, DOL-September 3rd, 2026',
     reason: 'she said they would send her an email with information for her to attend the clinic for her treatment and she never received it',
     action: 'send message to mara to resend the correct email for client with clinic information.', obstacle: 'Mixed-up details', response: 'Asked the birth year again.' };
   const logs = { 1: call1 };
   for (const n of [2, 3, 4, 5]) logs[n] = { caller: 'someone', callback: '555', verified: 'yes', reason: 'a reason', action: 'an action', obstacle: 'an obstacle', response: 'a response' };
-  store.set('ft:listening:' + id, JSON.stringify({ logs: { recact: logs } }));
+  store.set('ftstaff:listening:' + id, JSON.stringify({ logs: { recact: logs } }));
 
   // the AI: every answer right, one batch's reply cut off part-way (as a long reply was)
   let calls = 0, cutOne = true;
@@ -41,7 +41,7 @@ const failures = []; const fail = (m) => failures.push(m);
     return { status: res.status, body: await res.json().catch(() => null) };
   };
   const admin = (await call('/api/auth/admin', { passphrase: 'ci-pass' })).body.token;
-  const items = () => JSON.parse(store.get('ft:trackerreview:' + id)).assess.recact.items;
+  const items = () => JSON.parse(store.get('ftstaff:trackerreview:' + id)).assess.recact.items;
 
   // 1. with the AI: in batches; the cut-off reply's whole results count, the rest of call 1 by the key's pattern or the trainer
   env.ANTHROPIC_API_KEY = 'ci-key';
@@ -56,15 +56,15 @@ const failures = []; const fail = (m) => failures.push(m);
 
   // 2. without the AI: the key's patterns, and the trainer for the rest (never ✗ for a right answer)
   delete env.ANTHROPIC_API_KEY;
-  { const rv = JSON.parse(store.get('ft:trackerreview:' + id)); delete rv.assess; store.set('ft:trackerreview:' + id, JSON.stringify(rv)); }
+  { const rv = JSON.parse(store.get('ftstaff:trackerreview:' + id)); delete rv.assess; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv)); }
   await call('/api/assess/grade', { id, doc: 'recact' }, admin);
   const it2 = items();
   if (!it2.c1_caller.ok || !it2.c1_callback.ok || !it2.c1_verified.ok) fail(`without the AI, call 1's caller, callback and birth year aren't ✓ by the key: ${JSON.stringify([it2.c1_caller, it2.c1_callback, it2.c1_verified])}`);
-  if (!it2.c1_reason.pending || !/(?:trainer|facilitator)/.test(it2.c1_reason.note || '')) fail(`without the AI, an answer the key has no pattern for isn't left to the trainer: ${JSON.stringify(it2.c1_reason)}`);
+  if (!it2.c1_reason.pending || !/Not checked automatically/.test(it2.c1_reason.note || '')) fail(`without the AI, an answer the key has no pattern for isn't marked as not checked: ${JSON.stringify(it2.c1_reason)}`);
   if (it2.c2_caller.ok) fail('a wrong caller passed the key\'s pattern');
 
   // 3. with the Portal's shared AI gateway alone (AI_GATEWAY_SECRET, no key of its own): the AI still grades
-  { const rv = JSON.parse(store.get('ft:trackerreview:' + id)); delete rv.assess; store.set('ft:trackerreview:' + id, JSON.stringify(rv)); }
+  { const rv = JSON.parse(store.get('ftstaff:trackerreview:' + id)); delete rv.assess; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv)); }
   env.AI_GATEWAY_SECRET = 'ci-gateway'; let viaGw = 0; const before = globalThis.fetch;
   globalThis.fetch = async (url, init = {}) => {
     if (String(url).endsWith('/api/ai-gateway')) { viaGw++;

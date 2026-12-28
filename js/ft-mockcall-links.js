@@ -25,7 +25,7 @@
 const e = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
 const CMS = "https://lshcasemanagementtraining-trainingcrm.pages.dev/";
 const PORTAL = "https://cm-training-activity.pages.dev/simulators/call.html?";
-const ring = line => PORTAL + new URLSearchParams({program: "FT", line});
+const ring = line => PORTAL + new URLSearchParams({program: "FTSTAFF", line});
 // each mock call's scorecard (by its rubric key): its lesson, its Ring Channel line, its Practice Session and its CMS
 const LINES = {
   reception: {lesson: 4, line: "Reception Mock Calls", phone: "Main Line", session: "reception",

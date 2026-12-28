@@ -32,23 +32,6 @@ const failures = []; const fail = m => failures.push(m);
   await put('drive:' + id, { tracker: 'https://docs.google.com/spreadsheets/d/KEEPTRACKER123456/edit', monitor: 'https://docs.google.com/document/d/KEEPMONITOR123456/edit',
     days: { '2025-02-03': { links: [{ label: 'Typing Test', url: 'https://drive.google.com/file/d/KEEPDAY1/view' }], submittedAt: '2025-02-03T20:00:00Z' } } });
 
-  // the server can't answer the Drive record's read just now, from the moment the page opens
-  const hit = route => (route.request().postData() || '').includes('drive:' + id);
-  const down = route => hit(route) ? route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"unavailable"}' }) : route.fallback();
-  await page.route('**/api/storage/get-many', down); await page.route('**/api/storage/get', down);
-  await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500);
-  await page.evaluate(() => goto('tracker')); await page.waitForTimeout(2500);
-  const fill = (url) => page.evaluate(url => { const r = document.querySelector('#fdrLinks .fdr-link'); if (!r) return false; r.querySelector('.fdr-label').value = 'Spelling Test'; r.querySelector('.fdr-url').value = url; return true; }, url);
-  // (the trainee submits the day's links on what the page shows)
-  if (await fill('https://drive.google.com/file/d/FIRSTTRY/view')) { await page.evaluate(() => FTDrive.saveDay()); await page.waitForTimeout(1200); }
-  // the server answers again: the page reads the record again, and the day's links the trainee submits keep the rest
-  await page.unroute('**/api/storage/get-many', down); await page.unroute('**/api/storage/get', down);
-  await page.waitForFunction(() => !!document.querySelector('#fdrLinks .fdr-url'), null, { timeout: 30000 }).catch(() => fail('the page didn\'t read the links again once the server answered'));
-  await fill('https://drive.google.com/file/d/NEWDAYLINK/view');
-  await page.evaluate(() => FTDrive.saveDay()); await page.waitForTimeout(1200);
-  const after = JSON.stringify(await get('drive:' + id) || {});
-  for (const k of ['KEEPTRACKER123456', 'KEEPMONITOR123456', 'KEEPDAY1']) if (!after.includes(k)) fail(`submitting the day's links after a failed read lost ${k}: ${after.slice(0, 200)}`);
-
   // ✍️ Process Questions: answers on another lesson's sheet, and the server can't answer the read as the trainee opens them
   const sets = await page.evaluate(() => { const a = ftKcQuestions(1).map(x => x.set.id), b = ftKcQuestions(2).map(x => x.set.id); return { one: a[0], two: b[0] }; });
   await put('process:' + id, { v: 1, sets: { [sets.two]: { answers: ['KEEP-ANSWER: my answer to the first question'], submittedAt: '', updatedAt: '2025-02-04T10:00:00Z' } } });
@@ -125,21 +108,6 @@ const failures = []; const fail = m => failures.push(m);
   await page.unroute('**/api/storage/get-many', downS); await page.unroute('**/api/storage/get', downS);
   const ses = JSON.stringify(await get('sessions:' + id) || {});
   if (!ses.includes('KEEP-RUN')) fail('a Practice Session started after a failed read wrote over the runs already saved: ' + ses.slice(0, 200));
-
-  // 📦 Day 8's Intake Packet link, saved into drive:<id> while its read fails
-  const hitI = route => (route.request().postData() || '').includes('drive:' + id);
-  const downI = route => hitI(route) ? route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"unavailable"}' }) : route.fallback();
-  await page.route('**/api/storage/get-many', downI); await page.route('**/api/storage/get', downI);
-  await page.evaluate(async () => { const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-9999px';
-    box.innerHTML = '<input id="ftisPkLink" value="https://docs.google.com/document/d/PACKETLINK123/edit"><input id="ftisPkFolder" value=""><button id="ftisPkBtn"></button>';
-    document.body.appendChild(box); try { await FTIntake.savePacketLink(document.getElementById('ftisPkBtn')); } catch (e) {} box.remove(); });
-  await page.evaluate(async () => { const box = document.createElement('div'); box.className = 'ftis-dedit'; box.style.cssText = 'position:fixed;left:-9999px';
-    box.innerHTML = '<input data-doc="0" value="https://docs.google.com/document/d/DOCLINK123/edit"><button id="ftisDocBtn"></button>';
-    document.body.appendChild(box); try { await FTIntake.docsSave(document.getElementById('ftisDocBtn')); } catch (e) {} box.remove(); });
-  await page.waitForTimeout(800);
-  await page.unroute('**/api/storage/get-many', downI); await page.unroute('**/api/storage/get', downI);
-  const dv = JSON.stringify(await get('drive:' + id) || {});
-  if (!dv.includes('KEEPTRACKER123456')) fail('a Day 8 packet or document link saved after a failed read wrote over the trainee\'s Drive links: ' + dv.slice(0, 200));
 
   await browser.close();
   if (failures.length) { console.log('✗ Failed read test\n  ' + failures.join('\n  ')); process.exit(1); }

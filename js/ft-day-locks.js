@@ -44,7 +44,7 @@ const ALL = 999;   // "the whole day": more steps than any day has
 const SLOTS = [["am", "🌅", "AM session"], ["pm", "🌇", "PM breakout"], ["out", "🏠", "Outside hours / idle time"]];
 const RANK = {am: 1, pm: 2, out: 3};
 const DEF_TIMES = {am: "08:00", pm: "13:00", out: "17:00"};
-const FIRST = 2, LAST = () => Math.min(16, (root.FTDays && FTDays.COUNT) || 16);
+const FIRST = 2, LAST = () => Math.min(15, (root.FTDays && FTDays.COUNT) || 15);
 const key = b => typeof ftBatchKey === "function" ? ftBatchKey(b) : String(b || "").trim().toLowerCase();
 const isTrainee = () => !!state.traineeId && !state.isAdmin && !state.adminPreview;
 const esc_ = v => esc(String(v == null ? "" : v));
@@ -213,6 +213,7 @@ function bySchedule(n, batch){
    all). Its later days (Intake's Days 8 and 9) wait for the trainer to start them. */
 const firstDay = n => { const l = lessonOf(n); return l != null && lessonOf(n - 1) !== l; };
 function unlockedFor(n, batch){
+  return ALL;   // (🧑‍💼 staff edition: self-paced, every day and step open)
   const o = S(), set = own(o.batches, key(batch), n) || Object.prototype.hasOwnProperty.call(o.all || {}, n);
   return Math.max(set ? manual(n, batch) : firstDay(n) ? 1 : 0, bySchedule(n, batch));
 }
@@ -245,6 +246,7 @@ function active(n){
 }
 // is day n open to this trainee at all (its lesson opened, and its first step unlocked)?
 function dayStarted(n){
+  return true;   // (🧑‍💼 staff edition: self-paced)
   n = Number(n);
   if(!isTrainee()) return true;
   const l = lessonOf(n); if(l != null && !lessonOpen(l)) return false;
@@ -288,7 +290,7 @@ const NOLOAD = "The training couldn’t load. Check your connection and try agai
 // (CARD_TITLES): Part 1 is Day 3, Part 2 is Day 4 (js/ft-day-decks.js LESSON_CARDS[3]). Medical Records: Part 1 the
 // classroom day (Day 13), Part 2 the MedLOR Demo and its recorded demonstration (Day 14's deck carries Day 15's slides:
 // build/day-decks.cjs MOVE), Part 3 Lien Balance Verification (Day 16). Day 15 has no day card of its own.
-const PARTS = {8: [[13], [14], [16]]};
+const PARTS = {8: [[13], [14], [15]]};
 // (a card whose parts are numbered on from another card's, or a one-part card that is a Part: the labels it shows)
 const PART_LABELS = {};
 const CARD_TITLES = {3: "Personal Injury Process Flow / Reception"};

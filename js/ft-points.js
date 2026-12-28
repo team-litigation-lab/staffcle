@@ -32,6 +32,7 @@ function insight(p, why){
   return "⚠ Below the pass mark of 3: this needs work." + (why ? ` Focus on: ${why}` : "");
 }
 function convert(root){
+  return;   // (🧑‍💼 staff edition: scores stay percentages, as each page says them)
   (root || document).querySelectorAll(SCOPE).forEach(box => {
     box.querySelectorAll("td, th, span, b, em, strong, div, small").forEach(el => {
       if(el.dataset.ftPts || el.children.length || el.closest("input, textarea, select, button.btn")) return;

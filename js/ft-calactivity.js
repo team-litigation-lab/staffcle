@@ -53,7 +53,7 @@
     if(!isTrainee()) return `<p class="ca-note">Trainers see each trainee's score on 🏅 Scorecards (📋 Batch Sheet) and 🧑‍🏫 Graders → 📝 Assessments.</p>`;
     const r = result();
     if(!r || r.score == null) return `<div class="ca-score ca-score-none"><b>No score yet</b><span>Book every item on the calendar, then press <b>Check my calendar</b> there. Your score comes in here by itself.</span></div>`;
-    const by = r.source === "simulator" ? "the Calendar Simulator’s check" : "your trainer";
+    const by = r.source === "simulator" ? "the Calendar Simulator’s check" : "the check";
     return `<div class="ca-score ${r.status === "Passed" ? "ca-ok" : r.status === "Failed" ? "ca-no" : ""}"><b>${e(r.score)}%</b><span>${e(r.status || "")} · from ${by}${r.simAt || r.at ? ` · ${e(new Date(r.simAt || r.at).toLocaleString())}` : ""}</span></div>`;
   }
   function paint(){

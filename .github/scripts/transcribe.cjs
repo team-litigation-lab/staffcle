@@ -50,7 +50,6 @@ const failures = []; const fail = m => failures.push(m);
     ['concerns', 'Medical bills and how long the case takes.'], ['advice', 'Keep treating; do not talk to the other insurer.'], ['actions', 'Client to send the police report by Friday\nVA to request the medical records']])
     await page.fill('#tr-' + k, v);
   await page.fill('#tr-file', 'Transcription - Recording 1 (Tara)');
-  await page.fill('#tr-link', 'https://docs.google.com/document/d/abc123/edit');
   await page.fill('#tr-report', 'Hi Atty. Magdalena, the minutes of your meeting with the client are done and saved in my Assessments/Activities folder: https://docs.google.com/document/d/abc123/edit. Thank you!');
   await page.waitForTimeout(1500);
   const cs = await page.evaluate(() => FTTranscribe.checks(1));
@@ -80,18 +79,11 @@ const failures = []; const fail = m => failures.push(m);
   const auto = ((await get('trackerreview:' + id)) || {}).transcribe;
   const g1 = auto && auto['1'];
   if (!g1 || g1.ai !== false || g1.submittedAt !== r1.submittedAt || g1.scores[3] !== 5 || g1.scores[8] !== 5 || g1.scores[0] !== null || typeof g1.pct !== 'number') fail(`the submission wasn't scored automatically: ${JSON.stringify(g1 && { ai: g1.ai, s: g1.scores, pct: g1.pct })}`);
-  if (!/not reviewed by your (?:trainer|facilitator) yet/.test(txt) || !/(?:trainer|facilitator) scores the rest/.test(txt)) fail(`the page doesn't show the automatic score as not reviewed: ${txt.slice(txt.indexOf('Submitted'), txt.indexOf('Submitted') + 300)}`);
-  if ((await page.$$('.tr-checks ul li')).length !== 7) fail('the 7 checks no longer show once submitted');
+  if (!/automatic check/.test(txt) || /(?:trainer|facilitator)/i.test(txt)) fail('the page doesn\'t show the automatic score, or names a trainer');
+  if ((await page.$$('.tr-checks ul li')).length !== 6) fail('the 6 checks no longer show once submitted');
   // Recording 2 is its own assignment
   await page.evaluate(() => FTTranscribe.tab(2)); await page.waitForTimeout(500);
   if (!/Transcription - Recording 2 \(Tara\)/.test(await page.evaluate(() => document.querySelector('main').innerText))) fail('Recording 2 doesn\'t ask for its own file name');
-
-  // the trainer: both recordings in Trainer Inputs
-  await page.evaluate(() => { state.isAdmin = true; state.traineeId = null; goto('transcribe'); }); await page.waitForTimeout(3000);
-  // (no "Trainees' minutes" table on the activity page: the trainer reviews each submission on 🧑‍🏫 Graders)
-  if (await page.$('.tr-admin')) fail('the activity page still shows the trainer the "Trainees\' minutes" table');
-  const acts = await page.evaluate(() => FTSessions.forLesson ? JSON.stringify(FTSessions.forLesson(6)) : '');
-  if (!/transcription-1/.test(acts) || !/transcription-2/.test(acts)) fail('Trainer Inputs doesn\'t list the two transcriptions');
 
   await put('settings:opendays', openBefore || { all: [], batches: {} });
   await browser.close();

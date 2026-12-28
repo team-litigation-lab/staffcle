@@ -42,7 +42,7 @@
        reviews:{"<scn>|<at>": {score, comment (written insights), extra:[points the AI missed], tasks:{taskId: comment}, released, releasedAt, by, at}};
        a submission also has ai:{at, summary, items:[{id, status, feedback}], strengths, improve} or ai:{error}, external:[...]}. The Worker keeps `reviews` from being changed
        by the trainee.
-     • Connected simulators: the Portal's Calendaring Simulator opens from here with program=FT, the trainee's name and
+     • Connected simulators: the Portal's Calendaring Simulator opens from here with program=FTSTAFF, the trainee's name and
        batch. A simulator that finishes with postMessage({type:"lsh-sim-result", sim:"calendar", score, max, title})
        (from the Portal or the CMS) has the result added to the same record.
    ============================================================ */
@@ -155,7 +155,7 @@ const LIMIT = 440000, ACT_SUBS = 8;
 const fits = () => { try{ return JSON.stringify(S.data).length <= LIMIT; }catch(err){ return true; } };
 // (never over a record that couldn't be read: it would be replaced by an empty one)
 async function saveRec(){ if(S.noSave) return false; if(!fits()) return "big"; return sharedSet("calsim:" + S.id, S.data); }
-const BIG = "⚠ Not saved: your calendar record is full. Delete events you don’t need, or ask your trainer to clear old submissions.";
+const BIG = "⚠ Not saved: your calendar record is full. Delete events you don’t need.";
 function paintSave(){
   const el = document.getElementById("csSave"); if(!el) return;
   el.textContent = !isTrainee() ? "Trainer preview: nothing is saved." : S.saved === "saving" ? "Saving…" : S.saved === "big" ? BIG : S.saved === "fail" ? "⚠ Not saved. Check your connection." : S.saved === "ok" ? "All changes saved" : "";
@@ -323,7 +323,7 @@ const STATUS = {met:["✅", "Met"], partial:["◐", "Partly met"], missed:["✗"
 function aiBlock(ai, busy){
   if(busy) return `<div class="cs-ai"><b>🤖 AI feedback</b><p class="cs-hint">Checking your calendar against the rules and notes…</p></div>`;
   if(!ai) return "";
-  if(ai.error) return `<div class="cs-ai"><b>🤖 AI feedback</b><p class="cs-hint">The AI check wasn’t available (${e(ai.error)}). The rule-by-rule review below is still accurate; your trainer will go through it with you.</p></div>`;
+  if(ai.error) return `<div class="cs-ai"><b>🤖 AI feedback</b><p class="cs-hint">The AI check wasn’t available (${e(ai.error)}). The rule-by-rule review below is still accurate.</p></div>`;
   return `<div class="cs-ai"><b>🤖 AI feedback</b>${ai.summary ? `<p>${e(ai.summary)}</p>` : ""}
     ${(ai.strengths || []).length ? `<div class="cs-lab">What’s working</div><ul class="cs-ul ok">${ai.strengths.map(x => `<li>${e(x)}</li>`).join("")}</ul>` : ""}
     ${(ai.improve || []).length ? `<div class="cs-lab">Work on next</div><ul class="cs-ul">${ai.improve.map(x => `<li>${e(x)}</li>`).join("")}</ul>` : ""}</div>`;
@@ -337,10 +337,10 @@ function taskFeedback(s, ai, r){
 // What the trainee sees for a submission: the AI feedback at once, then the trainer's final feedback once released.
 function feedbackPanel(s, sub, r){
   const busy = !!S.aiBusy[subKey(sub)] && !sub.ai, fin = released(r);
-  return `<div class="cs-fb"><div class="cs-fb-hd"><h3>Feedback on your ${e(s.short)} submission</h3><span class="cs-pill ${fin ? "ok" : "warn"}">${fin ? "Final feedback" : "Waiting for your trainer"}</span></div>
+  return `<div class="cs-fb"><div class="cs-fb-hd"><h3>Feedback on your ${e(s.short)} submission</h3><span class="cs-pill ok">${fin ? "Final feedback" : "Automated feedback"}</span></div>
     ${aiBlock(sub.ai, busy)}${sub.ai && !sub.ai.error && !fin ? taskFeedback(s, sub.ai, null) : ""}
     ${fin ? finalHTML(s, r, sub) + `<div class="cs-fb-btns"><button class="btn btn-navy btn-sm" onclick="FTCalSim.download(${js(s.id)})">⬇ Download my feedback</button><button class="btn btn-ghost btn-sm" onclick="FTCalSim.print(${js(s.id)})">🖨 Print / save as PDF</button></div>`
-      : `<p class="cs-hint">Your trainer will go through this feedback with you, add anything the AI missed and their own notes. The finalized feedback report, with a copy you can download, appears here when they finish.</p>`}</div>`;
+      : ""}</div>`;
 }
 // The finalized report's three parts, from the facts of the rules plus the AI's wording: done correctly, needs improvement, missed.
 function reportSections(s, sub, r){
@@ -416,7 +416,7 @@ function historyHTML(){
     const ba = bestAuto(s.id), autoPill = ba >= 0 ? `<span class="cs-pill ${ba >= C.PASS ? "ok" : ""}">🤖 ${e(s.short)} automated review: best ${ba}%</span>` : "";
     if(!last) return `<div class="cs-hist-row"><span class="cs-pill">${e(s.short)}: not submitted</span>${autoPill}</div>`;
     const r = S.data.reviews[subKey(last)], au = subReview(s, last);
-    return atSub(last, () => `<div class="cs-hist-row"><span class="cs-pill ok">📤 ${e(s.short)} submitted ${e(new Date(last.at).toLocaleString())}</span><span class="cs-pill ${au.passed ? "ok" : ""}">🤖 Automated: ${au.pct}%</span>${autoPill}${released(r) ? "" : `<span class="cs-pill">Waiting for your trainer’s feedback</span>`}${feedbackPanel(s, last, r)}</div>`);
+    return atSub(last, () => `<div class="cs-hist-row"><span class="cs-pill ok">📤 ${e(s.short)} submitted ${e(new Date(last.at).toLocaleString())}</span><span class="cs-pill ${au.passed ? "ok" : ""}">🤖 Automated: ${au.pct}%</span>${autoPill}${feedbackPanel(s, last, r)}</div>`);
   }).join("");
   const ext = S.data.external.slice(-3).reverse().map(x => `<span class="cs-pill">${e(x.title || "Sim")}: ${Math.round(x.score)}/${Math.round(x.max)}</span>`).join("");
   return `<div class="cs-hist">${evalHTML()}${pv}${rows}${ext}</div>`;
@@ -425,7 +425,7 @@ function historyHTML(){
 function evalHTML(){
   const s = scn(), list = subs(s.id), last = list[list.length - 1];
   const head = `<div class="cs-eval-hd"><h2>📋 My submitted evaluation · ${e(s.short)}</h2></div>`;
-  if(!last) return `<div class="card cs-eval">${head}<p class="cs-hint">Nothing submitted for ${e(s.short)} yet. Build the week, then press <b>📤 Submit to my trainer</b>: your submitted calendar and the AI review appear here.</p></div>`;
+  if(!last) return `<div class="card cs-eval">${head}<p class="cs-hint">Nothing submitted for ${e(s.short)} yet. Build the week, then press <b>📤 Submit</b>: your submitted calendar and the AI review appear here.</p></div>`;
   // (at the submission's anchor: its dates, and the events its dates keep)
   return atSub(last, () => { const au = subReview(s, last), key = subKey(last), busy = !!S.aiBusy[key] && !last.ai, r = S.data.reviews[key];
   const evs = C.cleanFor(s, last.events);
@@ -443,7 +443,7 @@ function renderPage(){
   const weeks = C.SCENARIOS.filter(x => x.track === tk.id).length > 1 ? C.SCENARIOS.map((x, i) => x.track === tk.id ? `<button class="cs-tab cs-wk ${i === S.scn ? "active" : ""}" onclick="FTCalSim.pick(${i})">${e(x.title)} <i>${e(x.level)}</i></button>` : "").join("") : "";
   const tabs = tracks + `</div>` + (weeks ? `<div class="cs-tabs cs-weeks">` + weeks : "<div hidden>");      // used as <div class="cs-tabs">${tabs}</div>
   // locked: the tabs stay, so a track that is open can still be picked
-  if(!open()) return `<div class="cs-wrap"><h1>📅 Calendaring Sims</h1><div class="cs-tabs">${tabs}</div><div class="card" style="padding:20px;">🔒 ${isAct(s) ? "The Attorney Calendar Management Activity opens on Day 5, when your trainer opens it." : `This simulator opens with Lesson ${LESSON}, Calendaring &amp; Appointment Setting.`}</div></div>`;
+  if(!open()) return `<div class="cs-wrap"><h1>📅 Calendaring Sims</h1><div class="cs-tabs">${tabs}</div><div class="card" style="padding:20px;">🔒 ${isAct(s) ? "The Attorney Calendar Management Activity opens on Day 5." : `This simulator opens with Lesson ${LESSON}, Calendaring &amp; Appointment Setting.`}</div></div>`;
   if(isAct(s)) return `<div class="cs-wrap cs-act"><div class="cs-top"><h1>📅 Calendaring Sims</h1><div class="cs-tabs">${tracks}</div>
       <div class="ca-back">${backBtn()}</div></div>
     ${weeks ? `<div class="cs-tabs cs-weeks">${weeks}</div>` : ""}<p class="cs-blurb">${e(tk.blurb)} ${CHECK_LINK()}</p>
@@ -451,14 +451,14 @@ function renderPage(){
     <div class="cs-main">${actTrayHTML()}<div class="gc-shell">${actToolbarHTML()}<div class="cs-gridwrap">${gridHTML()}</div><p class="cs-hint cs-legend">${e(ACT_HINT)}</p></div></div>
     <div class="cs-actions"><button class="btn btn-navy" onclick="FTCalSim.save()">💾 Save changes</button>
       <button class="btn btn-navy" onclick="FTCalSim.review()">🤖 Run automated review</button>
-      <button class="btn btn-primary" onclick="FTCalSim.submit()">📤 Submit to my trainer</button>
+      <button class="btn btn-primary" onclick="FTCalSim.submit()">📤 Submit</button>
       <button class="btn btn-ghost" onclick="FTCalSim.add()">＋ Add event</button>
       <button class="btn btn-ghost" onclick="FTCalSim.reset()">↺ Clear my events</button><span class="cs-save" id="csSave"></span></div>
-    <p class="cs-hint">The automated review is the 📅 Calendar Activity Check’s: every item and travel block, field by field (title, dates and times in the event’s own time zone, the zone, location, guests, reminder, notes), with this calendar’s own checks on top (the color, no overlaps, no duplicates). Every field counts one (${C.PASS}% passes), and it tells you what to fix. Your trainer then adds their own feedback to what you submit.</p>
+    <p class="cs-hint">The automated review is the 📅 Calendar Activity Check’s: every item and travel block, field by field (title, dates and times in the event’s own time zone, the zone, location, guests, reminder, notes), with this calendar’s own checks on top (the color, no overlaps, no duplicates). Every field counts one (${C.PASS}% passes), and it tells you what to fix.</p>
     <div id="csResultBox">${resultHTML()}</div>
     ${historyHTML()}</div>`;
   return `<div class="cs-wrap"><div class="cs-top"><div><h1>📅 Calendaring Sims</h1>
-      <p class="cs-lead">${tk.icon} <b>${e(tk.title)}</b> · ${e(tk.where)}. Build the week in a Google Calendar style, run the automated review, then submit it to your trainer.</p></div>
+      <p class="cs-lead">${tk.icon} <b>${e(tk.title)}</b> · ${e(tk.where)}. Build the week in a Google Calendar style, run the automated review, then submit it.</p></div>
       <div>${backBtn()}</div></div>
     <div class="cs-tabs">${tabs}</div>
     <p class="cs-blurb">${e(tk.blurb)}</p>
@@ -467,17 +467,17 @@ function renderPage(){
     <div class="cs-main">${tasksHTML()}<div class="gc-shell">${toolbarHTML()}<div class="cs-gridwrap">${gridHTML()}</div><p class="cs-hint cs-legend">Eastern Time. Drag on an empty spot to add an event · drag to move · drag the bottom edge to resize · double-click to edit its details (title, time, guests, Google Meet, reminder, color, description) · ✕ deletes. Red with ⚠ means a clash, missing travel time or outside 9 to 5.</p></div></div>
     <div class="cs-actions"><button class="btn btn-navy" onclick="FTCalSim.save()">💾 Save changes</button>
       <button class="btn btn-navy" onclick="FTCalSim.review()">🤖 Run automated review</button>
-      <button class="btn btn-primary" onclick="FTCalSim.submit()">📤 Submit to my trainer</button>
+      <button class="btn btn-primary" onclick="FTCalSim.submit()">📤 Submit</button>
       <button class="btn btn-ghost" onclick="FTCalSim.add()">＋ Add event</button>
       <button class="btn btn-ghost" onclick="FTCalSim.reset()">↺ Clear my events</button><span class="cs-save" id="csSave"></span></div>
-    <p class="cs-hint">The automated review checks your calendar against the attorney’s rules (conflicts, travel time, business hours, each task’s days and times, the color for its length) and tells you what to fix. Your trainer then adds their own feedback to what you submit.</p>
+    <p class="cs-hint">The automated review checks your calendar against the attorney’s rules (conflicts, travel time, business hours, each task’s days and times, the color for its length) and tells you what to fix.</p>
     <div id="csResultBox">${resultHTML()}</div>
     ${historyHTML()}
-    <div class="card cs-more"><b>🔗 Also graded for your trainer</b><p>The Portal’s Calendaring Sim is another week of scheduling conflicts. It opens in its own tab with your name and batch, so its score is saved for your trainer too.</p>
+    <div class="card cs-more"><b>🔗 More practice</b><p>The Portal’s Calendaring Sim is another week of scheduling conflicts. It opens in its own tab.</p>
       <a class="btn btn-ghost btn-sm" href="${e(portalHref())}" target="_blank" rel="noopener">Open the Portal’s Calendaring Sim ↗</a></div></div>`;
 }
 function portalHref(){
-  const q = new URLSearchParams({program:"FT"});
+  const q = new URLSearchParams({program:"FTSTAFF"});
   if(isTrainee()){ const n = state.certName || state.traineeName; if(n) q.set("name", n); if(state.traineeBatch) q.set("batch", state.traineeBatch); }
   return PORTAL + "calendar.html?" + q;
 }
@@ -902,9 +902,9 @@ async function submit(){
   const s = scn();
   if(!S.events.length){ toast("Add your events to the calendar before submitting."); return; }
   const flagged = Object.keys(C.flags(s, S.events)).length;
-  const ask = isAct(s) ? `Submit your ${s.title} to your trainer?` + (S.events.length < s.key.length ? `\n\nYou have ${S.events.length} event${S.events.length === 1 ? "" : "s"}; the activity has 10 items with their travel blocks (${s.key.length} events).` : "") + (flagged ? `\n\n${flagged} event${flagged === 1 ? " is" : "s are"} marked ⚠ (overlapping events or outside the activity’s dates).` : "") + (subs(s.id).length ? "\n\nThis replaces your earlier submission (your trainer keeps both)." : "") + "\n\nAn AI check against the activity runs as soon as you submit."
+  const ask = isAct(s) ? `Submit your ${s.title}?` + (S.events.length < s.key.length ? `\n\nYou have ${S.events.length} event${S.events.length === 1 ? "" : "s"}; the activity has 10 items with their travel blocks (${s.key.length} events).` : "") + (flagged ? `\n\n${flagged} event${flagged === 1 ? " is" : "s are"} marked ⚠ (overlapping events or outside the activity’s dates).` : "") + (subs(s.id).length ? "\n\nThis replaces your earlier submission." : "") + "\n\nAn AI check against the activity runs as soon as you submit."
     : null;
-  if(!confirm(ask || `Submit this calendar for ${s.short} to your trainer?` + (S.events.length < s.tasks.length ? `\n\nYou have ${S.events.length} event${S.events.length === 1 ? "" : "s"} for ${s.tasks.length} tasks.` : "") + (flagged ? `\n\n${flagged} event${flagged === 1 ? " is" : "s are"} marked red (a clash, missing travel time or outside business hours).` : "") + (subs(s.id).length ? "\n\nThis replaces your earlier submission (your trainer keeps both)." : "") + "\n\nAn AI check against the rules and notes runs as soon as you submit.")) return;
+  if(!confirm(ask || `Submit this calendar for ${s.short}?` + (S.events.length < s.tasks.length ? `\n\nYou have ${S.events.length} event${S.events.length === 1 ? "" : "s"} for ${s.tasks.length} tasks.` : "") + (flagged ? `\n\n${flagged} event${flagged === 1 ? " is" : "s are"} marked red (a clash, missing travel time or outside business hours).` : "") + (subs(s.id).length ? "\n\nThis replaces your earlier submission." : "") + "\n\nAn AI check against the rules and notes runs as soon as you submit.")) return;
   S.result = null;
   if(!(S.data && isTrainee())){
     // A trainer's preview: show what the AI says, save nothing.
@@ -928,7 +928,7 @@ async function submit(){
   sub.ai = ai; delete sub.aiPending; delete S.aiBusy[key];
   S.saved = "saving"; paintSave(); repaint();
   const ok = await saveRec(); S.saved = ok === "big" ? "big" : ok === false ? "fail" : "ok"; paintSave();
-  toast(ai.error ? "Submitted. The AI check wasn’t available; your trainer will review it." : "AI feedback is ready below. Your trainer will go through it with you.");
+  toast(ai.error ? "Submitted. The AI check wasn’t available." : "AI feedback is ready below.");
   if(window.ftActivityDone) ftActivityDone();   // (after its feedback: then back to the lesson, when a deck sent the trainee here)
 }
 function runReview(){

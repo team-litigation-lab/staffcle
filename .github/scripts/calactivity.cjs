@@ -10,7 +10,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off', AI_GATEWAY_SECRET: 'gw', PORTAL_URL: 'https://portal.test',
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
       list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
-  store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Cal Ender', batch: 'B9', approved: true }));
+  store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Cal Ender', batch: 'B9', approved: true }));
   let known = true, asked = null;
   globalThis.fetch = async (url, o) => { const u = String(url);
     if (u.startsWith('https://portal.test/api/calsim-scorecard?')) { asked = { u, key: o && o.headers && o.headers['X-Gateway-Key'] };

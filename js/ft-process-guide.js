@@ -203,7 +203,7 @@ function renderEditor(){
           <button type="button" class="btn btn-ghost btn-sm" onclick="FTGuide.download()">⬇ Download as Word</button>
           <button type="button" class="btn btn-ghost btn-sm" onclick="FTGuide.copy()">📋 Copy for Google Docs</button>
           ${r.submittedAt ? `<p class="pg-sub">📤 Submitted ${e(new Date(r.submittedAt).toLocaleString())}</p><button type="button" class="btn btn-ghost btn-sm" onclick="FTGuide.redo()">🔁 Revise</button>`
-            : `<button type="button" class="btn btn-navy" onclick="FTGuide.submit()">📤 Submit to your trainer</button>`}
+            : `<button type="button" class="btn btn-navy" onclick="FTGuide.submit()">📤 Submit</button>`}
         </div>
       </aside>
     </div>`;

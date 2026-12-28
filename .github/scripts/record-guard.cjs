@@ -31,9 +31,9 @@ const kvOn = (store) => ({ get: async (k) => store.has(k) ? store.get(k) : null,
     return { status: res.status, body: await res.json().catch(() => null) }; };
   const admin = (await call('/api/auth/admin', { passphrase: 'ci-pass' })).body.token;
   if (!admin) { console.error('Record guard test FAILED: no admin token'); process.exit(1); }
-  const K = 'labreview:' + id, rec = () => JSON.parse(store.get('ft:' + K) || 'null');
-  store.set('ft:' + K, JSON.stringify({ acts: { 'reception-live': { score: 90, status: 'Passed' } }, extra: { points: 2, note: 'kept' } }));
-  const base = store.get('ft:' + K);                                           // what both trainers' pages read
+  const K = 'labreview:' + id, rec = () => JSON.parse(store.get('ftstaff:' + K) || 'null');
+  store.set('ftstaff:' + K, JSON.stringify({ acts: { 'reception-live': { score: 90, status: 'Passed' } }, extra: { points: 2, note: 'kept' } }));
+  const base = store.get('ftstaff:' + K);                                           // what both trainers' pages read
   const A = JSON.parse(base); A.acts['intake-packet'] = { score: 88, status: 'Passed', at: '2026-11-18T10:00:00Z' };
   const B = JSON.parse(base); B.acts['lor-demo'] = { score: 92, status: 'Passed', at: '2026-11-18T10:00:30Z' };
   await call('/api/storage/set', { key: K, value: JSON.stringify(A), base }, admin);
@@ -43,7 +43,7 @@ const kvOn = (store) => ({ get: async (k) => store.has(k) ? store.get(k) : null,
     fail(`two trainers' saves from the same copy: one was lost: ${JSON.stringify(r1.acts)}`);
   if (!rB.body || typeof rB.body.value !== 'string' || !JSON.parse(rB.body.value).acts['intake-packet']) fail(`the save doesn't give the merged record back: ${JSON.stringify(rB.body).slice(0, 200)}`);
   // 2. a removal by one, a change by the other
-  const base2 = store.get('ft:' + K);
+  const base2 = store.get('ftstaff:' + K);
   const C = JSON.parse(base2); delete C.acts['reception-live']; delete C.extra;      // trainer C clears two things
   const D = JSON.parse(base2); D.extra = { points: 5, note: 'changed' };              // trainer D changed one of them meanwhile
   await call('/api/storage/set', { key: K, value: JSON.stringify(D), base: base2 }, admin);
@@ -57,9 +57,9 @@ const kvOn = (store) => ({ get: async (k) => store.has(k) ? store.get(k) : null,
   const r3 = rec();
   if (!r3.acts['medlor-demo'] || !r3.acts['intake-packet'] || !r3.acts['lor-demo']) fail(`a save without a base dropped saved scores: ${JSON.stringify(r3.acts)}`);
   // 4. not guarded: written as sent
-  store.set('ft:settings:x', JSON.stringify({ a: 1, b: 2 }));
+  store.set('ftstaff:settings:x', JSON.stringify({ a: 1, b: 2 }));
   await call('/api/storage/set', { key: 'settings:x', value: JSON.stringify({ a: 3 }) }, admin);
-  if (store.get('ft:settings:x') !== JSON.stringify({ a: 3 })) fail('a record that isn\'t a trainer\'s score record is no longer written as sent');
+  if (store.get('ftstaff:settings:x') !== JSON.stringify({ a: 3 })) fail('a record that isn\'t a trainer\'s score record is no longer written as sent');
 
   // ---------- 5: the Durable Object, over a KV that answers stale ----------
   if (typeof RecordGuard === 'function') {
@@ -69,7 +69,7 @@ const kvOn = (store) => ({ get: async (k) => store.has(k) ? store.get(k) : null,
   const g = new RecordGuard(state, { LSH_KV: staleKV });
   const ask = async (b) => (await g.fetch(new Request('https://guard/', { method: 'POST', body: JSON.stringify(b) }))).json();
   const old = JSON.stringify({ acts: { 'reception-live': { score: 90 } } });
-  kvStore.set('ft:' + K, old);
+  kvStore.set('ftstaff:' + K, old);
   const saved = JSON.stringify({ acts: { 'reception-live': { score: 90 }, 'lor-demo': { score: 92 } } });
   await ask({ op: 'merge', key: K, base: old, value: saved });
   stale = old;                                                                 // the edge now answers the copy from before the save
@@ -80,15 +80,15 @@ const kvOn = (store) => ({ get: async (k) => store.has(k) ? store.get(k) : null,
   const m = await ask({ op: 'merge', key: K, base: old, value: other });
   const mv = JSON.parse(m.value);
   if (!mv.acts['lor-demo'] || !mv.acts['intake-packet']) fail(`a save from a stale copy wrote the newer save away: ${m.value}`);
-  if (kvStore.get('ft:' + K) !== m.value) fail('the merged record isn\'t written to KV');
+  if (kvStore.get('ftstaff:' + K) !== m.value) fail('the merged record isn\'t written to KV');
   // concurrent merges, taken one at a time
   const base3 = m.value;
   const many = await Promise.all(['a1', 'a2', 'a3', 'a4'].map(a => { const v = JSON.parse(base3); v.acts[a] = { score: 50 }; return ask({ op: 'merge', key: K, base: base3, value: JSON.stringify(v) }); }));
-  const last = JSON.parse(kvStore.get('ft:' + K));
+  const last = JSON.parse(kvStore.get('ftstaff:' + K));
   if (!['a1', 'a2', 'a3', 'a4', 'lor-demo', 'intake-packet'].every(a => last.acts[a])) fail(`saves at the same moment lost one: ${Object.keys(last.acts).join(', ')} (${many.length})`);
   // a held copy past GUARD_TTL: KV is read again (a record deleted elsewhere isn't kept)
   doStore.set('rec', Object.assign({}, doStore.get('rec'), { at: Date.now() - 11 * 60 * 1000 }));
-  stale = null; kvStore.delete('ft:' + K);
+  stale = null; kvStore.delete('ftstaff:' + K);
   const after = await ask({ op: 'get', key: K });
   if (after.value != null) fail(`a copy held past GUARD_TTL is still served over KV: ${String(after.value).slice(0, 80)}`);
   }

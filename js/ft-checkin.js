@@ -38,10 +38,5 @@ function checkIn(){
     .catch(() => { CI.wait = Date.now() + 60 * 1000; })
     .finally(() => { CI.busy = false; });
 }
-[2000, 6000, 20000].forEach(t => setTimeout(checkIn, t));
-document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") checkIn(); });
-["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => {
-  if(Date.now() - CI.tapped < 60000) return;
-  CI.tapped = Date.now(); checkIn();
-}, {capture:true, passive:true}));
+// (🧑‍💼 staff edition: self-paced, no attendance)
 })();

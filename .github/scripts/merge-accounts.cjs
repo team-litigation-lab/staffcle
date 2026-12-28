@@ -16,7 +16,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const call = async (p, body, token) => { const res = await worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body || {}) }), env, { waitUntil() { } });
     return { status: res.status, body: await res.json().catch(() => null) }; };
   const admin = (await call('/api/auth/admin', { passphrase: 'ci-pass' })).body.token;
-  const put = (k, v) => store.set('ft:' + k, JSON.stringify(v)), get = k => { const v = store.get('ft:' + k); return v == null ? null : JSON.parse(v); };
+  const put = (k, v) => store.set('ftstaff:' + k, JSON.stringify(v)), get = k => { const v = store.get('ftstaff:' + k); return v == null ? null : JSON.parse(v); };
   // her two accounts: the right one (B103026, where her batch is) and the faulty one a Batch ID edit made (B110226)
   const faultyS = await call('/api/auth/trainee', { name: 'Valeria Sarti', batch: 'B110226' }), F = faultyS.body.id, ftok = faultyS.body.token;
   const K = (await call('/api/auth/trainee', { name: 'Valeria Sarti', batch: 'B103026' })).body.id;
@@ -50,7 +50,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const rk = get('ranking:B103026:w1').rows;
   if (rk[F] || !rk[K] || !rk[K].cells.c1 || !rk[K].cells.c2) fail(`her Weekly Ranking rows weren't merged: ${JSON.stringify(rk)}`);
   // the faulty account is gone: nothing of it left but the redirect
-  const left = [...store.keys()].filter(k => k.includes(F) && k !== 'ft:merged:' + F);
+  const left = [...store.keys()].filter(k => k.includes(F) && k !== 'ftstaff:merged:' + F);
   if (left.length) fail(`the faulty account left records behind: ${left}`);
   if (!get('merged:' + F)) fail('no redirect was left for the faulty account');
   // a sign-in to it opens the kept one

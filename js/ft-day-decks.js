@@ -159,7 +159,7 @@ window.EXTRA_ROUTE_LABELS = Object.assign({}, window.EXTRA_ROUTE_LABELS || {}, {
    cream, orange-bordered sheet; orange corner shapes. A lesson day opens on its day card. ---------- */
 // what a slide is, at a glance: the kind of work on the pill
 // 📎 the slides labelled Additional Reference, by day: their slide id
-const REFERENCE = {3: ["s2"], 14: ["s1"], 16: ["s2p", "s3m", "s3f"]};
+const REFERENCE = {3: ["s2"], 14: ["s1"], 15: ["s2p", "s3m", "s3f"]};
 function kindOf(s, html){
   const h = String(s.h || "");
   if(s.trainer) return {ic: "📌", label: "From your trainer"};
@@ -171,17 +171,17 @@ function kindOf(s, html){
   // (🧑‍🏫 every demo and mock call is done with the facilitator: Facilitated, on the slide's pill and the card's row)
   // (📝 Day 8's Worksheet for Intake Documents, answered and submitted on its slide)
   if(/class="ftis-wsub"|goto\('intakews'\)/.test(html)) return {ic: "🧩", label: "Interactive activity"};
-  if(/(?:Trainer )?Facilitated Demo|data-slot="8:dd-demo"/.test(html)) return {ic: "🧑‍🏫", label: "Facilitated"};
+  if(/(?:Trainer )?Facilitated Demo|data-slot="8:dd-demo"/.test(html)) return {ic: "🧑‍🏫", label: "Watch & Do"};
   if(/transcription/i.test(h)) return {ic: "🎧", label: "Transcription"};
-  if(/mock call/i.test(h)) return {ic: "🧑‍🏫", label: "Facilitated"};
-  if(/demo/i.test(h)) return {ic: "🧑‍🏫", label: "Facilitated"};
-  // a shadowing session is part of the day's Classroom Activity; a homework that names Shadowing Etiquette stays Homework
+  if(/mock call/i.test(h)) return {ic: "🧑‍🏫", label: "Watch & Do"};
+  if(/demo/i.test(h)) return {ic: "🧑‍🏫", label: "Watch & Do"};
+  // a shadowing session is part of the day's Lesson Activities; a homework that names Shadowing Etiquette stays Homework
   if(/homework/i.test(h)) return {ic: "🏠", label: "Homework"};
   // (Day 3's Frontline Management: its decision trees and SOP are to listen and do by, not a discussion)
   if(/^Frontline Management/i.test(h)) return {ic: "🎧", label: "Listen & Do"};
   // (Day 10's sample recordings of opening claims are listened to, with the documents beside them)
   if(/^(AM: |PM: )?Sample Recordings/i.test(h)) return {ic: "🎧", label: "Listen & Do"};
-  if(/discussion|shadowing/i.test(h)) return {ic: "💬", label: "Classroom Activity"};
+  if(/discussion|shadowing/i.test(h)) return {ic: "💬", label: "Lesson Activities"};
   if(/k-video|ftdd-inline is-video/.test(html)) return {ic: "🎬", label: "Watch & Do"};
   // Day 2's Common Terms Used & Auto Liability Insurance: its two videos play on the slide (build/day-decks.cjs TRIM[2].s2)
   if(/^(Common Terms Used|Auto Liability Insurance)$/.test(h)) return {ic: "🎬", label: "Watch & Do"};
@@ -530,7 +530,7 @@ function listenCards(cards, folder, recs){
 const splitHeading = h => String(h || "").replace(/\s+and\s+Call\s+Listening/i, "");
 const slidesOf = d => {
   // the first slide: the lesson's day card where the day has one (there is no Training Agenda slide)
-  const out = lessonOfDay(Number(d.day)) != null ? [{id: "agenda", h: "Activity card", agenda: true}] : [];   // (no Training Agenda slide)
+  const out = lessonOfDay(Number(d.day)) != null ? [{id: "agenda", h: "Day card", agenda: true}] : [];   // (no Training Agenda slide)
   let listened = false;
   d.slides.forEach(s => {
     // the "To be added" placeholder has no slide of its own on any day: no 📌 From your trainer: activities & instructions
@@ -552,7 +552,7 @@ const slidesOf = d => {
   const deck = inCardOrder(Number(d.day), out);
   // every day closes on its own end slide (✅ End of Module → 📚 Dashboard); no slide names the day (a day that closes a
   // part of its lesson's card says so: PART_END)
-  deck.push({id: "end-day", h: PART_END[d.day] ? `End of Part ${PART_END[d.day]}` : "End of today’s training", divider: true, end: true, html: ""});
+  deck.push({id: "end-day", h: PART_END[d.day] ? `End of Part ${PART_END[d.day]}` : "End of this part", divider: true, end: true, html: ""});
   return deck;
 };
 /* 📋 The deck runs in the day's own order, the order of its card: each of the card's rows is a stop, in turn. A row that is
@@ -608,41 +608,34 @@ const rowLabel = (n, r) => r.t;
 //   Day 1 (VA Essentials, Group, 1:00–3:00 PM) · Day 2 (Law Firm Communication, Group, 1:00–3:00 PM) · Day 7 (Intake Training,
 //   Group, after the discussion until about 12:00 PM) · Day 10 (Insurance Communication, Individual, afternoon until about
 //   3:00 PM) · Day 13 (Provider Communication, "3. PM: Breakout Session", Individual, 2:00–3:00 PM)
-const HANDOUTS = {1: {when: "Afternoon, 1:00–3:00 PM", items: [
+const HANDOUTS = {1: {items: [
   ["US Legal System", "https://drive.google.com/file/d/1lIZN9VxbkKHWDb-wkQp90l8GC60-7T0J/view"],
   ["LSH Services and VA Task List", "https://drive.google.com/file/d/12xvxXorgh_wjR9DidEewbnfokItzpzNY/view"],
   ["LSH Clients and Clientele", "https://drive.google.com/file/d/1-x8NMuG0sR994yqodr5xBgHaHDfrWv6v/view"],
   ["Western Culture", "https://drive.google.com/file/d/1EkJ1eqoZqccdThFJ0-O1tPXEyjLLeIX0/view"],
   ["US States and Time Zones", "https://drive.google.com/file/d/1gf1ieGAjHs6swYFwwx4mf1naWSrMKVn5/view"]]},
-  // Day 2: Law Firm Communication's breakout session (the trainer runs it in the afternoon, 1:00–3:00 PM): the four digital
-  // handouts the trainer sends (trainer/curriculum.json, Day 2)
-  2: {when: "Afternoon, 1:00–3:00 PM", items: [
+  2: {items: [
   ["Softphones", "https://drive.google.com/file/d/1QQh6TvcT5YRj-uNQvGpsh5cGdyoEtMdY/view"],
   ["Law Firm Call Guide", "https://drive.google.com/file/d/11uAKj6HqrSGXnQJ1IdnCc4d-64KVcuUr/view"],
   ["Call Handling", "https://drive.google.com/file/d/1gK2a5X1gY0fxA3I-XTk4AHdL2wwBTqaE/view"],
   ["Attorney-Client Privilege", "https://drive.google.com/file/d/1KogqilWL3R8V4FdPUblq4md9hCHKsUBn/view"]]},
-  // Day 7: the Intake Specialist Training breakout (Training Guide: "Digital Handouts for Breakout Session (Group Activity)")
-  7: {when: "After the discussion, until about 12:00 PM", items: [
+  7: {items: [
   ["Intake Documents to Support the Claim", "https://drive.google.com/file/d/1DenG0yNjuWZe9Kc3e5zAnZJOjP4yQB6X/view"],
   ["Intake Packet", "https://drive.google.com/file/d/1WFaxdzU3QDgl_jp2B8cpyWsgDC2hm1wC/view"],
   ["Intake Specialist Best Practices", "https://drive.google.com/file/d/1mKfndxxC80V3YW6A80qWtJ7gjix6Xkaa/view"]]},
-  // Day 10: the Claims Specialist breakout, an individual activity (Training Guide: "Digital Handouts for Breakout Session
-  // (Individual Activity)")
-  10: {solo: true, when: "Afternoon, until about 3:00 PM", items: [
+  10: {items: [
   ["Ridesharing Companies", "https://drive.google.com/file/d/1T10rZY_PL8krUK7Djzm-oMaKxI4kE-Q9/view"],
   ["Dropped Cases", "https://drive.google.com/file/d/1N57yPn1zaPnGU0t-wY5cT01IB-ovZmOa/view"],
   ["Claims Specialist Best Practices", "https://drive.google.com/file/d/1k1s14bdivdUzGDB4a4yzBRw50M3YlESv/view"]]},
-  // Day 13: the Medical Records Specialist breakout, an individual activity (Training Guide: "3. PM: Breakout Session · Digital
-  // Handouts for Breakout Session (Individual Activity) · Schedule: Afternoon (2:00–3:00 PM)")
-  13: {solo: true, when: "Afternoon, 2:00–3:00 PM", items: [
+  13: {items: [
   ["Protected Health Information", "https://drive.google.com/file/d/12NZ3kLIzF9wSs-XPwZDu_-fiO08ODT8u/view"],
   ["E-Portals", "https://drive.google.com/file/d/1yW6Oq_8CEJ_a3IGtGSdCvn9GRIlyvti0/view"],
   ["Medical Liens", "https://drive.google.com/file/d/14ujIMM1N_L2uqLMYv0sMvKMdra9b1B4y/view"],
   ["Medical Documents", "https://drive.google.com/file/d/1iQb0J3EfyomMjvqN86xrN9O2WTXvJWxQ/view"]]}};
 // (the stop's name: "Breakout Session: <its lessons>"; under it, the kind of activity, when, and how many handouts)
-const boTitle = n => "Breakout Session: " + ((HANDOUTS[n] || {}).items || []).map(x => x[0]).join(" · ");
+const boTitle = n => "Digital Handouts: " + ((HANDOUTS[n] || {}).items || []).map(x => x[0]).join(" · ");
 const boSub = n => { const h = HANDOUTS[n] || {}, k = (h.items || []).length;
-  return `${h.solo ? "Individual Activity" : "Group Activity"}${h.when ? " · " + h.when : ""} · the ${k} digital handout${k === 1 ? "" : "s"} open here`; };
+  return `The ${k} digital handout${k === 1 ? "" : "s"} open here`; };
 // (no Breakout Session worksheets: the curriculum's breakouts are the digital handouts only, with no assessment)
 const WORKSHEET = {};
 const worksheetBtn = n => { const w = WORKSHEET[n]; return w ? `<button type="button" class="btn btn-navy ftdd-ws-go" onclick="FTDayDecks.toAssess(${w[0]}, '${w[1]}', '', 'the deck', true)">📝 Breakout Worksheet: 5 questions →</button>` : ""; };
@@ -653,7 +646,7 @@ const worksheetBtn = n => { const w = WORKSHEET[n]; return w ? `<button type="bu
 function pqSlide(l, sid){
   const q = root.ftPq ? ftPq.of(l) : null; if(!q || !root.FTProcess || typeof FTProcess.card !== "function") return "";
   if(forTrainee()){ const pr = (state.progress || {})[l] || {}; if(!pr.studied && !pr.done) setTimeout(() => { markStudied(l).then(() => { if(state.view === "daydeck") render(); }); }, 0); }
-  return `<div class="ftdd-bo-pq" id="ftddBoPq"><p class="ftdd-dv-k">${q.breakout ? "Breakout Session · " : ""}Process Questions</p><h2>✍️ ${e(q.name)}</h2>
+  return `<div class="ftdd-bo-pq" id="ftddBoPq"><p class="ftdd-dv-k">Process Questions</p><h2>✍️ ${e(q.name)}</h2>
     <p class="ftdd-bo-pq-sub">Answer each question in complete sentences (your answers save as you type), then 📝 Submit for Grading. Scored on its own on your scorecard.</p>
     ${FTProcess.card(l, {day: DD.day, id: sid || ""})}</div>`;
 }
@@ -662,10 +655,9 @@ function handoutsSlide(h, sid){
   const cards = h.items.map(([t, u], i) => `<a class="ftdd-ho viewer-link" data-kind="doc" data-title="${e(t)}" href="${e(u)}"><span>${i + 1}</span><b>${e(t)}</b><i>Open</i></a>`).join("");
   // the session and its steps on navy at the left, the handouts as cards at the right, one under the other
   return `<div class="ftdd-handouts">
-    <div class="ftdd-ho-head"><h2>Breakout Session</h2></div>
+    <div class="ftdd-ho-head"><h2>Digital Handouts</h2></div>
     <div class="ftdd-ho-body">
-      <!-- (how a breakout runs is the trainer's call, case by case: the slide says to wait for their instructions) -->
-      <div class="ftdd-ho-howto"><p class="ftdd-ho-howto-h">What to do</p><p class="ftdd-ho-wait">Wait for your trainer's instructions.</p>
+      <div class="ftdd-ho-howto"><p class="ftdd-ho-howto-h">What to do</p><p class="ftdd-ho-wait">Open each handout and read it at your own pace, then go on to the next step.</p>
         </div>
       <div class="ftdd-ho-list">${cards}${worksheetBtn(DD.day)}</div>
     </div></div>`;
@@ -675,9 +667,9 @@ function launchSlide(s){
   if(/ftVideoOrAsk/.test(r.run || "") && HANDOUTS[DD.day]) return handoutsSlide(HANDOUTS[DD.day], s.id);
   // (no AI discussion video on the decks; a handouts stop with no handouts here: where they are)
   if(/ftVideoOrAsk/.test(r.run || "")) return `<div class="ftdd-divider ftdd-launch"><p class="ftdd-dv-k">${e(PILLS[r.k] || r.k || "")}</p><h2 class="ftdd-dv-h">${e(r.t)}</h2>
-    <p class="ftdd-dv-sub">The digital handouts are posted in the training GC.</p>${worksheetBtn(DD.day)}</div>`;
+    <p class="ftdd-dv-sub">The digital handouts open on their own slides.</p>${worksheetBtn(DD.day)}</div>`;
   // (✍️ Process Questions aren't answered on the deck: the stop links straight to them on ✍️ Knowledge Check, toKC)
-  const label = r.go === "lesson" ? "▶ Start Training" : /toKC/.test(r.run || "") ? "✍️ Answer the Process Questions in Knowledge Check →" : /ftVideoOrAsk/.test(r.run || "") ? "🎬 Open the video" : "Open →";
+  const label = r.go === "lesson" ? "▶ Start Lesson" : /toKC/.test(r.run || "") ? "✍️ Answer the Process Questions in Knowledge Check →" : /ftVideoOrAsk/.test(r.run || "") ? "🎬 Open the video" : "Open →";
   return `<div class="ftdd-divider ftdd-launch"><p class="ftdd-dv-k">${e(PILLS[r.k] || r.k || "")}</p><h2 class="ftdd-dv-h">${e(r.t)}</h2>
     ${r.sub ? `<p class="ftdd-dv-sub">${e(r.sub)}</p>` : ""}
     <button type="button" class="btn ftdd-next ftdd-dv-go" onclick="${c ? rowGo(c, r) : ""}">${label}</button></div>`;
@@ -688,9 +680,8 @@ function launchSlide(s){
 const PART_END = {10: 1};
 function dividerSlide(n){
   const part = PART_END[Number(n)];
-  return `<div class="ftdd-divider"><p class="ftdd-dv-done">✅ ${part ? `End of Part ${part}` : "End of today’s training"}</p>
-    <h2 class="ftdd-dv-h">${part ? `Part ${part} is complete` : "Today’s training is complete"}</h2>
-    ${(m => m ? `<p class="ftdd-dv-sub">Update your Training Progress Monitoring Sheet (${e(m.what)}) before the end of your shift.</p>` : "")(window.FTTrackerRules && FTTrackerRules.monitorDue ? FTTrackerRules.monitorDue(n) : null)}
+  return `<div class="ftdd-divider"><p class="ftdd-dv-done">✅ ${part ? `End of Part ${part}` : "End of this part"}</p>
+    <h2 class="ftdd-dv-h">${part ? `Part ${part} is complete` : "This day is complete"}</h2>
     <button type="button" class="btn ftdd-next ftdd-dv-go ft-endmod" onclick="goto('modules')" title="Back to the 📚 Dashboard">✅ End of Module</button></div>`;
 }
 function agendaHtml(d, info){
@@ -777,11 +768,11 @@ function slideCard(d, info, list, i){
   const n = list.length, s = list[i];
   const body0 = s.agenda ? "" : s.divider ? dividerSlide(DD.day, s) : s.launch ? launchSlide(s) : s.trainer ? trainerSlide(DD.day) : s.id === "tools" ? toolsSlide() : (v => v + scoreBox(s, info, v))(visual(slideSrc(DD.day, s)));
   const lift = s.agenda || s.divider || s.launch || s.trainer ? {html: body0, titles: []} : liftTitles(body0), body = lift.html;
-  // the first slide is the lesson's Classroom Activity card, where the day has one; else the Training Agenda
+  // the first slide is the lesson's Lesson Activities card, where the day has one; else the Training Agenda
   const lc = s.agenda && !s.plan ? lessonOfDay(DD.day) : null;
-  const k = lc != null ? ((LESSON_CARDS[lc] || {days: []}).days[0] === DD.day ? {ic: "💬", label: "Classroom Activity"} : {ic: "📋", label: "Activity card"}) : s.agenda ? {ic: "📋", label: "Training Agenda"} : kindOf(s, body);
+  const k = lc != null ? ((LESSON_CARDS[lc] || {days: []}).days[0] === DD.day ? {ic: "💬", label: "Lesson Activities"} : {ic: "📋", label: "Day card"}) : s.agenda ? {ic: "📋", label: "Agenda"} : kindOf(s, body);
   // (the handouts' slide is the Breakout Session: its ribbon says so, not the row's "Digital Handouts")
-  const ribbon = s.launch && /ftVideoOrAsk/.test(s.launch.run || "") && HANDOUTS[DD.day] ? "Breakout Session / " + (HANDOUTS[DD.day].solo ? "Individual Activity" : "Group Activity") : lc != null ? (lessonOfDay(DD.day) != null && (LESSON_CARDS[lc] || {days: []}).days[0] === DD.day ? "Classroom Activity" : "Activity card") : s.agenda ? "Training Agenda" : s.h.replace(/^(AM|PM|Entire Day)\s*:\s*/i, "").replace(/\bClassroom Discussion\b/gi, "Classroom Activity");
+  const ribbon = s.launch && /ftVideoOrAsk/.test(s.launch.run || "") && HANDOUTS[DD.day] ? "Digital Handouts" : lc != null ? (lessonOfDay(DD.day) != null && (LESSON_CARDS[lc] || {days: []}).days[0] === DD.day ? "Lesson Activities" : "Day card") : s.agenda ? "Training Agenda" : s.h.replace(/^(AM|PM|Entire Day)\s*:\s*/i, "");
   // a slide with only a line or two of content centres on its sheet instead of leaving it empty below the text
   const short = !s.agenda && body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().length < 220 && !/<img|<iframe|ftdd-tile/.test(body);
   return `<div class="ftdd-deck${s.placeholder ? " ftdd-deck-ph" : ""}${s.agenda ? " ftdd-deck-ag" : ""}" data-slide="${i}">
@@ -1391,9 +1382,9 @@ const instructionOnlyDays = () => { const s = discussionDays(); return ((root.FT
    {d, s} is the day and the slide id it opens (build/days/), {go} a platform page instead.
    ============================================================ */
 // the pills a row carries, as the card names its kind
-const PILLS = {classroom: "Classroom", read: "Read & Do", listendo: "Listen & Do", interactive: "Interactive activity", homework: "Homework",
-  watch: "Watch & Do", assessment: "Assessment", mock: "Facilitated", demo: "Facilitated", shadow: "Shadowing", buffer: "Buffer",
-  listen: "Call listening", trainer: "From your trainer", reference: "Additional Reference"};
+const PILLS = {classroom: "Lesson", read: "Read & Do", listendo: "Listen & Do", interactive: "Interactive activity", homework: "Homework",
+  watch: "Watch & Do", assessment: "Assessment", mock: "Practice", demo: "Watch & Do", shadow: "Shadowing", buffer: "Buffer",
+  listen: "Call listening", reference: "Additional Reference"};
 // (where a lesson's file goes; a lesson handed in on the platform names its own: its card's submit)
 const SUBMIT = "Assessments › Activities subfolder";
 // (a mock call or demo has two rows, as Day 4's: its preparation slide, "<id>p", then its Done slide: build/day-decks.cjs PREP)
@@ -1401,28 +1392,24 @@ const LESSON_CARDS = {
   1: {days: [1], focus: "VA Essentials",
     rows: [
       {t: "Reading Task: Personal Injury", sub: "Read the overview in the slide · answer its questions in ✍️ Knowledge Check (the Reading Task sheet)", k: "read", d: 1, s: "reading"},
-      {t: "Classroom Discussion: Virtual Assistant Essentials", sub: "▶ Start Training: the lesson deck, with your trainer", k: "classroom", go: "lesson"},
+      {t: "Lesson: Virtual Assistant Essentials", sub: "▶ Start Lesson: the lesson deck", k: "classroom", go: "lesson"},
       {t: boTitle(1), sub: boSub(1), k: "watch", run: "ftVideoOrAsk(1)"},
       {t: "Process Questions: Submit", sub: "Answer them in ✍️ Knowledge Check and 📝 Submit for Grading", k: "assessment", run: "FTDayDecks.toKC(1)"},
       {t: "Installation of SA (Smart Advocate) Plug-ins", sub: "The curriculum’s steps and screenshots", k: "read", d: 1, s: "pm"}],
     outside: [],
-    tools: ["Test file names: <i>Spelling Test [date taken][AM/PM] · Typing Test [date taken][AM/PM]</i>",
-      "Set your Hubstaff To-Dos daily from the template before the session starts"],
+    tools: ["Test file names: <i>Spelling Test [date taken][AM/PM] · Typing Test [date taken][AM/PM]</i>"],
     takeaways: ["Jurisdiction", "VA vs. in-house", "Cultural values"], file: "VA_Essentials_Process_Question_Answers (VA First Name)"},
   2: {days: [2], focus: "Law Firm Communication & Escalations",
     rows: [
       // (the day's first set of tasks, straight after the buffer: before the classroom discussion, as the guide runs it)
       {t: "Common Terms Used & Auto Liability Insurance", sub: "Watch both videos · take each one's assessment", k: "watch", d: 2, s: "s2", lead: true},
-      // (the Monitoring Sheet's items #5–7 and their 📤 Submit sit at the lower right of the Auto Liability Insurance slide: js/ft-buffer.js ACTS["2:s2l"])
-      {t: "Personal Injury Readings", sub: "Update items #5–7 on your Monitoring Sheet and hit 📤 Submit · then read both while your batch finishes", k: "read", d: 2, s: "s2b", lead: true},
-      // (the day's Handouts / Video stop: the breakout's four handouts, HANDOUTS below; no AI discussion video on the deck.
-      // Then ✍️ Process Questions: the Classroom Activity slide
+      {t: "Personal Injury Readings", sub: "Read both", k: "read", d: 2, s: "s2b", lead: true},
+      // Then ✍️ Process Questions: the Lesson Activities slide
       // and the Escalation Handling Exercise are off the deck, build/day-decks.cjs SKIP)
-      {t: boTitle(2), time: "PM", sub: boSub(2), k: "watch", run: "ftVideoOrAsk(2)"},
+      {t: boTitle(2), sub: boSub(2), k: "watch", run: "ftVideoOrAsk(2)"},
       // (a classroom activity, not homework: before the day's ✍️ Process Questions)
       {t: "Softphones & the PPTs", sub: "Documents & Spreadsheets, Keyboard Shortcuts, Shadowing Etiquette", k: "watch", d: 2, s: "s4"}],
-    tools: ["Softphones: watch ONE sample type from the video for your Monitoring Sheet takeaways",
-      "Upload both assessments to your Assessments/Activities subfolder"],
+    tools: ["Softphones: watch ONE sample type from the video"],
     takeaways: ["Softphones", "Attorney-client privilege", "What each party may be told"], file: "Law_Firm_Communications_Training_Process_Question_Answers (VA First Name)"},
   // Personal Injury Process Flow and Receptionist Training: one card, Part 1 (Day 3) and Part 2 (Day 4). Receptionist Training
   // has no card of its own: its deck opens from Part 1's Reception row, and its Knowledge Check is the two lessons' one
@@ -1432,43 +1419,38 @@ const LESSON_CARDS = {
       // then their one ✍️ Knowledge Check (Receptionist Training's, ten questions, Personal Injury Process Flow's first:
       // js/ft-process.js kc), the decision trees, the sample SOP, the sample call recordings, the Reception Listening
       // Activity (the Harbor & Pine calls) and the CRM/CMS videos
-      {t: "PI Workflow Discussion Deck", sub: "▶ Start Training, with your trainer", k: "classroom", go: "lesson"},
-      {t: "Reception Discussion Deck", sub: "▶ Start Training, with your trainer", k: "classroom", go: "lesson", lesson: 4, kc: 4},
+      {t: "PI Workflow Lesson", sub: "▶ Start Lesson", k: "classroom", go: "lesson"},
+      {t: "Reception Lesson", sub: "▶ Start Lesson", k: "classroom", go: "lesson", lesson: 4, kc: 4},
       {t: "Knowledge Check: 10 Process Questions", sub: "PI Workflow & Reception · 📝 Submit for Grading", k: "assessment", run: "FTDayDecks.toKC(4)"},
       // (no Digital Handouts stop: the day has no handouts)
       {t: "Authorization Decision Tree", sub: "Who may be told what", k: "read", d: 3, s: "s1"},
-      {t: "The Standard SOP", sub: "What we are going to use in the Mock Call · open it or ⬇ download it", k: "read", d: 3, s: "sop"},
+      {t: "The Standard SOP", sub: "Open it or ⬇ download it", k: "read", d: 3, s: "sop"},
       {t: "Sample Call Recordings", sub: "Listen and log each call", k: "listen", d: 3, s: "listen", go: "listening"},
       // (the optional Listening Activity, the calls with a challenge on the line, in place of Carlos's recordings; then the
       // Reception Listening Activity, its task in cards and the five calls, whose 📝 Answer Sheet opens in a pop-up on the
       // calls' slide (js/ft-listening.js "recact"); then the CRM/CMS videos and the day's end: no ✍️ Knowledge Check between them)
       // (the optional Listening Activity is off Reception Part 1)
       {t: "Reception Listening Activity: Harbor & Pine Calls", sub: "Five calls · their 5 data points and challenge", k: "listendo", d: 3, s: "s1c"},
-      {t: "CRM/CMS Training Videos", sub: "Captora, Clio Grow, Clio, Filevine, Smart Advocate · choose one now, the rest in idle time", k: "watch", d: 3, s: "s2"},
-      // Part 2: Julio's video, then the mock calls (their preparation slide, whose metrics page carries the Monitoring Sheet's items #10–11)
+      {t: "CRM/CMS Training Videos", sub: "Captora, Clio Grow, Clio, Filevine, Smart Advocate · choose one now, the rest any time", k: "watch", d: 3, s: "s2"},
       {t: "Julio’s Training Video", sub: "Reception Training with Julio (1:49:49)", k: "watch", d: 4, s: "s2"},
-      {t: "Reception Mock Calls (One-on-One)", time: "PM", sub: "The Call Sim, LSH CommX and LSH CaseWorX · your graded call, with the trainer, scored on the Mock Calls Metrics · then items #10–11 of your Monitoring Sheet, 📤 Submit", k: "mock", d: 4, s: "s2b"}],
+      {t: "Practice Reception Calls", sub: "The Call Sim’s AI caller, with the case files in LSH CaseWorX", k: "interactive", d: 4, s: "s2b"}],
     tools: ["The sample SOP and the 10 sample calls: on the day’s slides",
       "Reception Listening Activity: each call's 📝 Answer Sheet, then 📝 Submit for Grading"],
     // (Part 2's own tools, on Day 4's card)
-    dayTools: {4: ["Call Sim: practice reception calls while you wait for your turn", "Reception Mock Calls Metrics: how your call is scored"]},
+    dayTools: {4: ["Call Sim: practice reception calls with an AI caller"]},
     takeaways: ["The stages of a PI case", "Missing documentation", "Efficient intake", "First impressions", "Call triage", "Screening before a transfer"], file: "PI_Workflow_and_Reception_Training_Process_Question_Answers (VA First Name)"},
   5: {days: [5, 6], focus: "Appointment Setting & Calendar Management",
     rows: [
-      // (Day 5's Monitoring Sheet slide is off its deck: items #10–11 close Reception Part 2, Day 4's s2m)
       {t: "Attorney Calendar Management Activity", sub: "The sample and the time zone · then its instructions and ten items beside the Calendaring Activity simulator, and your score", k: "interactive", d: 5, s: "s3b"},
-      // (Day 6: the Mock Call Scenarios first, then the mock calls' practice and preparation and the graded call, then the
       // Calendar Management Training Videos)
-      {t: "Mock Call Scenarios", sub: "Each booking checked against the scheduling rules", k: "interactive", d: 6, s: "s2"},
-      {t: "Calendaring Mock Calls", time: "AM & PM", sub: "Practice and preparation for the mock calls and their metrics, then your graded mock call with the trainer", k: "mock", d: 6, s: "s1"},
+      {t: "Calendar Call Scenarios", sub: "The scheduling scenarios and rules", k: "interactive", d: 6, s: "s2"},
+      {t: "Practice Calendar Calls", sub: "The Call Sim’s AI caller, booked on the Calendaring Tool", k: "interactive", d: 6, s: "s1"},
       {t: "Calendar Management Training Videos", sub: "Parts 1–2 and Calendaring 101", k: "watch", d: 6, s: "s1v"}],
     tools: [["Tools:", "Google Calendar Sim, Calendar Activity Check, Booking Rule Check"], "Set the time zone on every appointment",
       "Collect from every caller: name, callback number, DOB and DOL"],
-    // (no screenshots or upload: the activity is handed in as its 📅 Calendar Activity Check, sent to the trainer from there)
-    takeaways: [], file: "Attorney Calendar Management Activity: every event entered on the 📅 Calendar Activity Check", submit: "📅 Calendar Activity Check › 📤 Submit to my trainer"},
+    takeaways: [], file: "Attorney Calendar Management Activity: every event entered on the 📅 Calendar Activity Check", submit: "📅 Calendar Activity Check › 📤 Submit"},
   6: {days: [7, 8, 9], focus: "Intake Calls, Packets & Documents",
     rows: [
-      // Part 1 in the trainers' order: 💬 the classroom discussion (▶ Start Training), the breakout's three digital handouts (HANDOUTS[7]), ✍️ the
       // Knowledge Check, the insurance providers, the checklist, the blank forms, the mock intake, the sample intake calls
       // made for the platform, the other intake documents, then 🎧 the Call Listening Activity (the four intake recordings,
       // no instructions) ends it. (No shadowing: Day 7's Scheduled Shadowing is off the training)
@@ -1482,22 +1464,16 @@ const LESSON_CARDS = {
       {t: "Other Intake-Related Documents", sub: "The folder", k: "read", d: 7, s: "formsd", lead: false},
       {t: "Call Listening Activity", sub: "The intake audio recordings", k: "listen", d: 7, s: "listen", go: "listening"},
       // (Part 2: Intake Video, Intake Documents Video with the naming convention in its steps, Other Intake Documents,
-      // Instructions, CMS Demo and Mock Call, then the PM demo’s preparation; the demo itself has no slide, build/day-decks.cjs PREP_OFF)
-      {t: "Intake Video", time: "AM", sub: "Two videos · update your Monitoring Sheet", k: "watch", d: 8, s: "s1"},
-      {t: "Intake Documents Video", sub: "📦 Your Intake Packet · the naming convention · #16", k: "watch", d: 8, s: "s1b"},
+      {t: "Intake Video", sub: "Two videos", k: "watch", d: 8, s: "s1"},
+      {t: "Intake Documents Video", sub: "The intake packet and the naming convention", k: "watch", d: 8, s: "s1b"},
       {t: "Other Intake Documents", sub: "14 more documents", k: "read", d: 8, s: "s1c"},
-      {t: "Worksheet for Intake Documents", sub: "Each document’s content and purpose · submit it on the slide", k: "interactive", d: 8, s: "ws"},
-      {t: "Instructions", sub: "The live session: CMS demo, then mock call", k: "read", d: 8, s: "s1d"},
-      // (its slides: the SA demonstration, the Intake Mock Call Activity, the Prototype CMS and the Call Simulator)
-      {t: "CMS Demo and Mock Call", sub: "The live session · ☎ Practice Intake Calls: LSH CaseWorX & the Intake line", k: "watch", d: 8, s: "s1e"},
-      {t: "Demo Preparation", time: "PM", sub: "How it runs · then the SA tutorial video", k: "demo", d: 8, s: "s3p"},
-      // (Part 2 closes on the Intake Mock Calls Metrics: Day 9's metrics slide, moved to Day 8's deck as mcm by
-      // build/day-decks.cjs MOVE; Day 9's Intake Mock Calls slide is off the deck: the case and the practice links are on it)
-      {t: "Demo & Intake Mock Calls Metrics", sub: "What your demo and your graded intake call are scored on", k: "demo", d: 8, s: "mcm"},
+      {t: "Saving the Intake Packet in SA", sub: "The tutorial video", k: "watch", d: 8, s: "s1v"},
+      {t: "Practice Intake Calls", sub: "LSH CaseWorX & the Call Sim’s Intake Line", k: "interactive", d: 8, s: "s1g"},
+      {t: "Worksheet for Intake Documents", sub: "Each document’s content and purpose · submit it for your score", k: "interactive", d: 8, s: "ws"},
       // (Part 3: the Transcription Activity; no Buffer Time)
-      {t: "Sample Transcription Guide", time: "PM", sub: "Atty. Magdalena’s consultation: A / C transcript, sample minutes and the metrics", k: "listen", d: 9, s: "guide"},
+      {t: "Sample Transcription Guide", sub: "Atty. Magdalena’s consultation: A / C transcript, sample minutes and how it is scored", k: "listen", d: 9, s: "guide"},
       // (done on the Practice Lab's 🎧 Transcription Activity, not on the deck: build/day-decks.cjs takes Day 9's s3 off)
-      {t: "Transcription Activity", time: "PM", sub: "Minutes of the meeting: client-to-attorney · Interview Recordings 1 & 2 · 🛠 Practice Lab", k: "interactive", run: "goto('transcribe')", day: 9}],
+      {t: "Transcription Activity", sub: "Minutes of the meeting: client-to-attorney · Interview Recordings 1 & 2 · 🛠 Practice Lab", k: "interactive", run: "goto('transcribe')", day: 9}],
     discuss: {7: "s1"},
     tools: [["Tools:", "LSH CaseWorX, Call Sim, Smart Advocate"], "Intake packet: <i>INTAKE - Packet (VA’s Name)</i>",
       "Transcriptions: <i>Transcription - Recording 1 / 2 (VA’s first name)</i>, saved in Assessments/Activities"],
@@ -1507,53 +1483,42 @@ const LESSON_CARDS = {
       // Part 1 (Day 10): 💬 the discussion deck, its 🎬 Digital Handouts (HANDOUTS[10]) and ✍️ Knowledge Check, then the
       // opening-claims slide in three (what to share, the sample recordings, the sample documents: build/day-decks.cjs
       // ROWS[10]) and the afternoon's videos; the day's deck closes on ✅ End of Part 1 (PART_END)
-      {t: "Claims Specialist Discussion Deck", sub: "▶ Start Training, with your trainer", k: "classroom", go: "lesson"},
+      {t: "Claims Specialist Lesson", sub: "▶ Start Lesson", k: "classroom", go: "lesson"},
       {t: "Sample SOP: Opening a 3P Claim & Sending the LOR", sub: "Before the call, the call, the LOR, sending it and following up", k: "read", d: 10, s: "sop"},
       {t: "Knowledge Check: Process Questions", sub: "Claims Specialist · 📝 Submit for Grading", k: "assessment", run: "FTDayDecks.toKC(7)"},
       {t: "Additional Information: What to Share", sub: "Never share the client’s DOB, email, SSN or VIN with the 3P insurer", k: "read", d: 10, s: "s1c"},
       {t: "Sample Recordings & Documents: Opening Claims", sub: "VA call recordings: opening claims and checking for existing claims · the sample documents", k: "listen", d: 10, s: "s1e"},
-      {t: "Opening Claims & Sending LOR", time: "PM", sub: "The videos and the job aid", k: "watch", d: 10, s: "s2"},
-      // (the breakout's digital handouts close Part 1, just before ✅ End of Part 1)
+      {t: "Opening Claims & Sending LOR", sub: "The videos and the job aid", k: "watch", d: 10, s: "s2"},
       {t: boTitle(10), sub: boSub(10), k: "watch", d: 10, run: "ftVideoOrAsk(7)"},
       // Part 2 (Day 11): the Policy Disclosure assessment, then LOR drafting; then the ✉️ Insurance Email Simulator (graded, in
       // place of the shadowing: js/ft-claims-email.js) and Day 12, which ends on the recorded shadowing session
       // (the evaluation is off the deck: its row opens it in ✍️ Knowledge Check, the way back the LOR Drafting Activity)
-      {t: "Policy Disclosure, Claim & Liability Evaluation", time: "AM", sub: "Assessment activities 1 & 2, from the Dec Pages · in ✍️ Knowledge Check", k: "assessment", run: "FTDayDecks.assessDoc(11, 7, 'policy-disclosure', 's1', 'lor')", day: 11},
+      {t: "Policy Disclosure, Claim & Liability Evaluation", sub: "Assessment activities 1 & 2, from the Dec Pages · in ✍️ Knowledge Check", k: "assessment", run: "FTDayDecks.assessDoc(11, 7, 'policy-disclosure', 's1', 'lor')", day: 11},
       {t: "LOR Drafting Activity", sub: "The 1P and 3P letters · instructions & reminders, in the LOR Drafting tool", k: "interactive", d: 11, s: "s1", go: "lor"},
-      {t: "Tutorial Demo Recording", time: "AM", sub: "Saving LORs to SA and sending them to the 1P & 3P insurers", k: "watch", d: 12, s: "s1"},
-      {t: "Adding 1P and 3P Insurance Information, Tools & Naming Convention", sub: "The updated SA steps for your process guide · Smart Advocate, Notepad, Nitro Pro · the LOR file names · e-mail your LORs to your trainers", k: "read", d: 12, s: "s1b"},
-      {t: "Demo Preparation", time: "AM & PM", sub: "The demo metrics · record your demonstration", k: "demo", d: 12, s: "s1dp"},
-      // (Day 12's Recorded Demonstration panel and Recorded Shadowing video are off the deck: build/day-decks.cjs SKIP[12])
+      {t: "Tutorial Demo Recording", sub: "Saving LORs to SA and sending them to the 1P & 3P insurers", k: "watch", d: 12, s: "s1"},
+      {t: "Adding 1P and 3P Insurance Information, Tools & Naming Convention", sub: "The updated SA steps for your process guide · Smart Advocate, Notepad, Nitro Pro · the LOR file names", k: "read", d: 12, s: "s1b"},
       ],
     // (no discussion slide of the guide's after ▶ Start Training: it only pointed to the lesson deck and the Process
     // Questions, which are the card's own stops, build/day-decks.cjs)
     tools: [["Tools:", "Smart Advocate, Notepad, Nitro Pro"], "LOR file name: <i>INS – 1P/3P Insurance Provider - LOR mm.dd.yy (VA’s name)</i>",
       "Never share the client’s DOB, email, SSN or VIN with the 3P insurer"],
     takeaways: ["UM/UIM claims", "Comparative liability", "Rideshare coverage"], file: "Claims_Specialist_Training_Process_Question_Answers (VA First Name)"},
-  8: {days: [13, 14, 15, 16], focus: "MedLOR, Records Requests & Lien Verification",
+  8: {days: [13, 14, 15], focus: "MedLOR, Records Requests & Lien Verification",
     rows: [
-      // (Day 13's Buffer Time for the LOR Drafting Demo is off the deck: build/day-decks.cjs SKIP[13])
       {t: "Call Listening Session", sub: "Sample recordings and reference documents, not scored", k: "listen", d: 13, s: "listen", go: "listening"},
-      // (the curriculum's "3. PM: Breakout Session": its four digital handouts, an individual activity)
-      {t: boTitle(13), time: "PM", sub: boSub(13), k: "watch", d: 13, run: "ftVideoOrAsk(8)"},
-      {t: "HIPAA Training 101", sub: "Complete the series and send the screenshot of its last page", k: "watch", d: 13, s: "s3"},   // (an activity of the day, not homework)
-      {t: "Sending MedLOR & Requesting Bills and Records", time: "AM", sub: "Reference video · your work guide", k: "reference", d: 14, s: "s1"},
+      {t: boTitle(13), sub: boSub(13), k: "watch", d: 13, run: "ftVideoOrAsk(8)"},
+      {t: "HIPAA Training 101", sub: "Complete the series and keep the screenshot of its last page", k: "watch", d: 13, s: "s3"},   // (an activity of the day, not homework)
+      {t: "Sending MedLOR & Requesting Bills and Records", sub: "Reference video · your work guide", k: "reference", d: 14, s: "s1"},
       {t: "Notes for Your Work Guide", sub: "Tools, naming, HIPAA & MedLOR, subject line", k: "read", d: 14, s: "s1b"},
       {t: "Sample Process Guide: the First 5 Steps", sub: "Matter, task, client details, DOL", k: "read", d: 14, s: "s1c"},
       {t: "Gentle Reminders & SA Updates", sub: "Ideal time, tools, the MEDS tab", k: "read", d: 14, s: "s1d"},
-      // then Day 15's recorded demonstration, on Day 14's deck (build/day-decks.cjs MOVE; Day 15 has no day card: js/ft-day-locks.js PARTS)
-      {t: "Demo Preparation", time: "PM", sub: "The rules for your recorded demonstration", k: "demo", d: 14, s: "s1ep"},
-      // (Day 14's Recorded Demonstration panel and Shadowing Session are off the deck: build/day-decks.cjs PREP_OFF, SKIP),
       // (no shadowing: Day 15's Shadowing Session is off the training, build/day-decks.cjs SKIP)
-      {t: "Lien Balance Verification Request", time: "AM", sub: "Tutorial video · take notes for your guide", k: "watch", d: 16, s: "s1"},
-      {t: "Notes for Your Guide: Naming, Reports & Subject Line", sub: "The LV naming convention, the Notes and Tasks report formats, the e-mail subject line", k: "read", d: 16, s: "s1b"},
-      {t: "Before Your Demo: Metrics & Time Limit", time: "PM", sub: "45 minutes ideal time · how the demo is scored", k: "demo", d: 16, s: "s2b"},
-      {t: "Demo Preparation", time: "PM", sub: "Watch the recorded demos while you wait for your turn", k: "demo", d: 16, s: "s2p"},
-      // (after the LV demo, as the guide's Day 17: an additional reference, build/day-decks.cjs INSERT[16])
-      {t: "Saving Medical Bills & Records", sub: "The step-by-step slides, a sample demo, the naming conventions and reports", k: "reference", d: 16, s: "s3m"},
+      {t: "Lien Balance Verification Request", sub: "Tutorial video · take notes for your guide", k: "watch", d: 15, s: "s1"},
+      {t: "Notes for Your Guide: Naming, Reports & Subject Line", sub: "The LV naming convention, the Notes and Tasks report formats, the e-mail subject line", k: "read", d: 15, s: "s1b"},
+      {t: "Recorded Demo: Lien Balance Verification Request", sub: "A recorded demonstration to watch", k: "watch", d: 15, s: "s2p"},
+      {t: "Saving Medical Bills & Records", sub: "The step-by-step slides, a sample demo, the naming conventions and reports", k: "reference", d: 15, s: "s3m"},
       // (Day 14's MedLOR tutorial video: build/day-decks.cjs MOVE)
-      {t: "Sending MedLOR (Filevine): Recorded Demos", sub: "The MedLOR demo as recorded on Filevine · for reference: yours is in SmartAdvocate", k: "reference", d: 16, s: "s3f"},
-      // (its Demo and Shadowing panel is off the deck: build/day-decks.cjs PREP_OFF)
+      {t: "Sending MedLOR (Filevine): Recorded Demos", sub: "The MedLOR demo as recorded on Filevine · for reference: the tutorial is in SmartAdvocate", k: "reference", d: 15, s: "s3f"},
       ],
     tools: [["Tools:", "Smart Advocate, Microsoft Word, Nitro Pro"], "MedLOR: <i>MED - Lien Holder(Medical Provider) - MedLOR with Unsworn COR and HIPAA mm.dd.yy (VA’s first name)</i>",
       "HIPAA certificate: <i>HIPAA Certificate_[Your Name]</i>"],
@@ -1651,7 +1616,7 @@ function deckNextUp(){
   document.querySelectorAll(".ftr-nextup").forEach(x => x.remove());
   const nav = document.querySelector("main.main-ftdd .ftdd-nav"), d = decks() && decks()[DD.day]; if(!nav || !d || !root.FTNextUp) return;
   const list = slidesOf(d), cur = list[DD.i], nx = list[DD.i + 1], btn = nav.querySelector(".ftdd-next");
-  const clean = h => String(h || "").replace(/^(AM|PM|Entire Day)\s*:\s*/i, "").replace(/\bClassroom Discussion\b/gi, "Classroom Activity");
+  const clean = h => String(h || "").replace(/^(AM|PM|Entire Day)\s*:\s*/i, "");
   // the slide's own pages come first: Next turns them
   if((DD.pages || 1) > 1 && DD.page < DD.pages - 1){ FTNextUp(nav, btn, clean(cur && cur.h)); return; }   // (no "Page N of M" under it)
   if(kcOf(cur)){ FTNextUp(nav, btn, kcOf(cur).parts ? "✍️ The Reading Task questions" : "✍️ " + lessonTitle(kcOf(cur).l), "Knowledge Check"); return; }
@@ -1667,7 +1632,7 @@ function nextKC(){
   // js/ft-lab-route.js FTLabRoute.done)
   if(lab){ state.ftLabFrom = {day: Number(DD.day), i: DD.i + 1}; lab.run(); } else if(a && root.FTProcess) toAssessNext(a); else if(k) toKC(k.l); else go(1);
 }
-// ✍️ Knowledge Check from a slide (Day 1's Reading Task): the sheet opens with "← Back to the Classroom Activity",
+// ✍️ Knowledge Check from a slide (Day 1's Reading Task): the sheet opens with "← Back to the Lesson Activities",
 // which brings the trainee back to this slide (js/ft-process.js reads ftKCBack)
 // (here: opened from a slide's own link, Day 3's PI Reception Activity worksheet: the way back is the slide after this one)
 function toKC(l, here){
@@ -1695,10 +1660,10 @@ function toKC(l, here){
   // (from a slide whose Next is the Knowledge Check: back to the slide after it)
   else if(cur >= 0 && list[cur] && (KC_NEXT[day] || {})[list[cur].id]) from = cur;
   const s = from >= 0 ? list[from + 1] || null : null;
-  const h = !s ? "" : s.end ? s.h : String(s.h || "").replace(/^(AM|PM|Entire Day)\s*:\s*/i, "").replace(/\bClassroom Discussion\b/gi, "Classroom Activity");
+  const h = !s ? "" : s.end ? s.h : String(s.h || "").replace(/^(AM|PM|Entire Day)\s*:\s*/i, "");
   // (and which answer sheet: the reading's, from the reading; the lesson's own, from its Process Questions stop)
   try{ sessionStorage.setItem("ftKCBack", JSON.stringify({day, id: s ? s.id : "", h, l: Number(l), sheet: rk ? "read" : "pq"})); }catch(e){}
-  // (the lesson's own Process Questions are answered now: the lesson counts as studied, as 📋 Classroom Activity on its
+  // (the lesson's own Process Questions are answered now: the lesson counts as studied, as 📋 Lesson Activities on its
   // last slide records it. Day 1's discussion is the trainer's, so a trainee may never press that, and until then the
   // sheet held only the Reading Task's questions: this stop sent them to the Personal Injury sheet)
   if(!rk) markStudied(Number(l)).then(() => { if(root.FTProcess) FTProcess.openLesson(l); });
@@ -1784,32 +1749,31 @@ const offlineRow = c => c.rows.find(r => r.k === "homework") || c.rows[c.rows.le
 // the day a row belongs to: its slide's day, else the day it names (the LOR activity is Day 11's), else the lesson's first
 const rowDay = (c, r) => Number(r.day != null ? r.day : r.d != null ? r.d : c.days[0]);
 // a day after the discussion is named for what it holds
-const DAY_TITLES = {4: "Julio’s Video & Reception Mock Calls", 6: "Calendaring Mock Calls", 8: "Intake Process & the Intake Packet Demo", 9: "Intake Mock Calls & Transcription",
+const DAY_TITLES = {4: "Julio’s Video & Practice Reception Calls", 6: "Practice Calendar Calls", 8: "Intake Process & the Intake Documents", 9: "Transcription",
   11: "Insurance Communication Activities", 12: "Uploading & Sending 1P and 3P LORs", 13: "Medical Records Specialist Role",
-  14: "Sending MedLOR & Requesting Records", 15: "Recorded Demonstration: MedLOR", 16: "Lien Balance Verification Request"};
-const DAY_FOCUS = {4: "Handling Reception Calls", 6: "Calendaring Mock Calls", 8: "The Intake Packet & Documents", 9: "Intake Mock Calls & Transcription",
+  14: "Sending MedLOR & Requesting Records", 15: "Lien Balance Verification Request"};
+const DAY_FOCUS = {4: "Handling Reception Calls", 6: "Practice Calendar Calls", 8: "The Intake Packet & Documents", 9: "Transcription",
   11: "Policy Disclosure, Claims & the LOR Letters", 12: "Saving & Sending the LORs", 14: "The MedLOR & Records Requests",
-  15: "The MedLOR Demonstration", 16: "Lien Balance Verification"};
+  15: "Lien Balance Verification"};
 // 🎯 each day card's objective, under its focus: what the trainee can do by the end of that day
 const DAY_OBJECTIVE = {
   1: "Understand the VA’s role in a US personal injury firm (jurisdiction, VA vs. in-house, the firm’s cultural values) and install the SA plug-ins you will use every day.",
   2: "Speak for the firm with confidence: use the common PI and auto liability terms, know what each party may be told, and when and how to escalate.",
   3: "Follow a PI case end to end, and triage a reception call.",
-  4: "Take a reception call from greeting to transfer on your own, scored on the Reception Mock Calls Metrics.",
+  4: "Take a reception call from greeting to transfer on your own.",
   5: "Manage an attorney’s calendar: book every event by the scheduling rules, in the right time zone, with the caller’s details complete.",
-  6: "Set appointments on a live mock call, every booking checked against the scheduling rules.",
+  6: "Set appointments on practice calls, every booking following the scheduling rules.",
   7: "Know the intake process: the documents and evidence a claim needs, the common insurance providers, and how an intake call runs.",
-  8: "Build, name and save a complete intake packet to Smart Advocate, demonstrated live to your trainer.",
-  9: "Run a full intake call one-on-one, and turn a client-to-attorney consultation into accurate minutes.",
+  8: "Know what goes in a complete intake packet, how its documents are named, and how it is saved to Smart Advocate.",
+  9: "Turn a client-to-attorney consultation into accurate minutes.",
   10: "Open 1P and 3P claims: check for existing claims, share only what the insurer may be told, and send the LOR.",
   11: "Read the Dec Pages to evaluate coverage and liability, then draft the 1P and 3P letters of representation.",
-  12: "Upload the 1P and 3P LORs to Smart Advocate under the right names and send them to the insurers, in a recorded demonstration.",
+  12: "Know how the 1P and 3P LORs are saved to Smart Advocate under the right names and sent to the insurers.",
   13: "Step into the Medical Records Specialist role: how providers are spoken to, and your HIPAA training completed.",
   14: "Send a HIPAA-compliant MedLOR and request bills and records, following your work guide step by step.",
-  15: "Demonstrate the MedLOR and records request end to end, within the ideal time.",
-  16: "Verify a lien balance with the provider, log it in the right report format, and demonstrate it one-on-one."};
+  15: "Know how to verify a lien balance with the provider and log it in the right report format."};
 /* THE DAY CARD: the first slide of each day's deck, in place of the Training Agenda. The day that opens a lesson
-   carries its Classroom Activity card (▶ Start Training opens the lesson, Classroom the offline activity, and the
+   carries its Lesson Activities card (▶ Start Training opens the lesson, Classroom the offline activity, and the
    key takeaways and file name of its Process Questions); a day after it, its own card with that day's rows and
    focus. Every row opens its slide (no buttons to the lesson's other days' cards). */
 /* 📋 Every day's card in Day 1's arrangement, each row opening its activity in the order the day runs: the opening task
@@ -1825,7 +1789,7 @@ function standardRows(n, c, lid, first, title, rows){
   while(body.length && body[body.length - 1].k === "homework") tail.unshift(body.pop());
   const mid = [];
   // (the guide's own classroom-discussion slide, where it has one, is read right after the ▶ lesson stop: c.discuss)
-  if(first && !has(/\blesson\b|Classroom Discussion/)) mid.push(Object.assign({t: `Classroom Discussion: ${title}`, sub: "▶ Start Training: the lesson deck, with your trainer", k: "classroom", go: "lesson"}, (c.discuss || {})[n] ? {then: c.discuss[n]} : {}));
+  if(first && !has(/\blesson\b|^Lesson:/)) mid.push(Object.assign({t: `Lesson: ${title}`, sub: "▶ Start Lesson: the lesson deck", k: "classroom", go: "lesson"}, (c.discuss || {})[n] ? {then: c.discuss[n]} : {}));
   // (a Digital Handouts stop only where the day has handouts)
   if(first && HANDOUTS[n] && !has(/ftVideoOrAsk|Handouts \/ Video|Digital Handouts|Breakout Session/)) mid.push({t: boTitle(n), sub: boSub(n), k: "watch", run: `ftVideoOrAsk(${Number(lid)})`});
   // one row, the day's own lesson's sheet (a day that also discusses an earlier lesson has both in its focus box)
@@ -1844,7 +1808,7 @@ function standardRows(n, c, lid, first, title, rows){
 // Lesson 1's ▶ Start Training (on its Dashboard card and on Day 1's card) goes to the Reading Task first, the way Know
 // Your Tools' last tool used to: "📖 Next: the Reading Task →"; the lesson deck comes after it, in Day 1's order
 const readFirst = id => Number(id) === 1 && !lessonDone(1);
-const startLabel = (id, done) => readFirst(id) ? "📖 Next: the Reading Task →" : done ? "▶ Review" : "▶ Start Training";
+const startLabel = (id, done) => readFirst(id) ? "📖 Next: the Reading Task →" : done ? "▶ Review" : "▶ Start Lesson";
 const startGo = id => readFirst(id) ? "FTDayDecks.slide(1, 'reading')" : `goto('day', ${Number(id)})`;
 function dayCard(n, ex){
   n = Number(n);
@@ -1857,16 +1821,15 @@ function dayCard(n, ex){
       ${pill(r)}</button></li>`).join("");   // the kind pill at the row's right end, so a row is no taller than its text
   // (no outside-hours list on the card, as on Day 1's)
   const of = c.days.length > 1 ? ` · part ${c.days.indexOf(n) + 1} of ${c.days.length}` : "";   // (no "Day" on a slide)
-  // the slide's ribbon already says "Day N · Classroom Activity" (or "Day N · Day card"), so the card's own title is the
+  // the slide's ribbon already says "Day N · Lesson Activities" (or "Day N · Day card"), so the card's own title is the
   // lesson (or what the day holds), not the day and the label again
   const head = first ? title : (DAY_TITLES[n] || title);
-  const sub = first ? `Trainer-led discussion · opens the session${of}` : `${title}${of}`;
+  const sub = first ? `Self-paced lesson${of}` : `${title}${of}`;
   return `<article class="ftlc${open_ ? "" : " locked"}${rows.length > 6 ? " ftlc-wide" : ""}" data-day="${n}" data-first="${first ? 1 : 0}" data-lesson="${c.lesson}" data-days="${c.days.join(",")}">
     <header class="ftlc-head">
       <div class="ftlc-ht"><h3>${e(head)}</h3><p>${e(sub)}</p></div>
       <div class="ftlc-acts">
-        <button type="button" class="ftlc-start" ${open_ ? `onclick="${startGo(c.lesson)}"` : "disabled"} title="${open_ ? e(readFirst(c.lesson) ? "The Reading Task, then the lesson" : "Open the lesson: " + title) : "Opens when your batch reaches this lesson"}">${open_ ? startLabel(c.lesson, lessonDone(c.lesson)) : "🔒 Not open yet"}</button>
-        <button type="button" class="ftlc-tag" onclick="${rowGo(c, off)}" title="${e("The offline activity: " + off.t)}">Classroom</button>
+        <button type="button" class="ftlc-start" ${open_ ? `onclick="${startGo(c.lesson)}"` : "disabled"} title="${open_ ? e(readFirst(c.lesson) ? "The Reading Task, then the lesson" : "Open the lesson: " + title) : "Not available yet"}">${open_ ? startLabel(c.lesson, lessonDone(c.lesson)) : "🔒 Not open yet"}</button>
       </div>
     </header>
     <div class="ftlc-body">
@@ -1874,7 +1837,7 @@ function dayCard(n, ex){
         </section>
       <aside class="ftlc-focus">
         ${root.FTAnnouncement && FTAnnouncement.lessonHtml ? FTAnnouncement.lessonHtml(c.lesson) : ""}
-        <p class="ftlc-fh">Today’s focus</p>
+        <p class="ftlc-fh">Focus</p>
         <p class="ftlc-focus-t">Focus on ${e(first ? c.focus : DAY_FOCUS[n] || c.focus)}</p>
         ${DAY_OBJECTIVE[n] ? `<p class="ftlc-h2">🎯 Objective</p><p class="ftlc-obj">${e(DAY_OBJECTIVE[n])}</p>` : ""}
         ${""/* (no Activity instructions & tools on a day card: the slides carry them) */}
@@ -1888,7 +1851,7 @@ function dayCard(n, ex){
 }
 /* 📚 THE DASHBOARD: EIGHT INTRO CARDS ON ONE SCREEN. Each is the portal's own lesson card (moduleCard: the
    frame, the gradient, the title and the lesson's icon), and its buttons run in the order the session does:
-   ① 📋 the days card fills the top row (the day deck, which opens on the full Classroom Activity card), then
+   ① 📋 the days card fills the top row (the day deck, which opens on the full Lesson Activities card), then
    ② ▶ Start Training (the lesson deck), its 🎬 video (asked for and approved per trainee) and ③ 🏠 Classroom (the offline activity) share the row under it. */
 function introCard(l, cur, ex, tags){
   const c = cardOf(l.id); if(!c || typeof moduleCard !== "function") return "";
@@ -1899,7 +1862,7 @@ function introCard(l, cur, ex, tags){
   card.classList.add("ftli"); if(cur != null && c.days.includes(cur)) card.classList.add("now");
   const kick = card.querySelector(".mh-day");
   const done = cardLessons(l.id).every(lessonDone);
-  // no "Classroom Activity · Day N" kicker: the card says Finished once it is, and its tags (Today …) otherwise
+  // no "Lesson Activities · Day N" kicker: the card says Finished once it is, and its tags (Today …) otherwise
   if(kick) kick.innerHTML = done ? `✓ Finished${tags || ""}` : (tags ? String(tags).replace(/^\s*·\s*/, "") : "&nbsp;");
   if(done) card.classList.add("ftli-done");
   const grid = card.querySelector(".mc-grid"); if(!grid) return card.outerHTML;
@@ -1924,7 +1887,7 @@ function introCard(l, cur, ex, tags){
   if(body){ body.id = `dayd-${n}`; body.classList.add("ftli-days"); body.setAttribute("role", "button"); body.tabIndex = 0;
     body.title = `📋 The day card: ${FTDays.label(c.days)}, ${acts} activities`;
     body.setAttribute("onclick", `FTDayDecks.open(${n})`); body.setAttribute("onkeydown", `if(event.key==='Enter'||event.key===' '){event.preventDefault();FTDayDecks.open(${n});}`); }
-  grid.innerHTML = `<button type="button" class="btn module-start-btn ftli-live" ${open_ ? `onclick="event.stopPropagation(); ${startGo(c.lesson)}"` : "disabled"} title="${open_ ? e(readFirst(c.lesson) ? "The Reading Task, then the lesson deck" : "The lesson deck: " + title) : "Opens when your batch reaches this lesson"}">${open_ ? startLabel(c.lesson, done) : "🔒 Start Training"}</button>
+  grid.innerHTML = `<button type="button" class="btn module-start-btn ftli-live" ${open_ ? `onclick="event.stopPropagation(); ${startGo(c.lesson)}"` : "disabled"} title="${open_ ? e(readFirst(c.lesson) ? "The Reading Task, then the lesson deck" : "The lesson deck: " + title) : "Not available yet"}">${open_ ? startLabel(c.lesson, done) : "🔒 Start Lesson"}</button>
     ${vids.length > 1 ? `<span class="ftli-vids">${vids.join("")}</span>` : vid ? vid.outerHTML : ""}`;   // (no 🏠 Classroom button: the day card has the offline activity)
   grid.className = "mc-grid mc-n" + grid.querySelectorAll(":scope > button:not(.module-start-btn)").length;
   return card.outerHTML;
@@ -1948,7 +1911,7 @@ const KINDS = [["instruction", "📝", "Instruction"], ["practice", "☎", "Prac
   ["activity", "✅", "Activity"], ["exercise", "🧩", "Exercise"], ["assessment", "📋", "Assessment"]];
 const kindOfX = k => KINDS.find(x => x[0] === k) || KINDS[0];
 const SIMS = "https://cm-training-activity.pages.dev/simulators/call.html?";
-const callSim = line => SIMS + new URLSearchParams({program: "FT", line});
+const callSim = line => SIMS + new URLSearchParams({program: "FTSTAFF", line});
 // one click for a mock-call day: practice on the simulators while waiting for your turn
 const PRESETS = [
   {label: "☎ Reception calls", kind: "practice", title: "Practice reception calls on the Call Sim", text: "While you wait for your turn in the mock calls, practice on the Call Sim’s Reception line. Take a few practice callers, then try a graded call.", url: callSim("Reception Mock Calls")},
@@ -2000,7 +1963,7 @@ async function saveExtras(){
   X.at = Date.now(); render();
 }
 
-// 📋 Classroom Activity, on a lesson's last slide (index.html, in place of ✓ Finish lesson): records the lesson
+// 📋 Lesson Activities, on a lesson's last slide (index.html, in place of ✓ Finish lesson): records the lesson
 // as studied, as finishing it did (js/ft-process.js — that unlocks its Process Questions; a lesson without any
 // is finished outright), then opens the deck of the lesson's discussion day, where its classroom activities are.
 const __lessonDone = root.goToKnowledgeCheckWithInterstitial;
@@ -2044,9 +2007,9 @@ function mapHtml(){
     const title = (d && deckTitle(n, info, d)) || `Day ${n}`;
     const state_ = n === here ? "here" : n < here ? "done" : "";
     const slides = list.map((x, i) => {
-      const name = x.agenda ? (lessonOfDay(n) != null && !x.plan ? "Activity card" : "Training Agenda") : String(x.h || `Slide ${i + 1}`).replace(/^(AM|PM|Entire Day)\s*:\s*/i, "").replace(/\bClassroom Discussion\b/gi, "Classroom Activity");
+      const name = x.agenda ? (lessonOfDay(n) != null && !x.plan ? "Day card" : "Agenda") : String(x.h || `Slide ${i + 1}`).replace(/^(AM|PM|Entire Day)\s*:\s*/i, "");
       const on = n === here && i === hereI, ok = open && !slideLocked(n, i);
-      const row = `<li><button type="button" class="ftmap-slide${on ? " on" : ""}${x.placeholder ? " ph" : ""}" ${ok ? `onclick="FTDayDecks.mapGo(${n}, ${i})"` : "disabled"} title="${e(name)}${ok ? "" : " (opens when your trainer unlocks it)"}"><span class="ftmap-sn">${n}.${i + 1}</span><span class="ftmap-st">${e(name)}</span>${ok ? "" : `<span class="ftmap-lock">🔒</span>`}</button></li>`;
+      const row = `<li><button type="button" class="ftmap-slide${on ? " on" : ""}${x.placeholder ? " ph" : ""}" ${ok ? `onclick="FTDayDecks.mapGo(${n}, ${i})"` : "disabled"} title="${e(name)}${ok ? "" : " (not available yet)"}"><span class="ftmap-sn">${n}.${i + 1}</span><span class="ftmap-st">${e(name)}</span>${ok ? "" : `<span class="ftmap-lock">🔒</span>`}</button></li>`;
       // the stop this slide's Next leads to off the deck (its assessment, the reading's questions), right after it
       const off = mapDetour(n, list, i);
       return row + (off ? `<li><button type="button" class="ftmap-slide ftmap-off" ${ok ? `onclick="FTDayDecks.mapStop(${n}, ${i})"` : "disabled"} title="${e(off.t)} · opens in ✍️ Knowledge Check"><span class="ftmap-sn">↳</span><span class="ftmap-st">${e(off.t)}</span>${ok ? "" : `<span class="ftmap-lock">🔒</span>`}</button></li>` : "");
@@ -2109,7 +2072,7 @@ function mapOpen(){
   if(body && here) body.scrollTop = Math.max(0, here.offsetTop - body.offsetTop - body.clientHeight / 3);
 }
 
-/* ---------- 🧰 Know Your Tools (Day 1, after the Classroom Activity card) ----------
+/* ---------- 🧰 Know Your Tools (Day 1, after the Lesson Activities card) ----------
    Every tool this training uses, one at a time: a real screenshot of it, what it is for, where to find it and its
    features, with a button that opens it. The list sits on the left of the sheet and the picked tool fills the rest,
    so the whole slide fits one screen. The screenshots are in ft/day1/img/tools/: the platform's own pages, the CMS's
@@ -2123,19 +2086,19 @@ const TOOLS = [
       "One case file in tabs: Profile, Parties Involved, Police Report, Insurance, Treatment, Notes, Tasks, Liens and more",
       "📝 New Intake: the intake form for the case type, graded on how much you gathered",
       "💾 Save Case keeps your work on a file as your own case, to reopen any time"]},
-  {ic: "☎", name: "LSH CommX™ · Mock Calls", short: "LSH CommX™", img: "ring-channel", href: "https://cm-training-activity.pages.dev/simulators/call.html?program=FT", where: "🛠 Practice Lab → a Practice Session’s ☎ Mock Calls (it opens in its own tab)",
-    what: "The training phone, where your Mock Calls are taken: your trainer, or an AI caller, rings your line and you take the call live with your headset on.",
+  {ic: "☎", name: "Call Sim (LSH CommX™)", short: "Call Sim", img: "ring-channel", href: "https://cm-training-activity.pages.dev/simulators/call.html?program=FTSTAFF", where: "The practice-call slides (Days 4, 6 and 8): it opens in its own tab",
+    what: "The training phone: an AI caller rings your line and you take the call live with your headset on.",
     feats: ["Answer within 3 rings and greet with the firm’s name and yours",
       "🔎 Case lookup, 📇 Directory and 📘 Rules while you talk; Hold and Transfer like a real phone",
-      "📝 The message slip or case note is filled in during the call, and your trainer sees it live",
-      "🎧 Practice with an AI caller any time; graded calls count toward their lesson"]},
+      "📝 The message slip or case note is filled in during the call",
+      "🎧 Practice with an AI caller any time"]},
   // (✉️ Email Sims: off the training)
   {ic: "📅", name: "Google Calendar Sim", short: "Calendar Sims", img: "calendar-simulator", go: "goto('calsim')", where: "🛠 Practice Lab → 📅 Calendaring Sims",
     what: "A Google Calendar look-alike: you build an attorney’s week under the attorney’s own rules.",
     feats: ["Create or drag out an event; give it a title, a description, Google Meet and the email reminder",
       "Eastern Time on a 15-minute grid, with 15 minutes between events",
       "Each event colored by its length, as the attorney’s color rule says",
-      "An automated review checks the week before you submit it to your trainer"]},
+      "An automated review checks the week before you submit it"]},
   {ic: "🧰", name: "Drafting Tools", img: "drafting-tools", go: "goto('lor')", where: "🛠 Practice Lab → 🧰 Drafting Tools",
     what: "The firm’s own documents to draft: the Letters of Representation to the carriers and the medical providers’ letters.",
     feats: ["Each letter opens as the firm’s original, read-only",
@@ -2148,7 +2111,7 @@ const TOOLS = [
       "SOPs and step-by-step guides for the work you do for your clients",
       "Opens signed in: no second log-in, straight from this platform",
       "Yours to keep using once you are working with your clients"]},
-  {ic: "🏥", name: "Medical Records Requests", short: "Medical Records Request", img: "medical-records", href: "https://cm-training-activity.pages.dev/simulators/records.html?program=FT", where: "🎓 LSH Academy Index → 🛠 LSH Elev8™ → 🏥 Medical Records Requests (it opens in its own tab)",
+  {ic: "🏥", name: "Medical Records Requests", short: "Medical Records Request", img: "medical-records", href: "https://cm-training-activity.pages.dev/simulators/records.html?program=FTSTAFF", where: "🎓 LSH Academy Index → 🛠 LSH Elev8™ → 🏥 Medical Records Requests (it opens in its own tab)",
     what: "A records request platform on a real-looking case file: you collect complete medical records and itemized bills for a demand, the way a Case Manager does.",
     feats: ["🔐 Check the HIPAA authorization before anything goes out",
       "🏥 Send each request to the right provider’s department for the right dates, from the Provider Directory",
@@ -2519,7 +2482,7 @@ main.main-dash .module-grid > .ftli .mc-grid > button{white-space:nowrap;overflo
 /* (a card with two lessons: a video button for each, side by side under the start buttons) */
 main.main-dash .module-grid > .ftli .mc-grid > .ftli-vids{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
 main.main-dash .module-grid > .ftli .mc-grid > .ftli-vids > button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-/* the full Classroom Activity card, as the first slide of its days' decks: scaled to fit the slide (fitSheets) */
+/* the full Lesson Activities card, as the first slide of its days' decks: scaled to fit the slide (fitSheets) */
 .ftdd-lcslide{min-height:0;overflow:auto;padding:0 !important;}
 .ftdd-lcslide .ftlc{box-shadow:none;}
 /* on the slide, no lesson-title header (the slide's own bar names the day): the activity sequence and the day's focus

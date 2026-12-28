@@ -133,10 +133,10 @@ function fitDesk(){
   d.style.height = Math.max(420, Math.floor(innerHeight - d.getBoundingClientRect().top - fh - 14)) + "px";
 }
 addEventListener("resize", () => { if(state.view === "transcribe") fitDesk(); });
-const STEPS = [["📨", "The request"], ["🎧", "Listen"], ["📝", "Draft the minutes"], ["🏷", "Name & file it"], ["💬", "Report back"], ["📤", "Submit"]];
+const STEPS = [["📨", "The request"], ["🎧", "Listen"], ["📝", "Draft the minutes"], ["🏷", "Name the file"], ["💬", "Report back"], ["📤", "Submit"]];
 function stepper(n){
-  const r = run(n), cs = checks(n);
-  const doneAt = [true, !!r.startedAt, cs[0][1] && cs[1][1], cs[4][1] && cs[5][1], cs[6][1], !!r.submittedAt];
+  const r = run(n), ok = Object.fromEntries(MR.checks(r, n, firstName()).map(x => [x.id, x.ok]));   // (by name, not position)
+  const doneAt = [true, !!r.startedAt, ok.filled && ok.words, ok.file, ok.report, !!r.submittedAt];
   return `<ol class="tr-steps">${STEPS.map(([ic, t], i) => `<li class="${doneAt[i] ? "done" : ""}"><span class="tr-step-ic">${doneAt[i] ? "✓" : ic}</span><span>${t}</span></li>`).join("")}</ol>`;
 }
 function field([k, label, type, ph], f, ro){
@@ -161,7 +161,7 @@ function renderTrainee(){
     <div class="tr-mail card"><div class="tr-mail-h"><span class="tr-av">M</span><div><b>${ATTY}</b><small>to you · Minutes for my client interview (Recording ${n})</small></div><span class="tr-due">Today</span></div>
       <p>Hi ${e(first)},</p>
       <p>Please prepare the <b>minutes of my meeting with the client</b> from the attached recording (<b>${e(RECS[n].title)}</b>). Capture the discussion as thoroughly as you can — what the client told me, their concerns, what I advised, and the next steps — so I can rely on them without listening again.</p>
-      <p>Save the minutes as a Word document named <b>${e(fileWant(n))}</b> in your <b>Assessments/Activities</b> folder, and let me know once they are there.</p>
+      <p>Save the minutes as a Word document named <b>${e(fileWant(n))}</b>, then send me a short message that they are ready and where to find them.</p>
       <p>Thank you!<br>${ATTY}</p>
       <div class="tr-attach"><span>📎</span><b>${e(RECS[n].title)}</b><small>Recording · ${RECS[n].dur}</small></div></div>
     ${guide()}
@@ -182,18 +182,17 @@ function renderTrainee(){
         <div class="tr-grid">${FIELDS.map(x => field(x, f, ro || !r.startedAt)).join("")}</div>
         <p class="tr-prep">Prepared by: <b>${e(state.certName || state.traineeName || "you")}</b></p></div></section>
     <div class="tr-col tr-col-r">
-      <section class="card tr-box"><h3>🏷 Name &amp; file it</h3>
+      <section class="card tr-box"><h3>🏷 Name the file</h3>
         <label class="tr-f"><span>File name</span><input id="tr-file" value="${e(r.file || "")}" placeholder="${e(fileWant(n))}" ${ro ? "disabled" : ""} oninput="FTTranscribe.setRun('file', this.value)"></label>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="FTTranscribe.download()">⬇ Download as Word</button>
-        <label class="tr-f"><span>The file’s link in your Assessments/Activities folder</span><input id="tr-link" value="${e(r.link || "")}" placeholder="https://docs.google.com/document/d/…" ${ro ? "disabled" : ""} oninput="FTTranscribe.setRun('link', this.value)"></label></section>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="FTTranscribe.download()">⬇ Download as Word</button></section>
       <section class="card tr-box"><h3>💬 Report back to ${ATTY}</h3>
         <textarea id="tr-report" rows="5" placeholder="Hi Atty. Magdalena, …" ${ro ? "disabled" : ""} oninput="FTTranscribe.setRun('report', this.value)">${e(r.report || "")}</textarea>
-        <small class="tr-muted">As you would in the GC or by e-mail: what is done, where it is (the link), and a thank-you.</small></section>
+        <small class="tr-muted">As you would in the GC or by e-mail: what is done, the file it is in, and a thank-you.</small></section>
       <section class="card tr-box tr-checks"><h3>✅ Before you submit <span class="tr-pct ${pct >= 80 ? "ok" : "mid"}">${pct}%</span></h3>
         <ul>${cs.map(c => `<li class="${c[1] ? "ok" : "miss"}">${c[1] ? "✓" : "○"} ${e(c[0])}${c[2] ? `<small>${e(c[2])}</small>` : ""}</li>`).join("")}</ul>
-        ${r.submittedAt ? `<p class="tr-sub">📤 Submitted ${e(new Date(r.submittedAt).toLocaleString())} · ${r.minutes || 1} min</p>${r.ai ? `<div class="tr-ai"><b>🤖 Facilitator-style evaluation</b>${typeof r.ai.pct === "number" ? `<span class="tr-pct mid">${e(r.ai.pct)}%</span><small>automatic check, not reviewed by your trainer yet</small>` : ""}<p>${r.ai.pending ? "Writing your evaluation…" : e(r.ai.summary || r.ai.error || "")}</p></div>` : ""}
+        ${r.submittedAt ? `<p class="tr-sub">📤 Submitted ${e(new Date(r.submittedAt).toLocaleString())} · ${r.minutes || 1} min</p>${r.ai ? `<div class="tr-ai"><b>🤖 Evaluation</b>${typeof r.ai.pct === "number" ? `<span class="tr-pct mid">${e(r.ai.pct)}%</span><small>automatic check</small>` : ""}<p>${r.ai.pending ? "Writing your evaluation…" : e(r.ai.summary || r.ai.error || "")}</p></div>` : ""}
             <button type="button" class="btn btn-ghost btn-sm" onclick="FTTranscribe.redo()">🔁 Revise and resubmit</button>`
-          : `<button type="button" class="btn btn-navy" id="trSubmit" ${r.startedAt ? "" : "disabled"} onclick="FTTranscribe.submit()">📤 Submit to your trainer</button>`}
+          : `<button type="button" class="btn btn-navy" id="trSubmit" ${r.startedAt ? "" : "disabled"} onclick="FTTranscribe.submit()">📤 Submit for grading</button>`}
         <p class="tr-muted" id="trSave">${saves() ? (r.updatedAt ? "All changes saved" : "") : "Test copy — nothing here is saved."}</p></section>
       ${backToDeck()}
     </div></div>`;
@@ -282,10 +281,10 @@ window.FTTranscribe = {
         const res = await authFetch("/api/transcribe/grade", {id: state.traineeId, n}), j = await res.json().catch(() => ({}));
         if(!res.ok || !j.grade) throw new Error(j.error || "grade");
         r.ai = {summary: String(j.grade.summary || "").slice(0, 2000), pct: j.grade.pct, at: j.grade.at};
-      }catch(err){ r.ai = {error: "The automatic evaluation isn’t available right now. Your checks and your trainer’s review still count."}; }
+      }catch(err){ r.ai = {error: "The automatic evaluation isn’t available right now. Your checks still count."}; }
     } else r.ai = {summary: "Test copy: the automatic score and evaluation are worked out when a trainee submits."};
     T.busy = false; save(); render();
-    toast(`📤 Submitted to your trainer · ${pct}% on the checks`); if(window.ftActivityDone) ftActivityDone();
+    toast(`📤 Submitted · ${pct}% on the checks`); if(window.ftActivityDone) ftActivityDone();
   },
   reloadAdmin(){ T.admin = null; render(); },
   checks, docHtml, fields: FIELDS

@@ -130,7 +130,7 @@ for (const [name, fn] of Object.entries(ok)) { const g = mut(fn); if (g.pct !== 
 { const g = mut((ev, g) => { g('3').color = 'peacock'; }); if (!g.items.find(i => i.id === '3').info.some(t => /Blue is accepted/.test(t))) fail('an accepted alternative color has no ℹ line saying so'); }
 { const g = mut((ev, g) => { g('8.3').reminders = [{ type: 'email', n: 1, unit: 'days' }]; }), inf = g.items.find(i => i.id === '8.3').info.join(' ');
   if (!/a practical reminder of its own/.test(inf)) fail(`a travel block's ℹ lines: ${inf}`); }
-{ const g = mut(ev => { ev.push({ id: 'x1', title: 'Hotel check-in', date: '2026-07-13', start: 780, dur: 30, tz: A.CAL_TZ }); }); if (!(g.extras.length === 1 && !g.extras[0].why.length && /your (?:trainer|facilitator) will look at it/.test(g.extras[0].info))) fail('an unmatched event isn\'t shown as an ℹ for the trainer'); }
+{ const g = mut(ev => { ev.push({ id: 'x1', title: 'Hotel check-in', date: '2026-07-13', start: 780, dur: 30, tz: A.CAL_TZ }); }); if (!(g.extras.length === 1 && !g.extras[0].why.length && /name it as the activity does/.test(g.extras[0].info))) fail('an unmatched event isn\'t shown as an ℹ for the trainer'); }
 
 // ---------- each mistake: the field the Check marks ✗, with the Check's fix (and the simulator's own checks) ----------
 const bad = [

@@ -16,8 +16,8 @@ const failures = []; const fail = (m) => failures.push(m);
         LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
             list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) },
         ASSETS: { fetch: async () => new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } }) } };
-    const put = (k, v) => store.set('ft:' + k, JSON.stringify(v));
-    const get = (k) => JSON.parse(store.get('ft:' + k) || 'null') || {};
+    const put = (k, v) => store.set('ftstaff:' + k, JSON.stringify(v));
+    const get = (k) => JSON.parse(store.get('ftstaff:' + k) || 'null') || {};
     const doc = (s) => 'https://docs.google.com/document/d/' + (s + 'x'.repeat(30)).slice(0, 28) + '/edit';
     // B100526: the batch began Monday 5 October 2026; its 9th training day (Intake Training done: the Monitoring Sheet is due) is worked
     // out as the platform counts training days — Monday to Friday less the holidays: Columbus Day, 12 October, is one, so Day 9 is Friday 16 October

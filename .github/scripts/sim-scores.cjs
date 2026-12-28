@@ -14,8 +14,8 @@ const failures = []; const fail = (m) => failures.push(m);
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
       list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
   const RB = globalThis.FT_RUBRICS.list;
-  store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Sia Sim', batch: 'B110226', approved: true }));
-  store.set('ft:trainee:' + ben, JSON.stringify({ id: ben, name: 'Ben Sim', batch: 'B110226', approved: true }));
+  store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Sia Sim', batch: 'B110226', approved: true }));
+  store.set('ftstaff:trainee:' + ben, JSON.stringify({ id: ben, name: 'Ben Sim', batch: 'B110226', approved: true }));
   // the Portal's calendar scorecard: every metric 4/5, the newest one last
   let cards = [{ at: '2026-11-05T15:00:00Z', by: 'Trainer Mara', rows: RB.calendar.criteria.map(k => ({ metric: k.n, score: 4, feedback: 'Good' })) }];
   let asked = '', activity = null;   // (📝 the Portal's Standard Training - Calendaring Activity, ?activity=1)
@@ -26,12 +26,12 @@ const failures = []; const fail = (m) => failures.push(m);
     return new Response('not found', { status: 404 });
   };
   // Ring Channel: a Reception graded call with its metrics (each out of 5), and an older one
-  store.set('ft:callsim:' + id, JSON.stringify({ calls: [
+  store.set('ftstaff:callsim:' + id, JSON.stringify({ calls: [
     { lesson: 4, score: 40, at: '2026-11-03T15:00:00Z', metrics: { 'Customer Service': 2 } },
     { lesson: 4, score: 90, at: '2026-11-04T15:00:00Z', gradedBy: 'Trainer Mara', metrics: RB.reception.criteria.map(k => ({ metric: k.n, score: 5, note: 'Clear' })) }] }));
   // Ben's Reception mock call was scored here by a trainer: it wins
-  store.set('ft:labreview:' + ben, JSON.stringify({ acts: { 'reception-live': { score: 72, status: 'Passed', date: '2026-11-04' } } }));
-  store.set('ft:callsim:' + ben, JSON.stringify({ calls: [{ lesson: 4, score: 20, at: '2026-11-05T15:00:00Z', metrics: { 'Customer Service': 1 } }] }));
+  store.set('ftstaff:labreview:' + ben, JSON.stringify({ acts: { 'reception-live': { score: 72, status: 'Passed', date: '2026-11-04' } } }));
+  store.set('ftstaff:callsim:' + ben, JSON.stringify({ calls: [{ lesson: 4, score: 20, at: '2026-11-05T15:00:00Z', metrics: { 'Customer Service': 1 } }] }));
 
   const call = async (p, body, token) => {
     const res = await worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) }), env, { waitUntil() {} });
@@ -40,7 +40,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const admin = (await call('/api/auth/admin', { passphrase: 'ci-pass' })).body.token;
   const trainee = (await call('/api/auth/trainee', { first: 'Sia', last: 'Sim', batch: 'B110226' })).body;
   if (trainee && trainee.token && (await call('/api/sim-scores/sync', { ids: [id] }, trainee.token)).status !== 403) fail('a trainee ran the sync');
-  const acts = (who) => (JSON.parse(store.get('ft:labreview:' + who) || 'null') || {}).acts || {};
+  const acts = (who) => (JSON.parse(store.get('ftstaff:labreview:' + who) || 'null') || {}).acts || {};
 
   // 1. 🧑‍🏫 the mock calls' simulator grades aren't recorded on Graders (an empty sheet there shows who hasn't done the call
   //    with the facilitator yet): no Calendar card, no Ring Channel call fills a mock call; a score typed here is kept
@@ -50,8 +50,8 @@ const failures = []; const fail = (m) => failures.push(m);
     if (acts(ben)['reception-live'].score !== 72 || acts(ben)['reception-live'].source) fail(`a score typed here was changed: ${JSON.stringify(acts(ben)['reception-live'])}`);
     if (!r1.ok) fail(`the sync didn't answer: ${JSON.stringify(r1)}`); }
   // 2. one recorded from a simulator before is taken off; a trainer's score beside it stays
-  { const L = JSON.parse(store.get('ft:labreview:' + id) || '{}'); L.acts = Object.assign({}, L.acts, { 'reception-live': { source: 'simulator', score: 53, status: 'Failed' }, 'calendar-live': { score: 95, status: 'Passed' } });
-    store.set('ft:labreview:' + id, JSON.stringify(L)); }
+  { const L = JSON.parse(store.get('ftstaff:labreview:' + id) || '{}'); L.acts = Object.assign({}, L.acts, { 'reception-live': { source: 'simulator', score: 53, status: 'Failed' }, 'calendar-live': { score: 95, status: 'Passed' } });
+    store.set('ftstaff:labreview:' + id, JSON.stringify(L)); }
   await call('/api/sim-scores/sync', { ids: [id] }, admin);
   if (acts(id)['reception-live']) fail(`a simulator grade recorded before is still on Graders: ${JSON.stringify(acts(id)['reception-live'])}`);
   if ((acts(id)['calendar-live'] || {}).score !== 95) fail(`a trainer's score was taken off with the simulator's: ${JSON.stringify(acts(id)['calendar-live'])}`);
@@ -68,7 +68,7 @@ const failures = []; const fail = (m) => failures.push(m);
   await call('/api/sim-scores/sync', { ids: [id] }, admin);
   { const a = acts(id)['atty-calendar-activity'] || {};
     if (a.score !== 90 || a.simBy !== 'Coach Tess' || !/(?:trainer|facilitator)'s final score/.test(a.comment || '')) fail(`the trainer's finalized score on the Portal wasn't followed: ${JSON.stringify(a)}`); }
-  { const L = JSON.parse(store.get('ft:labreview:' + id)); L.acts['atty-calendar-activity'] = Object.assign({}, L.acts['atty-calendar-activity'], { source: undefined, score: 77 }); store.set('ft:labreview:' + id, JSON.stringify(L)); }
+  { const L = JSON.parse(store.get('ftstaff:labreview:' + id)); L.acts['atty-calendar-activity'] = Object.assign({}, L.acts['atty-calendar-activity'], { source: undefined, score: 77 }); store.set('ftstaff:labreview:' + id, JSON.stringify(L)); }
   activity = Object.assign({}, activity, { submittedAt: '2026-11-08T10:00:00Z', trainerScore: 50 });
   await call('/api/sim-scores/sync', { ids: [id] }, admin);
   if ((acts(id)['atty-calendar-activity'] || {}).score !== 77) fail('a Calendaring Activity score typed here was written over by the Portal');

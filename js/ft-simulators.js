@@ -63,7 +63,7 @@ function addWho(q){
   return q;
 }
 // The Portal's Calendaring Simulators (the Google Calendar Simulator): their own tab, with the trainee's name and batch.
-function portalHref(page){ return PORTAL + page + "?" + addWho(new URLSearchParams({program:"FT"})); }
+function portalHref(page){ return PORTAL + page + "?" + addWho(new URLSearchParams({program:"FTSTAFF"})); }
 window.ftsPortalHref = portalHref;   // (the activity's own page opens the Portal's calendar beside it: js/ft-calactivity.js)
 // The orientation slide's "Open the Practice Lab" and the day map's daily step: the tests themselves.
 window.ftsGotoSkills = function(){ goto("skills"); };
@@ -234,7 +234,7 @@ function labItems(){
   // (off the Practice Lab, not in the curriculum or not the trainee's to do here: the 🩺 Medical Records practice session
   // (Day 14's MedLOR is the 🩺 MedLOR + HIPAA Drafting card), the trainer's Intake Mock Call and LV Request Demo cards, and the Intake Worksheet's
   // trainer card (the worksheet is answered on the 📦 Intake Packet & Intake Documents card). The trainer still scores them.)
-  const OFF = /data-sid="(?:records|reception|intake)"|<h3>(Intake Mock Call with the trainer|Intake Worksheet|LV \(Lien Verification\) Request Demo)\b/;
+  const OFF = /data-sid="records"/;
   const out = [], push = (html, meta) => out.push(...mark(html, meta).filter(x => !OFF.test(x.html)));
   const tool = (fn, id, type) => typeof window[fn] === "function" && listed(id) ? push(window[fn](), {days: window.FTDays ? FTDays.forTool(id) : [], status: isTrainee() && TOOL_STATUS[id] ? TOOL_STATUS[id]() : "todo", type, key: id}) : 0;
   // (no 🧑‍🏫 With your trainer cards: the live mock calls and demos are done with the trainer, who records and scores them in
@@ -252,8 +252,8 @@ function labItems(){
   // (no 🩺 MedLOR + HIPAA Drafting or 🧾 Lien Balance Verification Drafting cards: not curriculum activities, only practice
   // the trainees were told of to help them with their demos. The LOR Drafting Activity, Day 11's, is the curriculum's)
   // 📦 Day 8's Intake Packet activity (its steps, done here rather than on the deck: js/ft-intake.js #/intakepacket)
-  push(miniCard("Day 8 · Intake Training", "📦 Intake Packet &amp; Intake Documents", "Download and rename your assigned packet, extract and rename its documents, answer the Intake Worksheet here, then update #16 of your Monitoring Sheet.", "Open the activity", "goto('intakepacket')"),
-    {days: [8], type: "tool", key: "intakepacket"});
+  push(miniCard("Day 8 · Intake Training", "📝 Worksheet for Intake Documents", "What each intake document contains and why the firm needs it: answer it here and get your score and feedback.", "Open the worksheet", "goto('intakews')"),
+    {days: [8], type: "tool", key: "intakews"});
   // (no 📘 Process Guide or 🏷 Naming & Reporting Drill cards: they only helped the trainees prepare their demos, not activities of
   // the curriculum; their pages still open from a link: #/guide, #/drills)
   if(typeof window.ftListenCards === "function") push(ftListenCards(isTrainee() ? R("listening:") : null), {type: "listening", key: "listening"});
@@ -272,7 +272,7 @@ const LESSON_PARTS = [
   {title: "Calendaring & Appointment Setting", parts: [[5], [6]]},
   {title: "Intake Specialist", parts: [[7], [8], [9]]},
   {title: "Claims Specialist", parts: [[10], [11], [12]]},
-  {title: "Medical Records Specialist", parts: [[13], [14, 15], [16]]}];
+  {title: "Medical Records Specialist", parts: [[13], [14], [15]]}];
 function lessonPart(d){
   for(const c of LESSON_PARTS){ const k = c.parts.findIndex(p => p.includes(Number(d))); if(k >= 0) return {title: c.title, part: c.parts.length > 1 ? `Part ${k + 1}` : ""}; }
   return null;
@@ -323,7 +323,7 @@ function renderSimulators(){
   const anyShown = any.filter(pass);
   const more = !seesAll() ? `<p class="fts-sub fts-more">🔒 An activity opens when its day's training is unlocked.</p>` : "";
   return `<div class="fts-hero"><h1>🛠 Practice Lab</h1>
-      <p>Your live practice, day by day. Each training day lists the activities you do on the platform: Practice Sessions, Call Listening, the calendar, drafting, Process Guides and drills. Finished work is marked <b>✓ Done</b>: open it again with <b>👁 Review</b> to look over what you handed in.</p></div>
+      <p>Your practice, day by day and at your own pace: practice calls with an AI caller, Call Listening, the calendar, transcription and letter drafting. Finished work is marked <b>✓ Done</b>: open it again with <b>👁 Review</b> to look over what you handed in.</p></div>
     ${!isTrainee() ? "" : `<div class="fts-bar card">
       ${isTrainee() && all.length ? `<div class="fts-prog"><b>${doneN} of ${all.length} done</b><span class="fts-prog-bar"><i style="width:${Math.round(doneN / all.length * 100)}%"></i></span></div>` : ""}
       ${isTrainee() ? `<div class="fts-filter" role="group" aria-label="Show">${[["all", "All"], ["todo", "To do"], ["done", "✓ Done"]].map(([k, l]) => `<button type="button" class="btn btn-sm ${flt === k ? "btn-navy" : "btn-ghost"}" onclick="ftsFilter('${k}')">${l}</button>`).join("")}</div>` : ""}
@@ -414,8 +414,7 @@ window.render = function(){
 // graded call beside the sub-line of its day card (js/lsh-program.js hands the tags to the day grid, which
 // js/ft-day-decks.js lays out). The page has no Simulators card: the Practice Lab is in the top bar.
 (window.LSH_HOME_STATS = window.LSH_HOME_STATS || []).push(function(){
-  if(!isTrainee()) return "";
-  if(!state.ftCallsim) ftLoadCallsim();
+  return "";   // (🧑‍💼 staff edition: the Portal keeps no graded calls for this course)
   const bests = CALL_LESSONS.map(callBest).filter(Boolean);
   return `<div class="card stat fts-calls-stat" title="Your best graded call in Reception (lesson 4), Calendar Management (5) and Intake (6) Mock Calls"><div class="num">${bests.length ? Math.round(bests.reduce((n, b)=>n + b.score, 0) / bests.length) + "%" : "—"}</div><div class="lbl">Graded calls · ${bests.length} / ${CALL_LESSONS.length} lessons</div></div>`;
 });

@@ -46,7 +46,11 @@ async function load(id){
 function myCaseNo(){
   if(adminOn()) return Number(state.lorPreviewCase) || 1;    // an admin reading the page sees case 1
   const n = L.assign && Number(L.assign.case);
-  return n >= 1 && n <= CASES.length ? n : null;
+  if(n >= 1 && n <= CASES.length) return n;
+  // (🧑‍💼 staff edition: nobody assigns a case, so each account gets its own, always the same one)
+  if(!state.traineeId) return null;
+  let h = 0; for(const c of String(state.traineeId)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % CASES.length + 1;
 }
 const caseOf = no => (no ? CASES[no - 1] : null) || null;
 const caseName = no => { const c = caseOf(no); return c ? `Case ${no} · ${c.p1["Client’s Name"] || "—"} · ${c.p1["Date of Loss"] || ""}` : `Case ${no}`; };
@@ -133,7 +137,6 @@ window.FTLorAdmin = {
     LA.busy = false; toast(bad ? `Assigned ${need.length - bad}; ${bad} couldn’t be saved. Try again.` : `📄 ${need.length} trainee${need.length === 1 ? "" : "s"} given a case.`); render();
   }
 };
-if(typeof window.ftAdminTab === "function") ftAdminTab("lorassign", "📄 Assign LORs", laHtml);
 (function(){ const s = document.createElement("style"); s.textContent = `
 .lor-as{padding:18px 22px;}
 .lor-as-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
@@ -176,12 +179,10 @@ window.ftLorCard = function(){
   const medT = window.FTDays ? FTDays.label(FTDays.forTool("medlor")) : "", lvT = window.FTDays ? FTDays.label(FTDays.forTool("lienbv")) : "";
   return `<div class="card fts-card ${open ? "" : "fts-locked"}"><div class="fts-kicker">${dayT ? e(dayT) + " · " : ""}Claims Specialist Training${open ? "" : " · opens with this lesson"}</div>
     <h3>📄 LOR Drafting Activity</h3>
-    <p class="fts-note">The 1P and 3P letters open on the Training Portal as the firm’s own originals, letterhead and all. Edit one in Word or a PDF editor, upload it back, and it is checked: the score goes to your progress. (The MedLOR and the Lien Balance Verification open from their own days, 14 and 16.)</p>
+    <p class="fts-note">The 1P and 3P letters open on the Training Portal as the firm’s own originals, letterhead and all. Edit one in Word or a PDF editor, upload it back, and it is checked: the score goes to your progress.</p>
     ${note ? `<p class="fss-case">${note}</p>` : ""}
     <div class="fts-label">Templates in this tool</div>
-    <ul class="fts-tpl">${TEMPLATES.map(t => `<li>${e(String(t.title).replace(/^Activity \d+:\s*/, ""))}</li>`).join("")}
-      <li>MedLOR with Unsworn COR + the client’s signed HIPAA, merged into one PDF${medT ? ` (${e(medT)})` : ""}</li>
-      <li>Lien Balance Verification${lvT ? ` (${e(lvT)})` : ""}</li></ul>
+    <ul class="fts-tpl">${TEMPLATES.map(t => `<li>${e(String(t.title).replace(/^Activity \d+:\s*/, ""))}</li>`).join("")}</ul>
     <div class="fts-tool-act">${open ? `<button class="btn btn-navy btn-sm" type="button" onclick="lshOpenPortalDrafting()">Open the tool &rarr;</button>`
       : `<button class="btn btn-ghost btn-sm" disabled>🔒 Locked</button>`}</div></div>`;
 };
@@ -220,7 +221,7 @@ new MutationObserver(() => { if(hq || !document.querySelector(".ftlor-hand:not([
   .observe(document.documentElement, {childList: true, subtree: true});
 // 📤 the hand-in on its own activity sheet (#/lorhand), not on the deck: Day 11's slide opens it, and ← Back to the lesson /
 // 📤 Submit (ftActivityDone) bring the trainee back to that slide
-window.EXTRA_ROUTE_VIEWS = (window.EXTRA_ROUTE_VIEWS || []).concat(["lorhand"]);
+window.EXTRA_ROUTE_VIEWS = (window.EXTRA_ROUTE_VIEWS || []).concat([]);
 window.EXTRA_ROUTE_LABELS = Object.assign({}, window.EXTRA_ROUTE_LABELS || {}, {lorhand: "Hand in your LORs"});
 const __lhRender = window.render;
 window.render = function(){

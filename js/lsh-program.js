@@ -61,7 +61,7 @@ const batchLabel = id => {
   return m ? "B" + m[1] + m[2] + m[4] : v;
 };
 window.EXTRA_ROUTE_VIEWS = (window.EXTRA_ROUTE_VIEWS || []).concat(["modules", "scorecard"]);
-window.EXTRA_ROUTE_LABELS = Object.assign({}, window.EXTRA_ROUTE_LABELS || {}, {modules:"Dashboard", scorecard:"My Performance"});
+window.EXTRA_ROUTE_LABELS = Object.assign({}, window.EXTRA_ROUTE_LABELS || {}, {modules:"Dashboard", scorecard:"My Scores"});
 
 /* ---------- 📚 Dashboard is the landing page: every way in opens it ---------- */
 // One home, one name for it. Signing in (from the Portal or on this platform), coming back to a saved
@@ -146,7 +146,7 @@ window.renderTopbar = function(){
   const sw = [...nav.children].find(b => b.classList.contains("nav-viewswitch"));
   if(sw && adm) nav.insertBefore(sw, adm);
   // 💓 TrainerPulse, the facilitators' own app: a trainer's bar only (never a trainee's, nor 👁 Switch View), in a new tab
-  if(adminOn()) nav.insertAdjacentHTML("beforeend", `<button type="button" class="lp-sec lp-pulse" data-href="${TRAINER_PULSE}" onclick="window.open(this.dataset.href, '_blank', 'noopener')" title="TrainerPulse: opens in a new tab">💓 TrainerPulse</button>`);
+  if(adminOn() && !CFG.noPulse) nav.insertAdjacentHTML("beforeend", `<button type="button" class="lp-sec lp-pulse" data-href="${TRAINER_PULSE}" onclick="window.open(this.dataset.href, '_blank', 'noopener')" title="TrainerPulse: opens in a new tab">💓 TrainerPulse</button>`);
   nav.insertAdjacentHTML("beforeend", portal);
   return t.innerHTML;
 };
@@ -261,8 +261,6 @@ function renderModules(){
       ${topRow(hooks("LSH_HOME_NOTICES"), pinned.map(d => moduleCard(d)).join(""), `<div class="dash-side"><div class="dash-side-inner">
         <div class="card stat"><div class="num" data-ft-pts="progress">${pct}%</div><div class="lbl">Program complete</div></div>
         <div class="card stat"><div class="num">${done} / ${all.length}</div><div class="lbl">Lessons finished</div></div>
-        ${typeof renderFeedbackDashCard === "function" ? renderFeedbackDashCard() : ""}
-        ${typeof renderRankingCard === "function" ? renderRankingCard() : ""}
         ${hooks("LSH_HOME_STATS")}
         ${homeActions(done, all.length)}
       </div></div>`)}
@@ -377,13 +375,13 @@ function ring(pct, why){
 // (a source marked hidden has no card or column of its own: its items are shown on another's, js/ft-program.js)
 const shown = () => CFG.sources.filter(s => !s.hidden);
 const REF_LABEL = "📎 Not scored";
-const HOW = (CFG.overallReference ? "Only what the Training Guide grades is scored: each grading system’s score is the average of its scored items. Everything else is shown in grey with a 📎 (for reference): shown with its feedback, with no score, counted nowhere — and there is no overall score." : "Each grading system’s score is the average of its graded items; the overall score is the average of the grading systems that have a score, so each one counts the same.") +
+const HOW = (CFG.overallReference ? "Each score is the average of its scored items. Items marked 📎 are practice: shown, but not scored." : "Each grading system’s score is the average of its graded items; the overall score is the average of the grading systems that have a score, so each one counts the same.") +
   (shown().some(s => s.noOverall) ? ` (${shown().filter(s => s.noOverall).map(s => s.label).join(", ")}: shown, but not counted again in the overall, as its marks come from the other systems.)` : "");
 function renderScorecard(){
   const sc = compute(mineCtx()), loaded = !isTrainee() || SC.id === state.traineeId;
   return `<div class="card sc-hero">
       ${ring(loaded ? sc.overall : null, loaded ? overallWhy(sc) : "")}
-      <div class="sc-hero-t"><p class="lp-eyebrow">📚 Dashboard · My Performance</p><h1>🏅 My Performance</h1>
+      <div class="sc-hero-t"><p class="lp-eyebrow">📚 Dashboard · My Scores</p><h1>🏅 My Scores</h1>
         <p>Every grade the platform gives you, collected from all of its grading systems: ${shown().map(s => e(s.label)).join(", ")}.</p>
         <div class="sc-facts"><span><b>${sc.done} / ${sc.total}</b> lessons finished</span><span><b>${sc.graded}</b> graded item${sc.graded === 1 ? "" : "s"}</span><span><b>${sc.systems} / ${shown().length}</b> grading systems with a score</span></div></div>
       <div class="sc-hero-acts"><button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print</button></div>
@@ -403,7 +401,8 @@ window.render = function(){
   if(v !== "scorecard" && v !== "modules") return __render.apply(this, arguments);
   if(v === "scorecard" && adminOn()){ state.adminTab = "scorecards"; state.view = "admin"; return __render.apply(this, arguments); }
   // (a trainee's 🏅 My Performance is part of 📋 My Progress & Performance, js/ft-batch-sheet.js #/mysheet)
-  if(v === "scorecard" && isTrainee() && window.FTBatchSheet){ state.view = "mysheet"; try{ if(typeof syncRouteHash === "function") syncRouteHash(); }catch(err){} return window.render(); }
+  if(false){   // (🧑‍💼 staff edition: 🏅 My Performance is the learner’s page)
+    state.view = "mysheet"; try{ if(typeof syncRouteHash === "function") syncRouteHash(); }catch(err){} return window.render(); }
   // 📚 Dashboard is the landing page for every viewer, signed in or not (renderModules() already has its own
   // "not signed in" note instead of a personal progress bar) — only 🏅 My Performance still needs an identity
   // to compute, so that one alone falls back to the old dashboard/login flow when there isn't one.

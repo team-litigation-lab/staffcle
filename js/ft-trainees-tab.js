@@ -56,7 +56,7 @@ window.openBatchFolder = function(k, sub){
   const label = b => typeof batchLabel === "function" ? batchLabel(b) : String(b || "");
   const raw = [...new Set(live.map(r => label(r.batch)).filter(Boolean))];
   if(k !== none && raw.length === 1 && window.FTBatchSheet && typeof FTBatchSheet.batch === "function"){
-    state.adminTab = "batchsheet"; state.batchFolder = null; FTBatchSheet.batch(raw[0]); return; }
+    state.adminTab = "scorecards"; state.batchFolder = null; goto("admin"); return; }
   state.adminTab = "batches"; state.batchFolder = k; state.batchSub = sub || "registry";
   if(live.length === 0 && all.length) state.batchShowArchived = true;
   render();
@@ -71,7 +71,7 @@ const __admin = window.renderAdmin;
 const toPeople = () => setTimeout(() => { const el = document.getElementById("bs-people"); if(el) el.scrollIntoView({behavior: "smooth", block: "start"}); }, 400);
 const ttAdmin = window.renderAdmin = function(){
   if(!window.__ftPeopleEmbed && state.isAdmin && (!state.adminTab || state.adminTab === "audit")){
-    const asked = !!state.adminTab; state.adminTab = "batchsheet"; if(asked) toPeople();
+    const asked = !!state.adminTab; state.adminTab = "scorecards"; if(asked) toPeople();
   }
   const html = __admin.apply(this, arguments);
   const out_ = x => typeof window.lshAdminOut === "function" ? window.lshAdminOut(ttAdmin, x) : x;   // (the last wrapper groups the tabs)

@@ -179,7 +179,7 @@ function card(){
     : "📍 Where you are";
   if(spot.stage === "complete"){
     return `<section class="card ftn ftn-done"><h3>🎓 Every lesson is finished</h3>
-      <p>You have reached the end of the ${FTDays.COUNT}-day programme. Your trainer confirms your demos and your Monitoring Sheet; your certificate follows from there.</p></section>`;
+      <p>You have reached the end of the ${FTDays.COUNT}-day programme. Your scores are on 🏅 My Scores.</p></section>`;
   }
   const list = ordered(d);
   return `<section class="card ftn${just || stud ? " ftn-just" : ""}">

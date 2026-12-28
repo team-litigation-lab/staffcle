@@ -68,7 +68,7 @@ const pageCanonical = pageScope.canonicalBatch, pageClean = pageScope.cleanBatch
     if (batchKey('B1') !== batchKey('b1')) fail('an older code should compare ignoring capitals');
 
     // 5: signing in through the Worker
-    const store = new Map([['ft:trainee:old-hand--b1', JSON.stringify({ id: 'old-hand--b1', name: 'Old Hand', batch: 'B1', approved: true })]]);
+    const store = new Map([['ftstaff:trainee:old-hand--b1', JSON.stringify({ id: 'old-hand--b1', name: 'Old Hand', batch: 'B1', approved: true })]]);
     const env = {
         // Signing in by name + batch now only exists with PORTAL_ONLY=off: trainees come in from the LSH
         // Training Portal (sso.cjs covers that). The Batch ID rule is what guards this path when it is used.

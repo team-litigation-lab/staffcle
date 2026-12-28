@@ -14,12 +14,12 @@ const failures = []; const fail = (m) => failures.push(m);
       list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
   globalThis.fetch = async () => new Response('not found', { status: 404 });
   const T = { maria: 'Maria Clara Santos', jose: 'Jose Reyes', ana: 'Ana Cruz', ana2: 'Ana Lim', pia: 'Pia Dela Rosa' };
-  for (const [id, name] of Object.entries(T)) store.set('ft:trainee:' + id, JSON.stringify({ id, name, batch: 'B110226', approved: true }));
+  for (const [id, name] of Object.entries(T)) store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name, batch: 'B110226', approved: true }));
   const inb = async (from, extra = {}) => (await (await worker.fetch(new Request('http://x/api/eod/inbound', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-EOD-Key': 'k' },
     body: JSON.stringify(Object.assign({ from, subject: 'EOD Report 11/09/26', date: '2026-11-09T23:00:00Z', text: 'Accomplishments/Completed Tasks:\n- Mock calls\n' }, extra)) }), env, { waitUntil() {} })).json());
   const call = async (p, body, token) => { const res = await worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) }), env, { waitUntil() {} });
     return { status: res.status, body: await res.json().catch(() => null) }; };
-  const eodFrom = (id) => (JSON.parse(store.get('ft:drive:' + id) || '{}')).eodFrom;
+  const eodFrom = (id) => (JSON.parse(store.get('ftstaff:drive:' + id) || '{}')).eodFrom;
   // 1. a middle name dropped, "Last, First", an address spelling the name, the name in the sign-off
   let r = await inb('Maria Santos <msc.work@gmail.com>');
   if (r.id !== 'maria') fail(`the sender's name without the middle name didn't match: ${JSON.stringify(r)}`);
@@ -37,7 +37,7 @@ const failures = []; const fail = (m) => failures.push(m);
   if (!x || !u.last || !(u.log || []).some(l => l.id === 'jose') || u.key !== true) fail(`📧 EOD Inbox doesn't list the unmatched EOD, the log and the last one's time: ${JSON.stringify(u).slice(0, 300)}`);
   const a = await call('/api/eod/assign', { at: x && x.at, from: x && x.from, id: 'ana' }, admin);
   if (!a.body || !a.body.ok || a.body.date !== '2026-11-09') fail(`an unmatched EOD couldn't be given to its trainee: ${JSON.stringify(a.body)}`);
-  if (!((JSON.parse(store.get('ft:drive:ana') || '{}').days || {})['2026-11-09'] || {}).eod || eodFrom('ana') !== 'ana.work@gmail.com') fail('the given EOD wasn\'t kept as the trainee\'s day, with its address');
+  if (!((JSON.parse(store.get('ftstaff:drive:ana') || '{}').days || {})['2026-11-09'] || {}).eod || eodFrom('ana') !== 'ana.work@gmail.com') fail('the given EOD wasn\'t kept as the trainee\'s day, with its address');
   if (((await call('/api/eod/unmatched', {}, admin)).body.items || []).some(i => /ana\.work/.test(i.from))) fail('the given EOD is still listed as unmatched');
   r = await inb('Ana <ana.work@gmail.com>', { date: '2026-11-10T23:00:00Z' }); if (r.id !== 'ana') fail('the next EOD from the given address didn\'t match');
   // 2b. a married or second surname: the sender's first name, when only one active trainee has it ("first name only")
@@ -46,16 +46,16 @@ const failures = []; const fail = (m) => failures.push(m);
   // (and one waiting in the inbox from before a trainee was there is taken as the inbox is read)
   r = await inb('Ashanty Linneth Gosden <ashanty.gosden@legalsupporthelp.com>');
   if (r.matched !== false) fail('an EOD matched a trainee who isn\'t registered yet');
-  store.set('ft:trainee:ashanty', JSON.stringify({ id: 'ashanty', name: 'Ashanty Campbell', batch: 'B110226', approved: true }));
+  store.set('ftstaff:trainee:ashanty', JSON.stringify({ id: 'ashanty', name: 'Ashanty Campbell', batch: 'B110226', approved: true }));
   // (the waiting EODs are tried again with the trainees read once, not once per EOD: 30 waiting, KV reads stay small)
-  { const un = JSON.parse(store.get('ft:admin:eod-unmatched') || '{"items":[]}'); for (let i = 0; i < 30; i++) un.items.push({ from: 'Someone Else ' + i + ' <x' + i + '@example.com>', subject: 'EOD', at: '2026-11-0' + (1 + i % 9) + 'T2' + (i % 10) + ':00:00Z', text: 'EOD' });
-    store.set('ft:admin:eod-unmatched', JSON.stringify(un)); }
+  { const un = JSON.parse(store.get('ftstaff:admin:eod-unmatched') || '{"items":[]}'); for (let i = 0; i < 30; i++) un.items.push({ from: 'Someone Else ' + i + ' <x' + i + '@example.com>', subject: 'EOD', at: '2026-11-0' + (1 + i % 9) + 'T2' + (i % 10) + ':00:00Z', text: 'EOD' });
+    store.set('ftstaff:admin:eod-unmatched', JSON.stringify(un)); }
   kvGets = 0;
   { const u2 = (await call('/api/eod/unmatched', {}, admin)).body || {};
     if (kvGets > 80) fail(`opening the EOD Inbox read the KV ${kvGets} times for 31 waiting EODs (each one re-read every trainee)`);
     if ((u2.items || []).some(i => /ashanty/.test(i.from))) fail('an unmatched EOD wasn\'t matched again once its trainee was there');
     if (!(u2.log || []).some(l => l.id === 'ashanty' && l.how === 'first name only')) fail(`the re-match isn't logged as first name only: ${JSON.stringify(u2.log).slice(0, 300)}`);
-    if (!((JSON.parse(store.get('ft:drive:ashanty') || '{}').days || {})['2026-11-09'] || {}).eod) fail('the re-matched EOD isn\'t kept on its trainee\'s day');
+    if (!((JSON.parse(store.get('ftstaff:drive:ashanty') || '{}').days || {})['2026-11-09'] || {}).eod) fail('the re-matched EOD isn\'t kept on its trainee\'s day');
     // (but the address isn't remembered as Ashanty's: a first name alone is for the trainer to check, and remembering it would
     // file every later EOD from that address under her)
     if (eodFrom('ashanty')) fail(`a first-name-only match remembered the sender's address as the trainee's: ${eodFrom('ashanty')}`); }

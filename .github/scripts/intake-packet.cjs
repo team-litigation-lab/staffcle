@@ -15,7 +15,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off', ANTHROPIC_API_KEY: 'ci-claude',
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
       list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
-  store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Rosa Packet', batch: 'B9', approved: true }));
+  store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Rosa Packet', batch: 'B9', approved: true }));
   // the packet, the subfolder (Drive's public pages) and the AI
   let FILES = [], FOLDER = 'Kurt Cobain', PDF_BIG = false, PDF_DOCS = ['Police Report', '1P Drivers License', 'HIPAA', 'Signed Contingency Fee Agreement'];
   const seen = { pdf: 0, fb: '' };
@@ -42,7 +42,7 @@ const failures = []; const fail = (m) => failures.push(m);
     const admin = (await call('/api/auth/admin', { passphrase: 'ci-pass' })).body.token;
     const trainee = (await call('/api/auth/trainee', { name: 'Rosa Packet', batch: 'B9' })).body.token;
     // (the client: kept on the assignment by the trainer's page, from the packet's mock call case)
-    store.set('ft:intakeassign:' + id, JSON.stringify({ packet: 3, at: '2026-11-04T15:00:00Z', client: 'Kurt Cobain' }));
+    store.set('ftstaff:intakeassign:' + id, JSON.stringify({ packet: 3, at: '2026-11-04T15:00:00Z', client: 'Kurt Cobain' }));
     // nothing linked yet
     const none = await call('/api/intake/check', {}, trainee);
     if (none.status !== 400 || none.body.code !== 'no-link') fail(`a check with no packet linked: ${JSON.stringify(none)}`);
@@ -73,7 +73,7 @@ const failures = []; const fail = (m) => failures.push(m);
     {
       const raw = (p, body, token, type) => worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': type || 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body }), env, { waitUntil() {} });
       const pdf3 = new TextEncoder().encode('%PDF-1.7 packet three'), pdf4 = new TextEncoder().encode('%PDF-1.7 packet four');
-      store.set('ft:settings:intake', JSON.stringify({ packets: { 3: { client: 'Kurt Cobain', url: 'https://drive.google.com/file/d/OldDriveLinkPacket3/view' }, 4: { client: 'Ann Other', url: 'https://drive.google.com/file/d/1PacketFileForTheCiTest01/view' } } }));
+      store.set('ftstaff:settings:intake', JSON.stringify({ packets: { 3: { client: 'Kurt Cobain', url: 'https://drive.google.com/file/d/OldDriveLinkPacket3/view' }, 4: { client: 'Ann Other', url: 'https://drive.google.com/file/d/1PacketFileForTheCiTest01/view' } } }));
       if ((await raw('/api/intake/packet/upload?n=3', pdf3, trainee, 'application/pdf')).status !== 403) fail('a trainee could upload a packet');
       if ((await raw('/api/intake/packet/upload?n=3', new TextEncoder().encode('not a pdf'), admin, 'application/pdf')).status !== 400) fail('a file that isn\'t a PDF was taken as a packet');
       const up = await raw('/api/intake/packet/upload?n=3&name=Packet%203.pdf', pdf3, admin, 'application/pdf'), uj = await up.json();
@@ -89,9 +89,9 @@ const failures = []; const fail = (m) => failures.push(m);
       const g4 = await raw('/api/intake/packet/get', JSON.stringify({ n: 4 }), admin);
       if (!g4.ok || !new TextDecoder().decode(new Uint8Array(await g4.arrayBuffer())).startsWith('%PDF')) fail('the facilitator can\'t open Packet 4');
       // (no packet assigned: told so)
-      store.set('ft:intakeassign:' + id, JSON.stringify({ packet: 0 }));
+      store.set('ftstaff:intakeassign:' + id, JSON.stringify({ packet: 0 }));
       if ((await raw('/api/intake/packet/get', '{}', trainee)).status !== 404) fail('a trainee with no packet assigned got one');
-      store.set('ft:intakeassign:' + id, JSON.stringify({ packet: 3, at: '2026-11-04T15:00:00Z', client: 'Kurt Cobain' }));
+      store.set('ftstaff:intakeassign:' + id, JSON.stringify({ packet: 3, at: '2026-11-04T15:00:00Z', client: 'Kurt Cobain' }));
       const rm = await call('/api/intake/packet/remove', { n: 3 }, admin);
       if (rm.status !== 200 || rm.body.packets[3].file || (await raw('/api/intake/packet/get', '{}', trainee)).status !== 404) fail('a removed packet can still be downloaded');
       void pdf4;
@@ -110,9 +110,9 @@ const failures = []; const fail = (m) => failures.push(m);
     // Limited POA by either name; a document the packet doesn't hold (PD Claims) is wrongly identified, one left out is missing
     { const k = TR.packetKey(3, 'Emeline Doe');
       if (!k || k.docs.length !== 11 || TR.packetKey(1, 'Arlin Doe').docs.length !== 15 || TR.packetKey(11, 'Victoria Doe').docs.length !== 13) fail('the packets\' answer key isn\'t the training team\'s list');
-      const pdfBefore = seen.pdf, was = [FILES, FOLDER], wasA = store.get('ft:intakeassign:' + id), wasS = store.get('ft:settings:intake');
-      store.set('ft:intakeassign:' + id, JSON.stringify({ packet: 3, at: '2026-11-04T15:00:00Z', client: 'Emeline Doe' }));
-      const st = JSON.parse(wasS || '{"packets":{}}'); st.packets = st.packets || {}; st.packets[3] = Object.assign({}, st.packets[3], { client: 'Emeline Doe' }); store.set('ft:settings:intake', JSON.stringify(st));
+      const pdfBefore = seen.pdf, was = [FILES, FOLDER], wasA = store.get('ftstaff:intakeassign:' + id), wasS = store.get('ftstaff:settings:intake');
+      store.set('ftstaff:intakeassign:' + id, JSON.stringify({ packet: 3, at: '2026-11-04T15:00:00Z', client: 'Emeline Doe' }));
+      const st = JSON.parse(wasS || '{"packets":{}}'); st.packets = st.packets || {}; st.packets[3] = Object.assign({}, st.packets[3], { client: 'Emeline Doe' }); store.set('ftstaff:settings:intake', JSON.stringify(st));
       FOLDER = 'Emeline Doe';
       FILES = ['INTAKE - Packet (Rosa).pdf', ...['Signed Contingency Fee Agreement', 'Client Communication Disclosure', 'Insurance vs Lien Disclaimer', 'HITECH', 'Internet and Surveillance Ack', 'Consent for Disclosure of Information', 'HIPAA', 'Medicare Form', 'General Release', 'Signature Certificate', 'MVA Questionnaire'].map(d => `INTAKE - ${d} (Rosa).pdf`)];
       const rk = await call('/api/intake/check', { id, client: 'Emeline Doe' }, admin), ck = rk.body && rk.body.check;
@@ -122,7 +122,7 @@ const failures = []; const fail = (m) => failures.push(m);
       if ((ck2.missing || []).join() !== 'MVA Questionnaire' || (ck2.wrong || []).join() !== 'PD Claim') fail(`Packet 3's missing and wrong documents: ${JSON.stringify({ missing: ck2.missing, wrong: ck2.wrong })}`);
       const poa = TR.checkPacket({ file: { ok: true, name: 'INTAKE - Packet (Lory)' }, va: 'Lory', client: 'Victoria Doe', folder: { ok: true, name: 'Victoria Doe', files: [{ name: 'INTAKE - Packet (Lory)' }, { name: 'INTAKE - Limited POA (Lory)' }, { name: 'INTAKE - Conflict of Interest Waiver (Lory)' }] }, docs: ['Limited Power of Attorney / Limited POA', 'Notice and Waiver of Potential Conflict of Interest / Conflict of Interest Waiver'] });
       if (poa.missing.length || poa.wrong.length) fail(`a document named by its other name wasn't matched: ${JSON.stringify(poa)}`);
-      [FILES, FOLDER] = was; store.set('ft:intakeassign:' + id, wasA); if (wasS) store.set('ft:settings:intake', wasS); else store.delete('ft:settings:intake'); }
+      [FILES, FOLDER] = was; store.set('ftstaff:intakeassign:' + id, wasA); if (wasS) store.set('ftstaff:settings:intake', wasS); else store.delete('ftstaff:settings:intake'); }
     // a subfolder not named after the client
     FOLDER = 'Week 2';
     const r3 = await call('/api/intake/check', { id, client: 'Kurt Cobain' }, admin);

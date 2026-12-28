@@ -29,24 +29,24 @@ const failures = []; const fail = (m) => failures.push(m);
     if (Object.values(TR.MONITOR_SCHEDULE).some((x) => !x.topic || !x.what || !x.where || !x.after || x.on > Number(Object.keys(TR.MONITOR_SCHEDULE).find((k) => TR.MONITOR_SCHEDULE[k] === x)))) fail('a schedule entry lacks its topic, instruction or source, isn\'t a module\'s end, or is due before its topic is covered'); }
 
   const store = new Map(), id = 'mia-mon--b110226';
-  store.set('ft:settings:holidays', JSON.stringify(HOL));   // (and the Worker reads the same, worker.js loadHolidays)
+  store.set('ftstaff:settings:holidays', JSON.stringify(HOL));   // (and the Worker reads the same, worker.js loadHolidays)
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off',
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
       list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
   globalThis.fetch = async () => new Response('not found', { status: 404 });
-  store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Mia Mon', batch: 'B110226', approved: true }));
-  store.set('ft:drive:' + id, JSON.stringify({ monitor: 'https://docs.google.com/document/d/' + 'm'.repeat(30) + '/edit', days: {} }));
+  store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Mia Mon', batch: 'B110226', approved: true }));
+  store.set('ftstaff:drive:' + id, JSON.stringify({ monitor: 'https://docs.google.com/document/d/' + 'm'.repeat(30) + '/edit', days: {} }));
   const entry = (topic, date, pct) => ({ topic, date, pct, takeaways: 5, questions: 1, text: 'Date: ' + date + '\n1. something learned that day', checks: [{ label: 'Date', ok: true }] });
   // (Day 2, 11/03: VA Essentials' entry; Day 11, 11/16: an entry written on a day nothing was asked; none for Day 4, 11/05 or Day 5, 11/06)
   // (11/18, Day 13: a day kept from before, its Monitoring Sheet scored 0 then, and the day's % with it)
-  store.set('ft:trackerreview:' + id, JSON.stringify({ days: {}, monitor: { entries: [entry(TR.MONITOR_TOPICS[1], '2026-11-03', 75), entry(TR.MONITOR_TOPICS[4], '2026-11-16', 100)], checkedAt: '2026-11-16T20:00:00Z' },
+  store.set('ftstaff:trackerreview:' + id, JSON.stringify({ days: {}, monitor: { entries: [entry(TR.MONITOR_TOPICS[1], '2026-11-03', 75), entry(TR.MONITOR_TOPICS[4], '2026-11-16', 100)], checkedAt: '2026-11-16T20:00:00Z' },
     compliance: { '2026-11-18': { v: 2, pct: 63, parts: { monitor: 0, tests: 100, eod: 50, instructions: 100 }, instr: { v: 2, pct: 100, links: [] }, final: true } } }));
   const call = async (p, body, token) => {
     const res = await worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) }), env, { waitUntil() {} });
     return { status: res.status, body: await res.json().catch(() => null) };
   };
   const admin = (await call('/api/auth/admin', { passphrase: 'ci-pass' })).body.token;
-  const day = (D) => (JSON.parse(store.get('ft:trackerreview:' + id)).compliance || {})[D] || {};
+  const day = (D) => (JSON.parse(store.get('ftstaff:trackerreview:' + id)).compliance || {})[D] || {};
   env.ANTHROPIC_API_KEY = 'ci-key';
   let ai = 0; globalThis.fetch = async (u) => { if (String(u).startsWith('https://api.anthropic.com/')) ai++; return new Response('not found', { status: 404 }); };
   // (✍ a trainer's EOD score works the day out: worker.js dailyCompliance)

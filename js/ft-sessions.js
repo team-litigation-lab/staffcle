@@ -53,14 +53,14 @@ const CMS = "https://lshcasemanagementtraining-trainingcrm.pages.dev/";
    Metrics, and counts here in its lesson (the Portal's /api/call-results → callsim:<id>, js/ft-simulators.js).
    It opens in its own tab (the trainee's Portal sign-in, like the Calendaring Simulators). */
 const PORTAL_SIMS = "https://cm-training-activity.pages.dev/simulators/";
-const calls = (line, graded) => PORTAL_SIMS + "call.html?" + new URLSearchParams(Object.assign({program:"FT", line}, graded ? {mode:"graded"} : {}));
+const calls = (line, graded) => PORTAL_SIMS + "call.html?" + new URLSearchParams(Object.assign({program:"FTSTAFF", line}, graded ? {mode:"graded"} : {}));
 
 /* ---------- the sessions: tools, the form, and the checks ---------- */
 // field: [name, label, type ("text" | "date" | "time" | "number" | "textarea" | "select" | "checks" | "check"), options?]
 const SESSIONS = [
-  {id:"reception", icon:"☎️", title:"Reception Mock Calls", lesson:4,
+  {id:"reception", icon:"☎️", title:"Practice Reception Calls", lesson:4,
     about:"Answer your firm’s front desk live on the Call Sim — ☎ LSH CommX, the training phone: the Main Line rings, you answer with your headset, verify the caller, find the file in 🔎 Case lookup and handle the call the way your firm’s rules say. Then write the call note here.",
-    tools: () => [["🎯 Take a graded call", calls("Reception Mock Calls", true)], ["📞 Practice a caller", calls("Reception Mock Calls")], ["☎️ Front Desk Drill", CMS + "?program=reception&flow=reception&drill=1&from=standard"]],
+    tools: () => [["📞 Practice a caller", calls("Reception Mock Calls")], ["☎️ Front Desk Drill", CMS + "?program=reception&flow=reception&drill=1&from=standard"]],
     fields: f => [["greeting", "The greeting you used", "text"], ["caller", "Caller’s name", "text"], ["role", "Caller’s role", "select", ["Client", "Authorized person on the file", "Unauthorized family member or friend", "Medical provider", "Insurance adjuster", "Opposing counsel", "Media", "Other"]],
       ["callback", "Callback number", "text"], ["besttime", "Best time to call back", "text"], ["caseRef", "Case (client name or case number)", "text"], ["need", "What they need", "textarea"],
       ["urgency", "Urgency", "select", ["Routine", "Urgent: routed now"]], ["routed", "Routed to (name and ext)", "text"], ["verified", "I verified the caller before discussing the case (or didn’t discuss it)", "check"], ["initials", "Your initials", "text"]],
@@ -71,10 +71,10 @@ const SESSIONS = [
       ["Routed to a person on the firm’s team", has(a.routed) && [...(f.attorneys || []), ...(f.team || [])].some(p => near(a.routed, p.name) || (p.ext && String(a.routed).includes(p.ext))), (f.team || []).map(p => p.name + (p.ext ? " " + p.ext : "")).join(", ")],
       ["Caller verified first", !!a.verified, ""],
       ["Initials on the note", has(a.initials), ""]]},
-  {id:"calendaring", icon:"📅", title:"Standard Training - Appointment Setting Mock Calls", lesson:5,
+  {id:"calendaring", icon:"📅", title:"Practice Calendar Calls", lesson:5,
     about:"A caller phones in about one of the firm’s cases (the Call Sim’s Calendar Management line, on ☎ LSH CommX): get their name, verify them and find the file. Then book the appointment on the Google Calendar Sim under your firm’s calendar rules, and record it here.",
     // (the simulator is the Main Portal's Calendaring Simulators card for the mock calls, Standard Training - Mock Call: track=standard)
-    tools: () => [["🎯 Take the graded call", calls("Calendar Management Mock Calls", true)], ["📞 Practice a caller", calls("Calendar Management Mock Calls")], ["📅 Google Calendar Sim: Standard Training - Mock Call", "calsim:standard"]],
+    tools: () => [["📞 Practice a caller", calls("Calendar Management Mock Calls")], ["📅 Google Calendar Sim", "calsim:standard"]],
     fields: f => [["caller", "Who called", "text"], ["caseRef", "Which case (client name or case number)", "text"], ["kind", "Appointment", "text"], ["attorney", "With (attorney)", "select", (f.attorneys || []).map(x => x.name)],
       ["date", "Date", "date"], ["start", "Start time (" + f.tz + ")", "time"], ["length", "Length (minutes)", "number"], ["color", "Event color", "select", FF().GCAL],
       ["meet", "Google Meet link added", "check"], ["reminder", "Email reminder 1 day before", "check"], ["desc", "Description (who, why, the case)", "textarea"]],
@@ -95,9 +95,9 @@ const SESSIONS = [
   // form — and records it here. No case is handed out: the caller is the lead. The checks are the call's own: every
   // detail an intake needs, dates that hold together, the statute of limitations under the firm's rule, a conflict
   // check and a decision.
-  {id:"intake", icon:"📋", title:"Intake Mock Calls", lesson:6, program:"intake",
-    about:"Take an intake call (the Call Sim’s Intake Line, on ☎ LSH CommX). Ask the intake questions, enter what you gather straight into the fields in LSH CaseWorX — not the fillable intake forms — then record the intake here. Between your turns, practice intake calls on the Call Sim.",
-    tools: () => [["🎯 Take a graded call", calls("Intake Mock Calls", true)], ["📞 Practice a caller", calls("Intake Mock Calls")],
+  {id:"intake", icon:"📋", title:"Practice Intake Calls", lesson:6, program:"intake",
+    about:"Take an intake call (the Call Sim’s Intake Line, on ☎ LSH CommX). Ask the intake questions, enter what you gather straight into the fields in LSH CaseWorX — not the fillable intake forms — then record the intake here.",
+    tools: () => [["📞 Practice a caller", calls("Intake Mock Calls")],
       ["🗂 LSH CaseWorX (Intake)", CMS + "?" + new URLSearchParams({program:"intake", from:"standard"})],
       ["📄 Fillable intake forms (what to ask)", "https://drive.google.com/file/d/1sdpjU_vYPuuvP1U07uHuHYiBcy2uG3kF/view?usp=sharing"]],
     fields: f => [["name", "Potential client’s full name", "text"], ["phone", "Callback number", "text"], ["dob", "Date of birth", "date"], ["dol", "Date of the accident (DOL)", "date"],
@@ -122,7 +122,7 @@ const SESSIONS = [
   // MedLOR request the way the tutorial and the day's notes set it out — before the recorded demo with the trainer
   // (🧑‍🏫 Trainer Inputs: medlor-demo). No case is handed out; the checks are the day's own rules.
   {id:"records", icon:"🩺", title:"Medical Records: MedLOR and Request for Bills & Records", lesson:8,
-    about:"Prepare a MedLOR request the way Day 14 sets it out: the combined MedLOR, Unsworn COR and HIPAA under the right file name, the HIPAA fields, both boxes on the MedLOR, and the e-mail subject line or the fax address and signature. Use the provider your trainer gave you for the demo (the client is John Test Doe).",
+    about:"Prepare a MedLOR request the way Day 14 sets it out: the combined MedLOR, Unsworn COR and HIPAA under the right file name, the HIPAA fields, both boxes on the MedLOR, and the e-mail subject line or the fax address and signature. Use any medical provider (the client is John Test Doe).",
     tools: () => [["🎬 Tutorial: Sending MedLOR and requesting bills & records", "https://drive.google.com/file/d/16Oy2X1S9nokz5tqMm_P6nByqYaakvGDU/view?usp=drive_link"]],
     fields: f => [["provider", "Lien holder (medical provider), e.g. JML(Lyons Physical Therapy)", "text"], ["npim", "NPIM doctor (only when the provider is NPIM)", "text"],
       ["file", "File name of the combined MedLOR, Unsworn COR and HIPAA", "text"],
@@ -248,9 +248,9 @@ ${window.ftDnaGuide ? ftDnaGuide() : String(((window.FT_FACILITATOR_DNA || {}).g
 Return ONLY JSON: {"summary":"..."}`;
       const out = await callAIJson(prompt, 900, undefined, "grading");
       run.ai = {summary:String((out && out.summary) || "").slice(0, 2000), at:new Date().toISOString()};
-    }catch(err){ run.ai = {error:"The AI evaluation isn’t available right now. Your checks and your trainer’s review still count."}; }
+    }catch(err){ run.ai = {error:"The AI evaluation isn’t available right now. Your checks still count."}; }
     S.busy = false; await save(); render(); window.scrollTo(0, 0);
-    toast(pct >= PASS ? `✓ ${pct}% on the checks. Submitted to your trainer.` : `${pct}% on the checks: see what was missed. Submitted to your trainer.`); if(window.ftActivityDone) ftActivityDone();
+    toast(pct >= PASS ? `✓ ${pct}% on the checks.` : `${pct}% on the checks: see what was missed.`); if(window.ftActivityDone) ftActivityDone();
   },
   again(){ const s = sessionById(S.cur); this.start(s.id); },
   // a session's tool links (its graded and practice calls, its case in the CMS), for the checks in .github/scripts
@@ -289,8 +289,8 @@ FTSessions.cards = function(){
     const st = !open ? "locked" : run && run.submittedAt ? "done" : run && run.startedAt ? "live" : "todo";
     return `<div class="card fts-card fss-card ${open ? "" : "fts-locked"}" data-sid="${e(s.id)}" data-days="${window.FTDays ? FTDays.forSession(s.id).join(",") : ""}" data-status="${st}" data-type="session"><div class="fts-kicker">${dayT ? e(dayT) + " · " : ""}${e(roleOf(window.FTDays ? FTDays.forSession(s.id) : [], lessonT))}${open ? "" : " · opens with this lesson"}</div>
       <h3>${s.icon} ${e(s.title)} ${status}</h3><p class="fts-note">${e(s.about)}</p>
-      ${window.ftsGradedLine ? ftsGradedLine(s.lesson) : ""}
-      ${s.area && isTrainee() ? `<p class="fss-case">${c ? `🗂 Your case: <b>${e(c.id)}</b> · ${e(c.client.name)}` : "🗂 This session works on a case, and your firm has none in its caseload yet — ask in the training GC."}</p>` : ""}
+      
+      ${s.area && isTrainee() ? `<p class="fss-case">${c ? `🗂 Your case: <b>${e(c.id)}</b> · ${e(c.client.name)}` : "🗂 This session works on a case, and your firm has none in its caseload yet — ask the training team."}</p>` : ""}
       <div class="fts-tool-act">${!open ? `<button class="btn btn-ghost btn-sm" disabled>🔒 Locked</button>`
         : isTrainee() && !f ? `<button class="btn btn-ghost btn-sm" disabled>Waiting for your firm</button>`
         : isTrainee() && s.area && !c ? `<button class="btn btn-ghost btn-sm" disabled title="Your firm has no case for this session yet">No case yet</button>`
@@ -317,11 +317,11 @@ function checksHtml(run){
 }
 function aiHtml(run){
   const ai = run.ai; if(!ai) return "";
-  if(ai.pending) return `<div class="fss-ai"><b>🤖 Facilitator-style evaluation</b><p class="fss-muted">Writing your evaluation…</p></div>`;
-  return `<div class="fss-ai"><b>🤖 Facilitator-style evaluation</b><p>${ai.summary ? e(ai.summary) : `<span class="fss-muted">${e(ai.error || "")}</span>`}</p></div>`;
+  if(ai.pending) return `<div class="fss-ai"><b>🤖 Evaluation</b><p class="fss-muted">Writing your evaluation…</p></div>`;
+  return `<div class="fss-ai"><b>🤖 Evaluation</b><p>${ai.summary ? e(ai.summary) : `<span class="fss-muted">${e(ai.error || "")}</span>`}</p></div>`;
 }
 function reviewHtml(rv){
-  if(!rv || (!has(rv.comment) && tScore(rv) == null)) return `<div class="fss-rv fss-muted">🧑‍🏫 Your trainer reviews this session and adds their score and comments.</div>`;
+  if(!rv || (!has(rv.comment) && tScore(rv) == null)) return "";
   return `<div class="fss-rv"><b>🧑‍🏫 Your trainer’s review</b>${tScore(rv) != null ? `<span class="fss-pill ${tScore(rv) >= PASS ? "ok" : "mid"}">${tScore(rv)}% · final</span>` : ""}${has(rv.comment) ? `<p>${e(rv.comment)}</p>` : ""}</div>`;
 }
 function renderSession(){
@@ -351,7 +351,7 @@ function renderSession(){
         ${!run || (!run.startedAt && !done) ? (preview ? "" : `<div class="fss-start"><p>When you’re ready, start the session: the clock starts, the tools open, and you record your work below as you go.</p><button class="btn btn-navy" onclick="FTSessions.start('${s.id}')">▶ Start the session</button></div>`) : ""}
         ${done ? `${reviewHtml(rv)}${checksHtml(run)}${aiHtml(run)}` : ""}
         ${run || preview ? `<h3>${done ? "What you submitted" : "📝 Record your work"}</h3><div class="fss-form">${s.fields(f).map(x => field(x, (run && run.answers) || {}, !started)).join("")}</div>` : ""}
-        <div class="fp-actions">${started ? `<button class="btn btn-navy" id="fssSubmit" onclick="FTSessions.submit()">📤 Submit for review</button>` : done ? `<button class="btn btn-ghost" onclick="FTSessions.again()">🔁 Do it again</button>` : ""}</div>
+        <div class="fp-actions">${started ? `<button class="btn btn-navy" id="fssSubmit" onclick="FTSessions.submit()">📤 Submit</button>` : done ? `<button class="btn btn-ghost" onclick="FTSessions.again()">🔁 Do it again</button>` : ""}</div>
       </div></div>`;
 }
 function clock(){
@@ -373,28 +373,9 @@ window.render = function(){
 };
 
 /* ---------- 🧑‍🏫 trainer-led activities (can't be simulated): the trainer records the result ---------- */
-const DEFAULT_ACTS = [
-  {id:"reception-live", title:"Reception Mock Call with the trainer", lesson:4, kind:"Mock call"},
-  {id:"calendar-live", title:"Calendar Management Mock Call with the trainer", lesson:5, kind:"Mock call"},
-  {id:"intake-live", title:"Intake Mock Call with the trainer", lesson:6, kind:"Mock call"},
-  {id:"intake-packet-demo", title:"Saving Intake Packet and Extracted Intake Documents Demo", lesson:6, kind:"Demo"},
-  {id:"transcription-1", title:"Minutes Transcription: Recording 1 (🎧 Transcription Activity)", lesson:6, kind:"Transcription"},
-  {id:"transcription-2", title:"Minutes Transcription: Recording 2 (🎧 Transcription Activity)", lesson:6, kind:"Transcription"},
-  {id:"lor-demo", title:"LOR Uploading and Sending Demo (1P & 3P)", lesson:7, kind:"Demo"},
-  // (no "Sending MedLOR and Requesting Medical Bills & Records Demo": the MedLOR Recorded Demonstration below is the MedLOR demo,
-  // the one scored; a score given under the old entry counts as its: ONE_MEDLOR)
-  {id:"medlor-recorded-demo", title:"MedLOR Recorded Demonstration (Day 15)", lesson:8, kind:"Demo"},
-  {id:"lv-demo", title:"LV (Lien Verification) Request Demo", lesson:8, kind:"Demo"},
-  {id:"settlement-demo", title:"Reduction / Closing & Settlement Demo", lesson:9, kind:"Demo"},
-  // 📝 the two worksheet-style activities the trainer grades too (🧑‍🏫 Graders → 📝 Assessments): a score in % and a comment,
-  // no criteria (the curriculum gives none). Day 5's activity is also checked field by field (📅 Calendar checks): once the
-  // trainer scores it here, theirs counts instead (js/ft-program.js). Day 8's Intake Worksheet is a Google Doc whose link the
-  // trainee submits on the slide (actsub:<id>.items.intakews), which had no score anywhere.
-  {id:"atty-calendar-activity", title:"Attorney Calendar Management Activity (Day 5)", lesson:5, kind:"Assessment"},
-  {id:"intake-worksheet", title:"Intake Worksheet (Day 8)", lesson:6, kind:"Assessment"},
-  // (Day 11's LOR Drafting Activity: the 1P and 3P letters edited on the trainee's computer, uploaded to Drive, their links
-  // handed in on the slide — actsub:<id>.items.lor, js/ft-lor.js — and scored here)
-  {id:"lor-drafting", title:"LOR Drafting Activity (Day 11)", lesson:7, kind:"Assessment"}
+const DEFAULT_ACTS = [   // (🧑‍💼 staff edition: only what the platform scores by itself)
+  {id:"transcription-1", title:"Minutes Transcription: Recording 1", lesson:6, kind:"Transcription"},
+  {id:"transcription-2", title:"Minutes Transcription: Recording 2", lesson:6, kind:"Transcription"}
 ];
 const T = {acts:null};
 // (an activity added after a trainer saved their own list joins it, unless that list already has one for its scorecard)
@@ -406,7 +387,7 @@ const RETIRED_ACTS = a => !a || a.id === "medlor-demo" || a.rubric === "medlor";
 const ONE_MEDLOR = acts => { acts = acts || {}; const old = acts["medlor-demo"], own = acts["medlor-recorded-demo"];
   return old && isScored(old) && old.movedFrom !== "medlor-recorded-demo" && !isScored(own) ? Object.assign({}, acts, {"medlor-recorded-demo": old}) : acts; };
 const withAdded = list => !list ? DEFAULT_ACTS : list.filter(a => !RETIRED_ACTS(a)).concat(DEFAULT_ACTS.filter(d => ADDED_ACTS.includes(d.id) && !list.some(a => a.id === d.id || (d.id === "medlor-recorded-demo" && a.rubric && a.rubric === "medlor-recorded"))));
-const acts = () => withAdded(T.acts);
+const acts = () => DEFAULT_ACTS;
 // (the Result: Passed or Failed by the score, 3/5 passes — js/ft-rubrics.js ftResult; the trainer's own choice is only a
 // Redo, which keeps the score off the scorecards until it is done again)
 const RES = r => window.ftResult ? ftResult(r) : (r && r.status) || "Not yet";
@@ -936,7 +917,7 @@ window.ftTrainerItems = ctx => {
   const auto = (((ctx.rec["trackerreview:"] || {}).transcribe) || {});
   const of19 = pct => { const n = Math.round(Number(pct) * 19 / 100); return n >= 0 && n <= 19 && Math.round(n / 19 * 100) === Math.round(Number(pct)) && Math.abs(n / 19 * 100 - Number(pct)) < 0.5 ? {n, of5: Math.round(n / 19 * 500) / 100} : null; };
   const autoItem = a => { const m = /^transcription-([12])$/.exec(a.id), g = m && auto[m[1]];
-    return g && typeof g.pct === "number" ? {name:a.title, ref:"act:" + a.id, kind:a.kind || "", at:g.at || "", pct:g.pct, auto:true, note:"Automatic check, not reviewed by your trainer yet", why:String(g.summary || g.comment || "")} : null; };
+    return g && typeof g.pct === "number" ? {name:a.title, ref:"act:" + a.id, kind:a.kind || "", at:g.at || "", pct:g.pct, auto:true, note:"Scored by the platform", why:String(g.summary || g.comment || "")} : null; };
   // (a graded one counts at once, Passed or Failed; a Redo the trainer asked for stays off until it is done again — and is
   // never replaced by the automatic score)
   // (📝 the Intake Worksheet graded on 📦 Intake Packets — trackerreview .assess.intakews, on the Score Card as 📄 Intake Worksheet — is

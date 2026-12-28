@@ -122,7 +122,7 @@ const packets = () => (K.set && K.set.packets) || {};
    it (pairedCall), intakeassign:<id>.call, kept beside the packet in the same trainer-owned record (both writes keep the other's field). */
 const CMS = "https://lshcasemanagementtraining-trainingcrm.pages.dev/";
 const LINE = "Intake Mock Calls";
-const SIM = "https://cm-training-activity.pages.dev/simulators/call.html?" + new URLSearchParams({program: "FT", line: LINE});
+const SIM = "https://cm-training-activity.pages.dev/simulators/call.html?" + new URLSearchParams({program: "FTSTAFF", line: LINE});
 let packsLoading = null;
 function packs(){
   if(window.CALL_PACKS && window.CALL_PACKS.CALLS) return Promise.resolve(window.CALL_PACKS);
@@ -320,17 +320,37 @@ const wsDraftKey = () => "ft_ws_draft_" + (state.traineeId || "");
 function wsVals(){ let d = null; try{ d = JSON.parse(localStorage.getItem(wsDraftKey()) || "null"); }catch(e){}
   const sub = (K.sub && Array.isArray(K.sub.answers)) ? K.sub.answers : [];
   return WS_ROWS.map((t, i) => d && typeof d[i] === "string" ? d[i] : sub[i] || ""); }
+// 🧑‍💼 staff edition: the worksheet is graded as soon as it is submitted (worker.js /api/intake/worksheet/grade); nobody waits for a trainer
+const WR = {id: null, g: null, busy: false, err: ""};
+function wsResultHtml(){
+  if(WR.id !== state.traineeId){ WR.id = state.traineeId; WR.g = null; WR.err = "";
+    sharedGet("trackerreview:" + state.traineeId).then(v => { const g = v && v.assess && v.assess[WS]; if(g && g.score != null){ WR.g = g; paint(); } }).catch(() => {}); }
+  if(WR.busy) return `<p class="ftis-pk-note">Grading your worksheet…</p>`;
+  const g = WR.g;
+  return (WR.err ? `<p class="ftis-pk-note">${e(WR.err)}${K.sub ? ` <button type="button" class="btn btn-ghost btn-sm" onclick="FTIntake.gradeSheet()">Grade it again</button>` : ""}</p>` : "")
+    + (g ? `<div class="ftis-ws-res"><p class="ftis-wsf-h">Your score: ${e(g.score)}%</p>${g.comment ? `<p>${e(g.comment)}</p>` : ""}
+      <table class="ftis-wsf-t"><thead><tr><th>Document</th><th>Score</th><th>Feedback</th></tr></thead><tbody>${(g.items || []).map(x => `<tr><td>${e(x.doc)}</td><td>${e(x.score)}/10</td><td>${e(x.feedback || "")}</td></tr>`).join("")}</tbody></table></div>`
+      : K.sub && !WR.err ? `<p class="ftis-pk-note">Not scored yet. <button type="button" class="btn btn-ghost btn-sm" onclick="FTIntake.gradeSheet()">Get my score</button></p>` : "");
+}
+async function wsGrade(){
+  if(WR.busy) return; WR.busy = true; WR.err = ""; paint();
+  try{ const r = await authFetch("/api/intake/worksheet/grade", {}), j = await r.json().catch(() => ({}));
+    if(r.ok && j.grade){ WR.g = j.grade; toast(`✓ Graded: ${j.grade.score}%`); }
+    else WR.err = j.error || "Couldn’t grade it right now. Your answers are saved: try again in a few minutes."; }
+  catch(err){ WR.err = "Couldn’t reach the server. Your answers are saved: try again in a few minutes."; }
+  WR.busy = false; paint();
+}
 function wsubHtml(){
   const when = K.sub && K.sub.submittedAt ? new Date(K.sub.submittedAt).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : "";
   const v = wsVals(), me = isTrainee();
   return `<div class="ftis-wsf"><p class="ftis-wsf-h">📝 Worksheet for Intake Documents</p>
     <p class="ftis-wsf-lead"><b>READ ME FIRST!</b> Intake is the process in the Personal Injury Workflow where we have officially taken a case from our leads as a legally represented case of VLF. In this activity you get to know the common Intake Documents we use in the firm and their specific functions. For each document below, describe its content and its purpose, from your initial understanding of the documents given to you to study.</p>
     <table class="ftis-wsf-t"><thead><tr><th>Name of the Intake document</th><th>Describe the content of this document and its purpose</th></tr></thead><tbody>
-    ${WS_ROWS.map((t, i) => `<tr><td>INTAKE - ${e(t)} (VA’s first name)</td><td><textarea rows="2" data-ws="${i}" ${me ? `oninput="FTIntake.wsDraft()"` : "disabled"} placeholder="${me ? "Its content and its purpose" : "Each trainee answers their own"}">${e(v[i])}</textarea></td></tr>`).join("")}
+    ${WS_ROWS.map((t, i) => `<tr><td>INTAKE - ${e(t)} (VA’s first name)</td><td><textarea rows="2" data-ws="${i}" ${me ? `oninput="FTIntake.wsDraft()"` : "disabled"} placeholder="${me ? "Its content and its purpose" : "Each person answers their own"}">${e(v[i])}</textarea></td></tr>`).join("")}
     </tbody></table>
     <p class="ftis-pk-note">The Intake Documents are not limited to these: you may receive pictures, identification cards, insurance documents, medical certificates, referral letters, acknowledgements and correspondence too.</p>
     <div class="ftis-ws-row">${me ? `<button type="button" class="btn btn-navy" onclick="FTIntake.submitSheet(this)">📤 ${K.sub ? "Submit again" : "Submit my worksheet"}</button>` : `<button type="button" class="btn btn-navy" disabled>📤 Submit my worksheet</button>`}
-      ${K.sub ? `<span class="ftis-ws-ok">✓ Submitted ${e(when)}: your trainer grades it.</span>` : ""}</div></div>`;
+      ${K.sub ? `<span class="ftis-ws-ok">✓ Submitted ${e(when)}</span>` : ""}</div>${me ? wsResultHtml() : ""}</div>`;
 }
 // 📄 the additional intake documents, each in the slide: a click shows it bigger in the viewer. Each trainee enters each
 // document's own Drive link from the Additional Intake Documents folder (✏️ My document links, saved in drive:<id>.intakeDocs);
@@ -341,7 +361,7 @@ function docsHtml(el){
   // (the slide's line about them is drawn with them, so it never stands on a page of its own; each card is the document's
   // preview over its name, bigger on a click)
   const n = DOCS.filter((t, i) => String(own[i] || "").trim()).length;
-  return `<p class="ftis-docs-lead">Additional Intake Documents for your reference.${isTrainee() ? ` <button type="button" class="btn btn-ghost btn-sm" onclick="FTIntake.docsEdit()">✏️ My document links (${n} of ${DOCS.length})</button>` : ""}</p>
+  return `<p class="ftis-docs-lead">Additional Intake Documents for your reference.</p>
     ${isTrainee() && K.edit ? `<div class="ftis-dedit"><p class="ftis-pk-note">Open the <a href="${e(folder)}" target="_blank" rel="noopener">Additional Intake Documents folder ↗</a>, open each document and copy its link from the address bar. A document with no link opens the folder.</p>
       ${DOCS.map((t, i) => `<label><b>${i + 1}. ${e(t)}</b><input type="url" data-doc="${i}" placeholder="https://drive.google.com/file/d/…" value="${e(own[i] || "")}"></label>`).join("")}
       <div class="ftis-asave"><button type="button" class="btn btn-navy btn-sm" onclick="FTIntake.docsSave(this)">💾 Save my document links</button> <button type="button" class="btn btn-ghost btn-sm" onclick="FTIntake.docsEdit()">Close</button></div></div>` : ""}
@@ -803,8 +823,9 @@ window.FTIntake = {
     if(ok === false){ toast("Couldn’t submit. Check your connection and try again."); return; }
     K.sub = {answers: v, answer: "platform", submittedAt: at}; try{ localStorage.removeItem(wsDraftKey()); }catch(e){}
     // (on Day 8's deck the trainee is already on their lesson: no "back to my lesson" bar there)
-    paint(); toast("✓ Submitted — your trainer sees your worksheet."); if(window.ftActivityDone && state.view !== "daydeck") ftActivityDone();
+    paint(); toast("✓ Submitted. Grading it now…"); wsGrade();
   },
+  gradeSheet: () => wsGrade(),
   copy(b){ const t = b.getAttribute("data-copy"); try{ navigator.clipboard.writeText(t); b.textContent = "✓ Copied"; setTimeout(() => { b.textContent = "📋 Copy"; }, 1500); }catch(err){} }
 };
 
@@ -825,14 +846,14 @@ function pkMissing(){
 }
 const PK_WHAT = m => `Your facilitator can’t grade your Intake Packet (Packet ${m.n}) until you link your corrected packet${m.folder ? " and your client subfolder" : ""} on the 📦 Intake Packet activity.`;
 (window.LSH_HOME_NOTICES = window.LSH_HOME_NOTICES || []).push(function(){
-  const m = pkMissing(); if(!m) return "";
+  return "";   // (🧑‍💼 staff edition: no assigned packets)
   setTimeout(pkPop, 1200);   // (and the pop-up, once a day, as the 📚 Dashboard is drawn)
   return `<div class="card fdr-notice ftis-pk-notice"><b>📦 ${m.today ? "Link your updated Intake Packet before the end of your shift" : "Your updated Intake Packet isn’t linked yet"}</b>
     <span>${e(PK_WHAT(m))}</span>
     <button class="btn btn-navy btn-sm" type="button" onclick="goto('intakepacket')">📦 Link my packet</button></div>`;
 });
 function pkPop(){
-  const m = pkMissing(); if(!m || document.getElementById("ftisPkPop") || document.getElementById("fdrAlert")) return;
+  return; const m = pkMissing(); if(!m || document.getElementById("ftisPkPop") || document.getElementById("fdrAlert")) return;
   const key = "ft-pk-notice:" + state.traineeId, today = new Date().toISOString().slice(0, 10);
   try{ if(localStorage.getItem(key) === today) return; }catch(err){}
   const o = document.createElement("div"); o.id = "ftisPkPop"; o.className = "tfb-pop"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Link your updated Intake Packet");
@@ -845,7 +866,7 @@ function pkPop(){
 { const __pr = window.render; window.render = function(){ const r = __pr.apply(this, arguments);
   if(!isTrainee() || state.adminPreview){ const o = document.getElementById("ftisPkPop"); if(o) o.remove(); }
   return r; }; }
-window.EXTRA_ROUTE_VIEWS = (window.EXTRA_ROUTE_VIEWS || []).concat(["intakepacket", "intakews"]);
+window.EXTRA_ROUTE_VIEWS = (window.EXTRA_ROUTE_VIEWS || []).concat(["intakews"]);
 window.EXTRA_ROUTE_LABELS = Object.assign({}, window.EXTRA_ROUTE_LABELS || {}, {intakepacket: "Intake Packet", intakews: "Worksheet for Intake Documents"});
 // 📝 Day 8's Worksheet for Intake Documents on its own activity sheet (#/intakews), not on the deck: the deck's slide opens it,
 // and ← Back to the lesson / 📤 Submit (ftActivityDone) bring the trainee back to that slide
@@ -855,7 +876,7 @@ window.render = function(){
   if(!state.traineeId && !state.isAdmin && !state.adminPreview){ state.view = "dashboard"; return __wsRender.apply(this, arguments); }
   document.getElementById("app").innerHTML = renderTopbar() + `<main class="main-ip ft-body"><a class="back-link" onclick="FTLabRoute.home()">&larr; Back to the lesson</a>
     <div class="ip-hero"><p class="lp-eyebrow">Day 8 · Intake Training · Activity Sheet</p><h1>📝 Worksheet for Intake Documents</h1>
-      <p>For each intake document, describe its content and its purpose, then 📤 Submit. Your facilitator sees it, and it is graded on your understanding and critical thinking.</p></div>
+      <p>For each intake document, describe its content and its purpose, then 📤 Submit. It is graded right away on your understanding and critical thinking, with feedback on each document.</p></div>
     <div class="card ip-steps"><div class="ftis-wsub"></div></div></main>` + (typeof renderFooter === "function" ? renderFooter() : "");
   try{ afterRender(); }catch(err){}
   try{ loadK(); paint(); }catch(err){}

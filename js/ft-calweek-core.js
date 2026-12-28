@@ -124,7 +124,7 @@ const WEEK = deepFreeze({
 // is a different week from the graded activity's, so practicing never hands out that week's answers.
 const PRACTICE = deepFreeze({
   id: "std-calpractice", version: 1, title: "Standard Training - Calendar Practice (VA Practice Only)", attorney: "Attorney Chen", gap: 15, w: ANCHOR_WEEK, practice: true,
-  brief: "Practice only: nothing here is graded or sent to your trainer. Attorney Chen’s trial week for next week already has a deposition, a motion hearing, a protected trial-prep block and a mediation. Book each task on next week’s calendar around them, prep always before the event it prepares for, 15 minutes between events, and fill in each event’s details. Check it as often as you like, and start over whenever you want.",
+  brief: "Practice only: nothing here is graded or sent to anyone. Attorney Chen’s trial week for next week already has a deposition, a motion hearing, a protected trial-prep block and a mediation. Book each task on next week’s calendar around them, prep always before the event it prepares for, 15 minutes between events, and fill in each event’s details. Check it as often as you like, and start over whenever you want.",
   fixed: [
     {id: "intake", title: "Intake review", d: 0, start: t(9), end: t(10), kind: "fixed"},
     {id: "depo", title: "Deposition: Lopez", d: 1, start: t(10), end: t(12), kind: "fixed"},

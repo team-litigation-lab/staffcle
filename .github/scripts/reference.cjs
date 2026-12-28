@@ -14,7 +14,8 @@ const T = { id: 'trainer' }, D = { id: 'drive' };
 const yes = [[{ ref: 'act:reception-live' }, T], [{ ref: 'act:lor-demo' }, T], [{ ref: 'act:medlor-recorded-demo' }, T], [{ ref: 'act:settlement-demo' }, T],
   [{ ref: 'act:atty-calendar-activity' }, T], [{ ref: 'act:intake-worksheet' }, T], [{ ref: 'assess:intakews' }, D],
   [{ ref: 'assess:14sz5f3HTQKmryc7Upvlc6qua008rPnmw' }, D], [{ ref: 'assess:11K7q6M8-mbtOU9OYA6wGe-vAKU6HKq6C' }, D], [{ ref: 'assess:policy-disclosure' }, D]];
-const no = [[{ ref: 'act:transcription-1' }, T], [{ ref: 'act:transcription-1', auto: true }, T], [{ ref: 'act:reception-live', auto: true }, T],
+if (!F.scored({ ref: 'act:transcription-1', auto: true }, T)) fail.push('the platform’s transcription score should count (staff edition)');
+const no = [[{ ref: 'act:reception-live', auto: true }, T],
   [{ ref: 'assess:breakout-d1' }, D], [{ ref: 'items:5-6-7' }, D], [{ ref: 'monitor' }, D], [{}, D],
   [{ ref: 'act:reception-live' }, { id: 'calls' }], [{ name: 'Typing' }, { id: 'skills' }]];
 yes.push([{ ref: 'kc:3' }, { id: 'kc' }]);   // (✍️ a Knowledge Check: scored)

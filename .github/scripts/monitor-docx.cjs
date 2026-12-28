@@ -23,7 +23,7 @@ function docx(paras) {
     const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off',
       LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
         list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
-    store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Mia Word', batch: 'B9', approved: true }));
+    store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Mia Word', batch: 'B9', approved: true }));
     const FILE = '1MonitorWordFileForTheCiTest01';
     const word = docx(['Virtual Assistant Essentials - Day 1', 'Date: 10/01/2026', '5 Major Takeaways From This Discussion',
       '1. A Legal VA supports the attorney with case tasks.', '2. Every call is logged in the CMS the same day.', '3. Deadlines are kept on the firm calendar.',

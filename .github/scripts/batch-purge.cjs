@@ -35,7 +35,7 @@ const failures = []; const fail = m => failures.push(m);
       if (JSON.stringify(r.scorecard).length > 60000) fail('the kept scorecard is over 60,000 characters');
       if (!r.scorecard.trainerActs || !r.scorecard.trainerActs.act44 || r.scorecard.trainerActs.act44.score !== 80) fail('the shortened scorecard lost the trainer activities\' scores');
     }
-    if (store.has('ft:progress:t1') || store.has('ft:guide:t1:lor')) fail('the long-scorecard trainee\'s working records weren\'t cleared');
+    if (store.has('ftstaff:progress:t1') || store.has('ftstaff:guide:t1:lor')) fail('the long-scorecard trainee\'s working records weren\'t cleared');
     // a snapshot under the limit is kept whole
     await seed('t2');
     const small = { overall: 70, systems: [{ id: 'trainer', avg: 70 }], trainerActs: { a: { score: 70, comment: 'Good work' } } };
@@ -45,11 +45,11 @@ const failures = []; const fail = m => failures.push(m);
     // the kept record is written before anything is deleted: a failed write leaves the working records in place
     await seed('t3');
     const put = env.LSH_KV.put;
-    env.LSH_KV.put = async (k, v) => { if (k === 'ft:trainee:t3') throw new Error('KV down'); return put(k, v); };
+    env.LSH_KV.put = async (k, v) => { if (k === 'ftstaff:trainee:t3') throw new Error('KV down'); return put(k, v); };
     const p3 = await call('/api/batch/purge', { id: 't3', scorecard: small }, at);
     env.LSH_KV.put = put;
     if (p3.status === 200) fail('a clear whose record write failed reported success');
-    if (!store.has('ft:progress:t3') || !store.has('ft:guide:t3:lor')) fail('a clear whose record write failed still deleted the working records');
+    if (!store.has('ftstaff:progress:t3') || !store.has('ftstaff:guide:t3:lor')) fail('a clear whose record write failed still deleted the working records');
   } catch (e) { fail('threw: ' + (e && e.stack || e)); }
   if (failures.length) { console.error(failures.map(f => '✗ ' + f).join('\n')); process.exit(1); }
   console.log('✓ batch purge: the kept record is written first and a long scorecard is shortened to valid JSON');

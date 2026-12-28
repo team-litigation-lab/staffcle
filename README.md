@@ -1,3 +1,17 @@
+# LSH Foundational: staff edition
+
+A self-paced copy of the Legal VA Foundational Track for Legal Support Help staff. It was cloned from `Foundational-Training`, with everything a trainer runs removed.
+
+- **15 days, 8 lessons.** Every lesson, handout and video is open from the start.
+- **Removed:** mock calls and demos with a trainer, breakouts, shadowing, buffer time, typing and spelling tests, the Task Tracker, the Monitoring Sheet, end-of-day emails, Drive hand-ins, attendance, rankings, and all trainer notes.
+- **Automatic grading.** Knowledge Checks can be retaken and the best score stands. The Intake Worksheet is graded on submission. Written answers need an AI key; without one they are saved but not graded.
+- **Its own records.** It uses the shared course KV with the prefix `ftstaff:`, never the trainee course's `ft:`.
+- **Sign-in is through the LSH Training Portal only,** with a ticket for the topic `STAFF FOUNDATIONAL`.
+
+How the slides differ from the trainee course is in `build/staff-edition.cjs`. The rest of this file is the original course's README: where it describes trainer features, they are switched off here.
+
+---
+
 # LSH Legal VA Foundational Track
 
 > **Standard for every linear module:** this platform is the reference setup — see [docs/LINEAR-MODULE-STANDARD.md](docs/LINEAR-MODULE-STANDARD.md) (buttons, linking and progress; training days and weeks; scoring and reports; autograding; Facilitator wording).

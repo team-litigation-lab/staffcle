@@ -208,6 +208,7 @@ function paintLinkModal(){
 
 // 📁 on the trainee's 📚 Dashboard until their six links are saved and open for the system: what's missing, and the way in
 (window.LSH_HOME_NOTICES = window.LSH_HOME_NOTICES || []).push(function(){
+  return "";   // (🧑‍💼 staff edition)
   if(!isTrainee()) return "";
   if(D.id !== state.traineeId || !D.drive){ load(); return ""; }
   if(linksOk()) return "";
@@ -355,6 +356,7 @@ window.render = function(){
 };
 // 📚 Dashboard, the landing page: today's Task Tracker check and the Monitoring Sheet's, from Drive.
 (window.LSH_HOME_STATS = window.LSH_HOME_STATS || []).push(function(){
+  return "";   // (🧑‍💼 staff edition)
   if(!isTrainee()) return "";
   load();
   if(D.id !== state.traineeId) return "";
@@ -534,10 +536,10 @@ window.ftDriveItems = ctx => {
   Object.entries(rv.assess || {}).forEach(([doc, x]) => { if(!x || x.score == null || inListening(doc) || ftPracticeDocs.includes(doc)) return;
     // (its current title: a grade saved before a rename — the breakout worksheets' session names — reads as named now)
     const t = (window.FTAssess && FTAssess.has && FTAssess.has(doc) && FTAssess.title ? FTAssess.title(doc) : "") || x.title || "Assessment";
-    out.push({name:`📄 ${t}`, ref:"assess:" + doc, why:String(x.comment || x.summary || x.feedback || ""), pct:Number(x.pct) || 0, note:`${x.score} of ${x.max} points${x.pending ? " · the essays wait for your trainer" : ""} · graded ${x.when || ""}`.trim(), at:x.at || ""}); });
+    out.push({name:`📄 ${t}`, ref:"assess:" + doc, why:String(x.comment || x.summary || x.feedback || ""), pct:Number(x.pct) || 0, note:`${x.score} of ${x.max} points${x.pending ? " · some answers not graded" : ""} · graded ${x.when || ""}`.trim(), at:x.at || ""}); });
   Object.entries(rv.items || {}).forEach(([k, x]) => { if(!x || !x.result) return;
     out.push({name:`Monitoring Sheet items #${k.split("-").join(", #")}${x.activity ? " · " + x.activity : ""}`, ref:"items:" + k, why:String(x.result.context || ""), pct:Number(x.result.score) || 0, note:`${x.onTime ? "On time" : "Late"} · submitted ${x.when || ""}`.trim(), at:x.at || ""}); });
-  return out;
+  return out.filter(x => /^assess:/.test(x.ref || ""));   // (🧑‍💼 staff edition: no Task Tracker or Monitoring Sheet)
 };
 
 (function(){ const s = document.createElement("style"); s.id = "ft-drive"; s.textContent = `

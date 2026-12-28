@@ -15,11 +15,11 @@ globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.lengt
         LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k), list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
     const ids = ['ann-cron--b102626', 'bob-cron--b102626', 'cat-cron--b102626'];
     ids.forEach((id, i) => {
-        store.set('ft:trainee:' + id, JSON.stringify({ id, name: id.split('-')[0], batch: 'B102626', approved: true }));
-        store.set('ft:drive:' + id, JSON.stringify({ folder: `https://drive.google.com/drive/folders/cronFolder0${i}AAAA` }));
+        store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: id.split('-')[0], batch: 'B102626', approved: true }));
+        store.set('ftstaff:drive:' + id, JSON.stringify({ folder: `https://drive.google.com/drive/folders/cronFolder0${i}AAAA` }));
     });
     // (the first trainee's tracker record is unreadable: the others must still get their day's check)
-    store.set('ft:tracker:' + ids[0], '{not json');
+    store.set('ftstaff:tracker:' + ids[0], '{not json');
     const listings = {};
     globalThis.fetch = async (url) => {
         const u = String(url), m = u.match(/embeddedfolderview\?id=([A-Za-z0-9_-]+)/);
@@ -33,7 +33,7 @@ globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.lengt
     ids.forEach((id, i) => {
         const n = listings[`cronFolder0${i}AAAA`] || 0;
         if (n !== 1) fail(`${id}'s folder was listed ${n} times in one nightly run (once is enough)`);
-        const tr = JSON.parse(store.get('ft:trackerreview:' + id) || 'null') || {};
+        const tr = JSON.parse(store.get('ftstaff:trackerreview:' + id) || 'null') || {};
         const c = tr.compliance || {};
         if (!c['2026-11-05']) fail(`${id} got no compliance record for the day`);
         if (!c['2026-10-26'] || !c['2026-10-26'].backfilled) fail(`${id}'s first training day wasn't backfilled`);

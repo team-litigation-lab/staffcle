@@ -361,7 +361,7 @@ async function submit(){
   R.rec.submits = (R.rec.submits || []).concat([{at, met: sc.met, total: sc.total, pct: sc.pct, checks: rows, snap: snapOf(R.rec)}]).slice(-8);
   render();
   const ok = await save();
-  toast(ok === false ? "Couldn’t send it. Check your connection." : `📤 Sent to your trainer: ${sc.met} of ${sc.total} items right (${of5(sc)}, ${sc.pct}%).`); if(ok !== false && window.ftActivityDone) ftActivityDone();
+  toast(ok === false ? "Couldn’t send it. Check your connection." : `📤 Submitted: ${sc.met} of ${sc.total} items right (${of5(sc)}, ${sc.pct}%).`); if(ok !== false && window.ftActivityDone) ftActivityDone();
 }
 
 /* ---------- the page ---------- */
@@ -421,13 +421,13 @@ function renderPage(){
   if(!R.rec){ load(); return `<div class="card" style="padding:24px;">Loading…</div>`; }
   const last = R.rec.submits[R.rec.submits.length - 1], lastSc = last ? scored(last) : null;
   return `${preview() ? `<div class="card cc-preview">👁 <b>Trainee view</b> — this is the page as a trainee sees it. Nothing you type here is saved or sent; each trainee checks their own calendar.</div>` : ""}<div class="cc-hero"><p class="cc-eyebrow">Day 5 · Attorney Calendar Management Activity</p><h1>📅 Calendar Activity Check</h1>
-      <p>For each event, enter exactly what you put in Google Calendar (as the event itself shows it). Every field is checked as you type against the activity, with what to fix. When you’re done, send it to your trainer.</p>
+      <p>For each event, enter exactly what you put in Google Calendar (as the event itself shows it). Every field is checked as you type against the activity, with what to fix. When you’re done, submit it to keep your score.</p>
       <p class="cc-dates">🗓 ${preview() ? "A batch starting this week has the activity on" : "Your activity’s dates"}: <b>${e(spanOf(anchorOf(R.rec)))}</b></p>
       ${window.FTCalSim ? `<p class="cc-sim"><button class="btn btn-ghost btn-sm" type="button" onclick="goto('calsim','attorney-activity')">🗓 Do the activity on the Calendaring Sim</button> <span class="cc-mono">the same check, on a practice Google Calendar</span></p>` : ""}</div>
     <div class="cc-sticky" id="ccSummary">${summaryHtml()}</div><div id="ccFix">${fixHtml()}</div>
     <div class="cc-list" oninput="FTCalCheck.edit(event)" onchange="FTCalCheck.edit(event)">${curKey().map(itemHtml).join("")}</div>
-    <div class="cc-send"><button class="btn btn-navy" type="button" onclick="FTCalCheck.submit()">📤 Submit to my trainer</button>
-      <span class="cc-mono">${last ? `Last sent ${e(new Date(last.at).toLocaleString())} · ${lastSc.pct}%` : "Not sent yet"}</span></div>`;
+    <div class="cc-send"><button class="btn btn-navy" type="button" onclick="FTCalCheck.submit()">📤 Submit</button>
+      <span class="cc-mono">${last ? `Last submitted ${e(new Date(last.at).toLocaleString())} · ${lastSc.pct}%` : "Not submitted yet"}</span></div>`;
 }
 window.EXTRA_ROUTE_VIEWS = (window.EXTRA_ROUTE_VIEWS || []).concat(["calcheck"]);
 window.EXTRA_ROUTE_LABELS = Object.assign({}, window.EXTRA_ROUTE_LABELS || {}, {calcheck: "Calendar Activity Check"});

@@ -9,7 +9,7 @@ const failures = []; const fail = (m) => failures.push(m);
   const kv = { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k),
     list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) };
   const base = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off', AI_GATEWAY_SECRET: 'ci-gate', LSH_KV: kv };
-  store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Gina Gate', batch: 'B9', approved: true }));
+  store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Gina Gate', batch: 'B9', approved: true }));
   let GATE = 429, seen = { gate: 0, gemini: 0, tier: '', claude: null, geminiModel: '' };
   globalThis.fetch = async (url, init = {}) => {
     const u = String(url);

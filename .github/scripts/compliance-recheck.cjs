@@ -13,8 +13,8 @@ const failures = []; const fail = (m) => failures.push(m);
             list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) },
         ASSETS: { fetch: async () => new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } }) } };
     globalThis.fetch = async () => new Response('not found', { status: 404 });
-    const put = (k, v) => store.set('ft:' + k, JSON.stringify(v));
-    const get = (k) => JSON.parse(store.get('ft:' + k) || 'null') || {};
+    const put = (k, v) => store.set('ftstaff:' + k, JSON.stringify(v));
+    const get = (k) => JSON.parse(store.get('ftstaff:' + k) || 'null') || {};
     const call = async (p, body, token) => {
         const res = await worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body || {}) }), env, { waitUntil() {} });
         return { status: res.status, body: await res.json().catch(() => null) };

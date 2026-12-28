@@ -17,11 +17,11 @@ const failures = []; const fail = (m) => failures.push(m);
   const set = (key, value, tok = t.token) => call('/api/storage/set', { key, value: JSON.stringify(value) }, tok);
   // a certificate: the trainee's own and new
   let r = await set('cert:LSH-FT-2026-ABC123', { certId: 'LSH-FT-2026-ABC123', traineeId: t.id, name: 'Ana Cruz', issuedBy: 'self' });
-  if (r.status !== 200 || !store.has('ft:cert:LSH-FT-2026-ABC123')) fail(`a trainee couldn't save their own new certificate: ${JSON.stringify(r)}`);
+  if (r.status !== 200 || !store.has('ftstaff:cert:LSH-FT-2026-ABC123')) fail(`a trainee couldn't save their own new certificate: ${JSON.stringify(r)}`);
   r = await set('cert:LSH-FT-2026-ABC123', { certId: 'LSH-FT-2026-ABC123', traineeId: t.id, name: 'Forged', issuedBy: 'Admin' });
-  if (r.status === 200 || /Forged/.test(store.get('ft:cert:LSH-FT-2026-ABC123'))) fail('an issued certificate was written over');
+  if (r.status === 200 || /Forged/.test(store.get('ftstaff:cert:LSH-FT-2026-ABC123'))) fail('an issued certificate was written over');
   r = await set('cert:LSH-FT-2026-ZZZ999', { certId: 'LSH-FT-2026-ZZZ999', traineeId: 'someone-else', name: 'X' });
-  if (r.status === 200 || store.has('ft:cert:LSH-FT-2026-ZZZ999')) fail('a trainee made a certificate for someone else');
+  if (r.status === 200 || store.has('ftstaff:cert:LSH-FT-2026-ZZZ999')) fail('a trainee made a certificate for someone else');
   // sizes
   r = await set('tfeedback:abc123', { traineeId: t.id, text: 'x'.repeat(30000) });
   if (r.status === 200) fail('a 30 KB feedback was stored');

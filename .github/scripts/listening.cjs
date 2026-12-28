@@ -14,7 +14,7 @@ const failures = []; const fail = m => failures.push(m);
 
 async function workerChecks() {
   const worker = (await import(pathToFileURL(path.join(process.cwd(), 'worker.js')).href)).default;
-  const store = new Map([['ft:trainee:ana-cruz--b1', JSON.stringify({ id: 'ana-cruz--b1', name: 'Ana Cruz', batch: 'B1', approved: true })]]);
+  const store = new Map([['ftstaff:trainee:ana-cruz--b1', JSON.stringify({ id: 'ana-cruz--b1', name: 'Ana Cruz', batch: 'B1', approved: true })]]);
   const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off',
     LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k), list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
   const call = async (p, body, token) => { const res = await worker.fetch(new Request('http://x' + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) }), env, { waitUntil() {} }); return { status: res.status, body: await res.json().catch(() => null) }; };
@@ -49,7 +49,7 @@ async function workerChecks() {
   await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500);
 
   // the day map points to it on the three Call Listening days (Day 8: the intake recordings, the Intake deck's first day)
-  const steps = await page.evaluate(() => [3, 8, 13].map(d => (FTDays.of(d).items || []).some(x => x.at === 'tool' && x.id === 'listening')));
+  const steps = await page.evaluate(() => [3, 7, 13].map(d => (FTDays.of(d).items || []).some(x => x.at === 'tool' && x.id === 'listening')));
   if (await page.evaluate(() => (FTDays.of(11).items || []).some(x => x.at === 'tool' && x.id === 'listening'))) fail('Day 11 still has a Call Listening step (it has no listening activity)');
   if (steps.some(x => !x)) fail(`not every Call Listening day points to the log: ${JSON.stringify(steps)}`);
 

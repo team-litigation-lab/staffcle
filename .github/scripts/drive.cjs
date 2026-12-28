@@ -19,7 +19,7 @@ const failures = []; const fail = (m) => failures.push(m);
     // the LSH Training Portal (sso.cjs). What's checked here is the Drive trackers, not the sign-in.
     const env = { MASTER_ADMIN_PASSWORD: 'ci-pass', SESSION_SECRET: 'ci-secret', PORTAL_ONLY: 'off', EOD_KEY: 'ci-eod-key',
         LSH_KV: { get: async (k) => store.has(k) ? store.get(k) : null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k), list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) } };
-    store.set('ft:trainee:' + id, JSON.stringify({ id, name: 'Dee Drive', batch: 'B9', approved: true }));
+    store.set('ftstaff:trainee:' + id, JSON.stringify({ id, name: 'Dee Drive', batch: 'B9', approved: true }));
     const SHEET = 'https://docs.google.com/spreadsheets/d/1TrackerSheetIdForTheCiTest0001/edit#gid=7', DOC = 'https://docs.google.com/document/d/1MonitorDocIdForTheCiTest000001/edit';
     let shared = true, folderGone = false, typingOpen = false, typingGone = false;
     const uploads = [];   // 💾 Save to Drive: what the Worker sent to Google's upload endpoint
@@ -98,7 +98,7 @@ const failures = []; const fail = (m) => failures.push(m);
     const mon = r1.body && r1.body.review && r1.body.review.monitor;
     if (!mon || mon.found !== 1 || !mon.entries[0] || mon.entries[0].pct !== 100) fail(`the Monitoring Sheet check: ${JSON.stringify(mon)}`);
     // the trainer's score and comment survive the next check
-    const cur = JSON.parse(store.get('ft:trackerreview:' + id)); cur.days[D].trainerScore = 90; cur.days[D].comment = 'Good notes.'; cur.monitor.comment = 'Complete.';
+    const cur = JSON.parse(store.get('ftstaff:trackerreview:' + id)); cur.days[D].trainerScore = 90; cur.days[D].comment = 'Good notes.'; cur.monitor.comment = 'Complete.';
     await call('/api/storage/set', { key: 'trackerreview:' + id, value: JSON.stringify(cur) }, admin);
     const again = await call('/api/drive/check', {}, trainee);
     if (again.status !== 429) fail(`a trainee checking twice in a row should wait: ${again.status}`);
@@ -148,7 +148,7 @@ const failures = []; const fail = (m) => failures.push(m);
     // so files never shared with the service account itself still open; without the subject, the account alone can't
     const v1 = await call('/api/drive/verify', {}, trainee), vv = (v1.body || {}).verify || {};
     if (!v1.body || !v1.body.ok || !vv.folder || !vv.folder.ok || !vv.tracker || !vv.tracker.ok || !vv.monitor || !vv.monitor.ok || v1.body.share !== 'saver@lsh.example') fail(`the links should open as GDRIVE_SA_SUBJECT: ${JSON.stringify(v1.body)}`);
-    if (!(JSON.parse(store.get('ft:trackerreview:' + id)).verify || {}).folder) fail('the link check wasn\'t kept in trackerreview (the Batch Sheet reads it)');
+    if (!(JSON.parse(store.get('ftstaff:trackerreview:' + id)).verify || {}).folder) fail('the link check wasn\'t kept in trackerreview (the Batch Sheet reads it)');
     // 🔌 the connection's status, with Google's reason: the delegation refused for GDRIVE_SA_SUBJECT, the account itself fine
     tokenFail.sub = true;
     const st1 = (await call('/api/drive/status', {}, admin)).body || {};
@@ -158,15 +158,15 @@ const failures = []; const fail = (m) => failures.push(m);
     // can't open names the service account's address to share with, not GDRIVE_SA_SUBJECT's
     const n1 = uploads.length, sv = (await call('/api/drive/save', doc, trainee)).body || {};
     if (!sv.ok || uploads.length !== n1 + 1 || uploads[uploads.length - 1].bearer !== 'Bearer ci-token') fail(`a save should fall back to the service account while GDRIVE_SA_SUBJECT is refused: ${JSON.stringify(sv)}`);
-    { const rv = JSON.parse(store.get('ft:trackerreview:' + id)); delete rv.verifyAt; delete rv.verify; store.set('ft:trackerreview:' + id, JSON.stringify(rv)); }   // (checked afresh: a ✓ already given stays for its link)
+    { const rv = JSON.parse(store.get('ftstaff:trackerreview:' + id)); delete rv.verifyAt; delete rv.verify; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv)); }   // (checked afresh: a ✓ already given stays for its link)
     const vf = (await call('/api/drive/verify', {}, trainee)).body || {};
     if (!vf.ok || vf.share !== 'ci@lsh.iam.gserviceaccount.com' || !/Share it with ci@lsh\.iam\.gserviceaccount\.com/.test(((vf.verify || {}).folder || {}).error || '')) fail(`while GDRIVE_SA_SUBJECT is refused, a link check should name the service account to share with: ${JSON.stringify(vf)}`);
     // both refused: the link check can't run, and says why on the trainee's record (no silent ⏳ Pending)
     tokenFail.sa = true;
-    { const rv = JSON.parse(store.get('ft:trackerreview:' + id)); delete rv.verifyAt; store.set('ft:trackerreview:' + id, JSON.stringify(rv)); }
+    { const rv = JSON.parse(store.get('ftstaff:trackerreview:' + id)); delete rv.verifyAt; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv)); }
     await call('/api/drive/status', {}, admin);   // (signs in afresh: no token kept from before)
     const v0 = (await call('/api/drive/verify', {}, trainee)).body || {};
-    const ve = JSON.parse(store.get('ft:trackerreview:' + id)).verifyError || {};
+    const ve = JSON.parse(store.get('ftstaff:trackerreview:' + id)).verifyError || {};
     if (v0.error !== 'drive-auth' || !/unauthorized_client/.test(v0.detail || '') || !/invalid_grant/.test(v0.detail || '') || !/invalid_grant/.test(ve.detail || '')) fail(`a link check that can't sign in should keep Google's reasons: ${JSON.stringify(v0)} / ${JSON.stringify(ve)}`);
     tokenFail.sub = false; tokenFail.sa = false;
     await call('/api/drive/status', {}, admin);
@@ -179,7 +179,7 @@ const failures = []; const fail = (m) => failures.push(m);
     const p2 = (await call('/api/drive/save', doc, trainee)).body || {}, b2 = (uploads[uploads.length - 1] || {}).bearer;
     if (!p1.ok || b1 !== 'Bearer ci-token' || !p2.ok || b2 !== 'Bearer sub-token' || p2.sub === false) fail(`one 503 shouldn't switch GDRIVE_SA_SUBJECT off: ${JSON.stringify({ p1, b1, p2, b2 })}`);
     delete env.GDRIVE_SA_SUBJECT;
-    { const rv = JSON.parse(store.get('ft:trackerreview:' + id)); delete rv.verifyAt; delete rv.verify; store.set('ft:trackerreview:' + id, JSON.stringify(rv)); }   // (past the 20-second wait; a link not checked yet: a ✓ is locked for its link)
+    { const rv = JSON.parse(store.get('ftstaff:trackerreview:' + id)); delete rv.verifyAt; delete rv.verify; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv)); }   // (past the 20-second wait; a link not checked yet: a ✓ is locked for its link)
     const v2 = await call('/api/drive/verify', {}, trainee), vv2 = (v2.body || {}).verify || {};
     if (!v2.body || !v2.body.ok || (vv2.folder || {}).ok !== false || !/Share it with ci@lsh\.iam\.gserviceaccount\.com as Editor/.test((vv2.folder || {}).error || '')) fail(`without GDRIVE_SA_SUBJECT, a file the account can't open should say whom to share it with: ${JSON.stringify(v2.body)}`);
     delete env.GDRIVE_SA_EMAIL; delete env.GDRIVE_SA_KEY;
@@ -190,7 +190,7 @@ const failures = []; const fail = (m) => failures.push(m);
     const sh1 = await call('/api/drive/shots', {}, trainee);
     const f1 = ((sh1.body || {}).shots || {}).files || [];
     if (!sh1.body || !sh1.body.ok || f1.length !== 1 || f1[0].kind !== 'typing' || f1[0].date !== '2026-10-26' || f1[0].slot !== 'AM' || !f1[0].named || !/file\/d\/f2/.test(f1[0].link)) fail(`the test screenshot in the folder wasn't found as the 10/26 AM typing test: ${JSON.stringify(sh1.body)}`);
-    const kept = JSON.parse(store.get('ft:trackerreview:' + id));
+    const kept = JSON.parse(store.get('ftstaff:trackerreview:' + id));
     if (!kept.days[D] || kept.days[D].trainerScore !== 90 || !kept.monitor) fail('looking for the test screenshots lost the tracker\'s checks');
     if ((await call('/api/drive/shots', {}, trainee)).status !== 429) fail('a trainee looking for their screenshots twice in a minute should wait');
     const shA = await call('/api/drive/shots', { ids: [id, 'nobody--b9'] }, admin);
@@ -198,12 +198,12 @@ const failures = []; const fail = (m) => failures.push(m);
     if (rs.length !== 2 || rs[0].shots !== 1 || rs[1].error !== 'no-folder') fail(`the trainer's check of a batch: ${JSON.stringify(shA.body)}`);
     // ✅ the day's compliance (dailyCompliance): the AM typing and the spelling taken on the platform, the day's EOD pasted, the
     // output link submitted; no PM typing
-    store.set('ft:skills:' + id, JSON.stringify({ typing: [{ date: D, slot: 'AM', wpm: 40 }], spelling: [{ date: D, score: 18 }] }));
-    const dr = JSON.parse(store.get('ft:drive:' + id)); dr.days[D] = Object.assign({}, dr.days[D], { eod: { text: `Subject: Daily Report ${D.slice(5, 7)}/${D.slice(8)}/${D.slice(2, 4)}\n\nAccomplishments/Completed Tasks:\n- the Reception lesson\n\nThese are the things I've learned that I can put into practice later on:\n- I learned verification. You confirm the name and DOB first.\n- I learned the warm transfer. You brief the case manager first.\n- I learned the CMS notes. Every call gets a note on the file.\n\nOn queue for tomorrow:\n- Calendar Management\n`, at: new Date(D + 'T19:00:00Z').toISOString() } });
-    store.set('ft:drive:' + id, JSON.stringify(dr));
+    store.set('ftstaff:skills:' + id, JSON.stringify({ typing: [{ date: D, slot: 'AM', wpm: 40 }], spelling: [{ date: D, score: 18 }] }));
+    const dr = JSON.parse(store.get('ftstaff:drive:' + id)); dr.days[D] = Object.assign({}, dr.days[D], { eod: { text: `Subject: Daily Report ${D.slice(5, 7)}/${D.slice(8)}/${D.slice(2, 4)}\n\nAccomplishments/Completed Tasks:\n- the Reception lesson\n\nThese are the things I've learned that I can put into practice later on:\n- I learned verification. You confirm the name and DOB first.\n- I learned the warm transfer. You brief the case manager first.\n- I learned the CMS notes. Every call gets a note on the file.\n\nOn queue for tomorrow:\n- Calendar Management\n`, at: new Date(D + 'T19:00:00Z').toISOString() } });
+    store.set('ftstaff:drive:' + id, JSON.stringify(dr));
     const nightly = await call('/api/tracker/check', { id }, admin);
     if (!((nightly.body || {}).results || []).some(r => r.tests && r.shots === 1)) fail(`the nightly check didn't look for the test screenshots: ${JSON.stringify(nightly.body)}`);
-    const comp = ((JSON.parse(store.get('ft:trackerreview:' + id)).compliance) || {})[D];
+    const comp = ((JSON.parse(store.get('ftstaff:trackerreview:' + id)).compliance) || {})[D];
     // (📒 the Monitoring Sheet: no batch start here, so no day the slides ask for an update — null, not counted: TR.MONITOR_SCHEDULE)
     if (!comp || comp.parts.tests !== 67 || !comp.tests.AM || comp.tests.PM || !comp.tests.SP || comp.parts.eod !== 100 || comp.outputsWork !== 100 || comp.parts.outputs !== (comp.instr ? Math.round((100 + comp.instr.pct) / 2) : 100)
       || typeof comp.parts.tracker !== 'number' || comp.parts.monitor !== null || typeof comp.pct !== 'number') fail(`the day's compliance: ${JSON.stringify(comp)}`);
@@ -213,8 +213,8 @@ const failures = []; const fail = (m) => failures.push(m);
     const six = { monitor: DOC, tracker: SHEET, folder: 'https://drive.google.com/drive/folders/abcFolderId01', tam: 'https://docs.google.com/document/d/1TamDocIdForTheCiTest0000001/edit',
       typing: 'https://drive.google.com/drive/folders/1TypingFolderIdForCi01', spelling: 'https://drive.google.com/drive/folders/1SpellingFolderIdCi001' };
     Object.assign(META, { '1TamDocIdForTheCiTest0000001': 'Week 1 notes', '1TypingFolderIdForCi01': 'Typing Tests', '1SpellingFolderIdCi001': null });
-    store.set('ft:drive:' + id, JSON.stringify(Object.assign(JSON.parse(store.get('ft:drive:' + id)), six)));
-    { const rv = JSON.parse(store.get('ft:trackerreview:' + id)); delete rv.verify; delete rv.verifyAt; store.set('ft:trackerreview:' + id, JSON.stringify(rv)); }
+    store.set('ftstaff:drive:' + id, JSON.stringify(Object.assign(JSON.parse(store.get('ftstaff:drive:' + id)), six)));
+    { const rv = JSON.parse(store.get('ftstaff:trackerreview:' + id)); delete rv.verify; delete rv.verifyAt; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv)); }
     env.GDRIVE_SA_EMAIL = 'ci@lsh.iam.gserviceaccount.com'; env.GDRIVE_SA_KEY = `-----BEGIN PRIVATE KEY-----\\n${pk}\\n-----END PRIVATE KEY-----`; env.GDRIVE_SA_SUBJECT = 'saver@lsh.example';
     const lk1 = await call('/api/drive/verify', { id }, admin), L1 = (lk1.body || {}).verify || {};
     if (!L1.monitor || !L1.monitor.ok || !L1.tracker.ok || !L1.folder.ok || !L1.typing || !L1.typing.ok) fail(`the links that open and are the right ones aren't ✓: ${JSON.stringify(L1)}`);
@@ -225,8 +225,8 @@ const failures = []; const fail = (m) => failures.push(m);
     if (metaCalls.includes('1MonitorDocIdForTheCiTest000001')) fail('a ✓ link was checked again: it should stay locked for that link');
     // (the trainee replaces the TAM link: checked again, and ✓)
     const tamNew = 'https://docs.google.com/document/d/1TamDocNewForTheCiTest000002/edit'; META['1TamDocNewForTheCiTest000002'] = 'LSH Task Assessment Manual (TAM) | B9 Dee Drive';
-    store.set('ft:drive:' + id, JSON.stringify(Object.assign(JSON.parse(store.get('ft:drive:' + id)), { tam: tamNew })));
-    { const rv = JSON.parse(store.get('ft:trackerreview:' + id)); delete rv.verifyAt; store.set('ft:trackerreview:' + id, JSON.stringify(rv)); }   // (past the 20-second wait)
+    store.set('ftstaff:drive:' + id, JSON.stringify(Object.assign(JSON.parse(store.get('ftstaff:drive:' + id)), { tam: tamNew })));
+    { const rv = JSON.parse(store.get('ftstaff:trackerreview:' + id)); delete rv.verifyAt; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv)); }   // (past the 20-second wait)
     metaCalls.length = 0;
     const lk2 = await call('/api/drive/verify', {}, trainee), L2 = (lk2.body || {}).verify || {};
     if (!L2.tam || !L2.tam.ok || L2.tam.url !== tamNew) fail(`a new link wasn't checked again: ${JSON.stringify(L2.tam)}`);
@@ -235,16 +235,16 @@ const failures = []; const fail = (m) => failures.push(m);
 
     // a folder that can't be read keeps the screenshots already found, and says so
     folderGone = true;
-    const shB = await call('/api/drive/shots', { id }, admin), kept2 = JSON.parse(store.get('ft:trackerreview:' + id)).shots;
+    const shB = await call('/api/drive/shots', { id }, admin), kept2 = JSON.parse(store.get('ftstaff:trackerreview:' + id)).shots;
     if (!shB.body || (shB.body.results[0] || {}).error !== 'no-access' || kept2.error !== 'no-access' || (kept2.files || []).length !== 1) fail(`an unreadable folder should keep what was found and say so: ${JSON.stringify(kept2)}`);
     folderGone = false;
     // only SOME of the folders can't be read (the Typing Tests folder, just now): the screenshots already found in it are kept,
     // with the ones in the folders that were read
     typingOpen = true;
-    const shC = await call('/api/drive/shots', { id }, admin), kept3 = JSON.parse(store.get('ft:trackerreview:' + id)).shots;
+    const shC = await call('/api/drive/shots', { id }, admin), kept3 = JSON.parse(store.get('ftstaff:trackerreview:' + id)).shots;
     if ((shC.body.results[0] || {}).shots !== 2 || !(kept3.files || []).some(f => /file\/d\/t1/.test(f.link) && f.kind === 'typing' && f.in === 'typing')) fail(`the Typing Tests folder's screenshot wasn't found: ${JSON.stringify(kept3)}`);
     typingGone = true;
-    await call('/api/drive/shots', { id }, admin); const kept4 = JSON.parse(store.get('ft:trackerreview:' + id)).shots;
+    await call('/api/drive/shots', { id }, admin); const kept4 = JSON.parse(store.get('ftstaff:trackerreview:' + id)).shots;
     if (kept4.error || (kept4.files || []).length !== 2 || !kept4.files.some(f => /file\/d\/t1/.test(f.link)) || !(kept4.unread || []).includes('typing')) fail(`a folder that can't be read when the others can should keep its screenshots already found: ${JSON.stringify(kept4)}`);
     typingOpen = typingGone = false;
     // a file that isn't shared: Google answers with its sign-in page
@@ -260,15 +260,15 @@ const failures = []; const fail = (m) => failures.push(m);
     // (the past training days as the backfill counts them (weekdays less the holidays): from the registration's date, Pacific time, up to today, by calendar date)
     { const back = new Date(Date.now() - 9 * 864e5), wk = [], today = TR.ptDate();
       for (let t = Date.parse(TR.ptDate(back) + 'T12:00:00Z'); ; t += 864e5) { const d = new Date(t).toISOString().slice(0, 10); if (d >= today) break; if (TR.isTrainingDay(d)) wk.push(d); }
-      const tr0 = JSON.parse(store.get('ft:trainee:' + id)); tr0.registeredAt = back.toISOString(); store.set('ft:trainee:' + id, JSON.stringify(tr0));
+      const tr0 = JSON.parse(store.get('ftstaff:trainee:' + id)); tr0.registeredAt = back.toISOString(); store.set('ftstaff:trainee:' + id, JSON.stringify(tr0));
       // (a day worked out before the platform's own work counted, v1: worked out again; practice logged on the platform the
       // second day: 🖥 Platform 100%)
-      const rv0 = JSON.parse(store.get('ft:trackerreview:' + id)); rv0.compliance = { [wk[0]]: { pct: 0, parts: { tracker: 0 } } }; store.set('ft:trackerreview:' + id, JSON.stringify(rv0));
-      store.set('ft:progress:' + id, JSON.stringify({ traineeId: id, data: { 'work-log': [{ at: wk[1] + 'T16:00:00Z', kind: 'lab', label: 'Intake Practice', score: 80 }] } }));
-      store.set('ft:skills:' + id, JSON.stringify({ typing: [{ id: 'bt', at: new Date(wk[0] + 'T15:00:00Z').toISOString(), date: wk[0], slot: 'AM', net: 40, acc: 95 }], spelling: [] }));
+      const rv0 = JSON.parse(store.get('ftstaff:trackerreview:' + id)); rv0.compliance = { [wk[0]]: { pct: 0, parts: { tracker: 0 } } }; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv0));
+      store.set('ftstaff:progress:' + id, JSON.stringify({ traineeId: id, data: { 'work-log': [{ at: wk[1] + 'T16:00:00Z', kind: 'lab', label: 'Intake Practice', score: 80 }] } }));
+      store.set('ftstaff:skills:' + id, JSON.stringify({ typing: [{ id: 'bt', at: new Date(wk[0] + 'T15:00:00Z').toISOString(), date: wk[0], slot: 'AM', net: 40, acc: 95 }], spelling: [] }));
       const bf = await call('/api/compliance/backfill', { ids: [id] }, admin);
       if (!bf.body || !bf.body.ok || bf.body.filled[id] !== wk.length) fail(`the backfill didn't work out the ${wk.length} past training days: ${JSON.stringify(bf.body)}`);
-      const c = JSON.parse(store.get('ft:trackerreview:' + id)).compliance || {}, c0 = c[wk[0]] || {};
+      const c = JSON.parse(store.get('ftstaff:trackerreview:' + id)).compliance || {}, c0 = c[wk[0]] || {};
       if (!c0.backfilled || !c0.tests || !c0.tests.AM || c0.parts.tracker !== null) fail(`a backfilled day isn't marked, misses its test, or counts an unchecked tracker as 0: ${JSON.stringify(c0)}`);
       if (!(c0.v >= 2)) fail(`a day worked out before the new rules wasn't worked out again: ${JSON.stringify(c0)}`);
       const c1 = c[wk[1]] || {}, c2 = c[wk[2]] || {};
@@ -280,33 +280,33 @@ const failures = []; const fail = (m) => failures.push(m);
       // 🔄 Update all scores (redo, redoCompliance): every training day again from what the platform keeps now — a lesson
       // finished and a Knowledge Check taken on a past day count as that day's progress; a tracker checked on the day keeps its %
       const w1 = wk[1], at1 = new Date(w1 + 'T17:00:00Z').toISOString();
-      store.set('ft:progress:' + id, JSON.stringify({ data: { 'day-progress': { 3: { studied: true, studiedAt: at1, history: [{ score: 90, passed: true, date: at1 }] } } } }));
-      { const rv = JSON.parse(store.get('ft:trackerreview:' + id)); rv.compliance[w1].parts.tracker = 80; store.set('ft:trackerreview:' + id, JSON.stringify(rv)); }
-      const before = (JSON.parse(store.get('ft:trackerreview:' + id)).compliance[w1] || {}).pct;
+      store.set('ftstaff:progress:' + id, JSON.stringify({ data: { 'day-progress': { 3: { studied: true, studiedAt: at1, history: [{ score: 90, passed: true, date: at1 }] } } } }));
+      { const rv = JSON.parse(store.get('ftstaff:trackerreview:' + id)); rv.compliance[w1].parts.tracker = 80; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv)); }
+      const before = (JSON.parse(store.get('ftstaff:trackerreview:' + id)).compliance[w1] || {}).pct;
       if ((await call('/api/compliance/backfill', { ids: [id], redo: true }, trainee)).status !== 403) fail('a trainee could update all scores');
       const rd = await call('/api/compliance/backfill', { ids: [id], redo: true }, admin);
       if (!rd.body || !rd.body.ok || rd.body.redone[id] !== wk.length + (TR.isTrainingDay(today) ? 1 : 0)) fail(`Update all scores didn't work out every training day: ${JSON.stringify(rd.body)}`);
-      const cRedo = JSON.parse(store.get('ft:trackerreview:' + id)).compliance[w1] || {};
+      const cRedo = JSON.parse(store.get('ftstaff:trackerreview:' + id)).compliance[w1] || {};
       if (cRedo.parts.platform !== 100 || !(cRedo.platform || []).some(x => /Lesson 3 deck finished/.test(x)) || !(cRedo.platform || []).some(x => /Knowledge Check/.test(x))) fail(`a day's progress on the platform isn't counted: ${JSON.stringify(cRedo)}`);
       if (cRedo.parts.tracker !== 80 || !cRedo.backfilled || !(cRedo.pct > before)) fail(`Update all scores lost the day's tracker check or the backfilled mark, or the score didn't go up: ${JSON.stringify(cRedo)} (was ${before})`);
-      const cOther = JSON.parse(store.get('ft:trackerreview:' + id)).compliance[wk[2]] || {};
+      const cOther = JSON.parse(store.get('ftstaff:trackerreview:' + id)).compliance[wk[2]] || {};
       if (wk[2] && cOther.parts.platform !== 0) fail(`a day with no progress on the platform counts it: ${JSON.stringify(cOther.parts)}`); }
 
     // 📧 EOD monitoring: an EOD emailed to the platform's address (worker.js email → receiveEod) is matched to the trainee by the
     // address they send from, kept as the day's EOD and checked against its template; one no trainee matches is kept for the trainer
-    { const dv = JSON.parse(store.get('ft:drive:' + id)); dv.eodFrom = 'dee.drive@gmail.com'; store.set('ft:drive:' + id, JSON.stringify(dv));
+    { const dv = JSON.parse(store.get('ftstaff:drive:' + id)); dv.eodFrom = 'dee.drive@gmail.com'; store.set('ftstaff:drive:' + id, JSON.stringify(dv));
       const D2 = TR.ptDate(), [yy, mm, dd] = D2.split('-'), body = `Accomplishments/Completed Tasks:\n- Finished the Reception deck\n\nThese are the things I've learned that I can put into practice later on:\n- I learned caller verification. You confirm the name, DOB and DOL first.\n- I learned the warm transfer. You brief the case manager before connecting.\n- I learned the Ring Channel. It plays the call while I take notes.\n\nOn queue for tomorrow:\n- Calendar Management\n`;
       const raw = `From: Dee Drive <Dee.Drive@gmail.com>\r\nSubject: Daily Report ${mm}/${dd}/${yy.slice(2)}\r\nContent-Type: multipart/alternative; boundary="b1"\r\n\r\n--b1\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n${body.replace(/\n/g, '\r\n').replace(/=/g, '=3D')}\r\n--b1--\r\n`;
       const hdr = new Map([['from', 'Dee Drive <Dee.Drive@gmail.com>'], ['subject', `Daily Report ${mm}/${dd}/${yy.slice(2)}`], ['date', new Date(D2 + 'T19:00:00Z').toUTCString()]]);
       await worker.email({ from: 'dee.drive@gmail.com', raw: new Response(raw).body, headers: { get: k => hdr.get(k) || null } }, env, { waitUntil() {} });
-      const e1 = ((JSON.parse(store.get('ft:drive:' + id)).days || {})[D2] || {}).eod || {};
+      const e1 = ((JSON.parse(store.get('ftstaff:drive:' + id)).days || {})[D2] || {}).eod || {};
       if (e1.via !== 'email' || !/warm transfer/.test(e1.text || '')) fail(`the emailed EOD wasn't kept as the day's EOD: ${JSON.stringify(e1).slice(0, 200)}`);
       // an EOD's text read right (worker.js mimeText): an HTML-only EOD with a screenshot attached is read from its HTML, not
       // the screenshot's bytes; an attached .txt file isn't the EOD either; quoted-printable and base64 UTF-8 (curly quotes,
       // dashes, accents) and a windows-1252 part read as written (sent from an address no trainee has: admin:eod-unmatched)
       const mimeEod = async (mime) => { const h = new Map([['from', 'Mime Tester <mime@x.com>'], ['subject', 'Daily Report']]);
         await worker.email({ from: 'mime@x.com', raw: new Response('From: Mime Tester <mime@x.com>\r\nSubject: Daily Report\r\n' + mime).body, headers: { get: k => h.get(k) || null } }, env, { waitUntil() {} });
-        return (JSON.parse(store.get('ft:admin:eod-unmatched') || '{"items":[]}').items[0] || {}).text || ''; };
+        return (JSON.parse(store.get('ftstaff:admin:eod-unmatched') || '{"items":[]}').items[0] || {}).text || ''; };
       const att = await mimeEod('Content-Type: multipart/mixed; boundary="m1"\r\n\r\n--m1\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<p>Accomplishments/Completed Tasks:</p><li>the HTML EOD</li>\r\n--m1\r\nContent-Type: image/png; name="shot.png"\r\nContent-Disposition: attachment; filename="shot.png"\r\nContent-Transfer-Encoding: base64\r\n\r\n' + Buffer.from('\x89PNG\r\n\x1a\nBINARYDATA', 'latin1').toString('base64') + '\r\n--m1--\r\n');
       if (!/the HTML EOD/.test(att) || /PNG|BINARY/.test(att)) fail(`an attachment was read as the EOD instead of its HTML: ${JSON.stringify(att).slice(0, 120)}`);
       const txt = await mimeEod('Content-Type: multipart/mixed; boundary="m2"\r\n\r\n--m2\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Disposition: attachment; filename="notes.txt"\r\n\r\nnot the EOD\r\n--m2\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nthe real EOD\r\n--m2--\r\n');
@@ -317,7 +317,7 @@ const failures = []; const fail = (m) => failures.push(m);
       if (b64.trim() !== 'I’ve learned — café') fail(`a base64 UTF-8 EOD came out garbled: ${JSON.stringify(b64)}`);
       const w1252 = await mimeEod('Content-Type: text/plain; charset=windows-1252\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nI=92ve learned =97 caf=E9\r\n');
       if (w1252.trim() !== 'I’ve learned — café') fail(`a windows-1252 EOD came out garbled: ${JSON.stringify(w1252)}`);
-      const cc = (JSON.parse(store.get('ft:trackerreview:' + id)).compliance || {})[D2] || {};
+      const cc = (JSON.parse(store.get('ftstaff:trackerreview:' + id)).compliance || {})[D2] || {};
       if (!cc.eodCheck || cc.parts.eod !== 100 || cc.eodCheck.via !== 'email') fail(`the emailed EOD wasn't checked (100%): ${JSON.stringify(cc.eodCheck || cc.parts)}`);
       // an EOD missing its learnings: its % and what is missing
       const r2 = await call('/api/eod/receive', { from: 'Dee Drive <dee.drive@gmail.com>', subject: 'EOD', date: new Date(D2 + 'T19:30:00Z').toISOString(), text: 'Accomplishments/Completed Tasks:\n- the deck\n' }, admin);
@@ -331,7 +331,7 @@ const failures = []; const fail = (m) => failures.push(m);
       const gm = { from: 'Dee Drive <dee.drive@gmail.com>', subject: `Daily Report ${D3.slice(5, 7)}/${D3.slice(8)}/${D3.slice(2, 4)}`, date: new Date(D3 + 'T20:00:00Z').toISOString(), text: 'Accomplishments/Completed Tasks:\n- the Gmail EOD\n' };
       if ((await inb(gm)).status !== 403 || (await inb(gm, 'wrong-key')).status !== 403) fail('an EOD without the Worker\'s key was taken');
       const g1 = await inb(gm, 'ci-eod-key');
-      const ge = ((JSON.parse(store.get('ft:drive:' + id)).days || {})[D3] || {}).eod || {};
+      const ge = ((JSON.parse(store.get('ftstaff:drive:' + id)).days || {})[D3] || {}).eod || {};
       if (g1.status !== 200 || !g1.body.matched || g1.body.id !== id || !/the Gmail EOD/.test(ge.text || '')) fail(`the Gmail EOD wasn't kept as the trainee's: ${JSON.stringify(g1.body).slice(0, 200)}`);
       if ((await inb({ from: '', text: '' }, 'ci-eod-key')).status !== 400) fail('an empty EOD wasn\'t refused');
       if ((await call('/api/eod/inbox', {}, trainee)).body.address !== 'team-litigation@legalsupporthelp.com') fail('the EOD address trainees CC isn\'t team-litigation@');

@@ -2818,9 +2818,9 @@ FTBatchSheet.refreshMe = function(){ if(!meOn()) return; B.me = null; B.data = n
 const __routeRender = window.render;
 window.render = function(){
   // (🏅 My Performance, #/scorecard, is now part of this page: a trainee who opens it lands here)
-  if(state.view === "scorecard" && isTrainee()){ state.view = ME; try{ if(typeof syncRouteHash === "function") syncRouteHash(); }catch(err){} }
+  // (🧑‍💼 staff edition: a learner’s own page is 🏅 My Scores)
+  if(state.view === ME){ state.view = isTrainee() ? "scorecard" : "modules"; try{ if(typeof syncRouteHash === "function") syncRouteHash(); }catch(err){} }
   if(state.view !== ME) return __routeRender.apply(this, arguments);
-  if(!isTrainee()){ state.view = "modules"; return __routeRender.apply(this, arguments); }
   const app = document.getElementById("app");
   app.innerHTML = renderTopbar() + `<main class="main-dash">${renderMine()}</main>` + renderFooter();
   try{ afterRender(); }catch(err){}
@@ -2830,7 +2830,7 @@ window.EXTRA_ROUTE_LABELS = Object.assign({}, window.EXTRA_ROUTE_LABELS || {}, {
 const __top = window.renderTopbar;
 window.renderTopbar = function(){
   const html = __top.apply(this, arguments);
-  if(!isTrainee()) return html;
+  return html;   // (🧑‍💼 staff edition)
   const t = document.createElement("template"); t.innerHTML = html;
   const nav = t.content.querySelector(".topbar .nav"); if(!nav || nav.querySelector(".bs-mybtn")) return html;
   const btn = `<button type="button" class="lp-sec bs-mybtn${state.view === ME ? " active" : ""}" onclick="goto('${ME}')" title="Your grades from every grading system and your progress on one page: lessons, Knowledge Checks, practice and scores">📋 My Progress &amp; Performance</button>`;
