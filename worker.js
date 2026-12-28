@@ -53,6 +53,8 @@ import { ASSESS_KEYS } from "./assess-keys.js";   // 🔑 the on-platform assess
 const TR = globalThis.FTTrackerRules;
 
 /* ---------- KV with the "ft:" namespace prefix ---------- */
+// (🧑‍💼 the staff edition binds no GEMINI_RELAY: the account is at its 500-namespace limit, and no trainer scores anyone here, so
+//  the guard below never runs, kvOf merges each save itself, and Gemini is called directly)
 const KV_PREFIX = "ftstaff:";   // the staff edition: its own records in the shared course KV, never Foundational Training's "ft:"
 /* 🛡 THE TRAINERS' SCORE RECORDS, GUARDED (labreview:<id> — 🧑‍🏫 Graders, Trainer Inputs, the scorecards; kcreview:<id>;
    trainerfb:<id>). KV is eventually consistent: a read can be a copy up to a minute old, and every save here reads the
