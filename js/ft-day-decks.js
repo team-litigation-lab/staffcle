@@ -159,7 +159,7 @@ window.EXTRA_ROUTE_LABELS = Object.assign({}, window.EXTRA_ROUTE_LABELS || {}, {
    cream, orange-bordered sheet; orange corner shapes. A lesson day opens on its day card. ---------- */
 // what a slide is, at a glance: the kind of work on the pill
 // 📎 the slides labelled Additional Reference, by day: their slide id
-const REFERENCE = {3: ["s2"], 14: ["s1"], 15: ["s2p", "s3m", "s3f"]};
+const REFERENCE = {3: ["s2"], 14: ["s1"], 15: ["s3m"]};
 function kindOf(s, html){
   const h = String(s.h || "");
   if(s.trainer) return {ic: "📌", label: "From your trainer"};
@@ -1495,7 +1495,7 @@ const LESSON_CARDS = {
       // (the evaluation is off the deck: its row opens it in ✍️ Knowledge Check, the way back the LOR Drafting Activity)
       {t: "Policy Disclosure, Claim & Liability Evaluation", sub: "Assessment activities 1 & 2, from the Dec Pages · in ✍️ Knowledge Check", k: "assessment", run: "FTDayDecks.assessDoc(11, 7, 'policy-disclosure', 's1', 'lor')", day: 11},
       {t: "LOR Drafting Activity", sub: "The 1P and 3P letters · instructions & reminders, in the LOR Drafting tool", k: "interactive", d: 11, s: "s1", go: "lor"},
-      {t: "Tutorial Demo Recording", sub: "Saving LORs to SA and sending them to the 1P & 3P insurers", k: "watch", d: 12, s: "s1"},
+      {t: "Tutorial Video", sub: "Saving LORs to SA and sending them to the 1P & 3P insurers", k: "watch", d: 12, s: "s1"},
       {t: "Adding 1P and 3P Insurance Information, Tools & Naming Convention", sub: "The updated SA steps for your process guide · Smart Advocate, Notepad, Nitro Pro · the LOR file names", k: "read", d: 12, s: "s1b"},
       ],
     // (no discussion slide of the guide's after ▶ Start Training: it only pointed to the lesson deck and the Process
@@ -1515,10 +1515,8 @@ const LESSON_CARDS = {
       // (no shadowing: Day 15's Shadowing Session is off the training, build/day-decks.cjs SKIP)
       {t: "Lien Balance Verification Request", sub: "Tutorial video · take notes for your guide", k: "watch", d: 15, s: "s1"},
       {t: "Notes for Your Guide: Naming, Reports & Subject Line", sub: "The LV naming convention, the Notes and Tasks report formats, the e-mail subject line", k: "read", d: 15, s: "s1b"},
-      {t: "Recorded Demo: Lien Balance Verification Request", sub: "A recorded demonstration to watch", k: "watch", d: 15, s: "s2p"},
-      {t: "Saving Medical Bills & Records", sub: "The step-by-step slides, a sample demo, the naming conventions and reports", k: "reference", d: 15, s: "s3m"},
+      {t: "Saving Medical Bills & Records", sub: "The step-by-step slides, the naming conventions and reports", k: "reference", d: 15, s: "s3m"},
       // (Day 14's MedLOR tutorial video: build/day-decks.cjs MOVE)
-      {t: "Sending MedLOR (Filevine): Recorded Demos", sub: "The MedLOR demo as recorded on Filevine · for reference: the tutorial is in SmartAdvocate", k: "reference", d: 15, s: "s3f"},
       ],
     tools: [["Tools:", "Smart Advocate, Microsoft Word, Nitro Pro"], "MedLOR: <i>MED - Lien Holder(Medical Provider) - MedLOR with Unsworn COR and HIPAA mm.dd.yy (VA’s first name)</i>",
       "HIPAA certificate: <i>HIPAA Certificate_[Your Name]</i>"],

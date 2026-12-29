@@ -19,6 +19,10 @@ module.exports = function(decks){
   drop(12, "s1dp");
   drop(14, "s1ep");
   drop(16, "s2b");
+  // no demos, live or recorded (the how-to tutorial videos stay)
+  drop(16, "s2p", "s3f");
+  sub(12, "s1", [["Tutorial Demo Recording on Saving", "Tutorial Video: Saving"], ["Tutorial Demo Recording on Saving", "Tutorial Video: Saving"]]);
+  sub(16, "s3m", [[/<p><a class="viewer-link"[^>]*data-title="[^"]*Sample Demo"[\s\S]*?<\/p>\n?/, ""]]);
 
   sub(1, "pm", [[" We will only know if the installation was successful when we start using the firm’s CMS (SA) which is scheduled for around the 8th or 9th of your classroom training.", " You will know when you first use the firm’s CMS (SA)."],
     [" Please be reminded once again that the shift starts at 8:00 AM PST.", ""]]);
@@ -59,8 +63,6 @@ module.exports = function(decks){
     ["before proceeding with the demo.", "before you follow the tutorial."], ["Therefore, for this demo, ALL THE TABS", "Therefore, ALL THE TABS"], ["For the purposes of this demo, use", "Use"],
     ["into the relevant sections of your process guide and apply them during the demo.", "into the relevant sections of your work guide."]]);
 
-  name(16, "s2p", "Recorded Demo: Lien Balance Verification Request");
-  sub(16, "s2p", [[/data-title="Sending Lien Balance Verification request using SA\.[^"]*"/, 'data-title="Sending a Lien Balance Verification request using SA"']]);
   // (the MedLOR recorded-demonstration day is all trainer-run: the last day takes its number, so the course is Days 1–15)
   decks[15] = Object.assign({}, decks[16], {day: 15, heading: String(decks[16].heading || "").replace(/16/g, "15")}); delete decks[16];
 
@@ -68,7 +70,7 @@ module.exports = function(decks){
     .replace(/program=FT(?![A-Z])/g, "program=FTSTAFF");
   for(const d of Object.values(decks)) for(const s of d.slides){ s.html = clean(s.html); s.h = s.h.replace(/^(AM|PM|Entire Day)\s*:\s*/i, ""); }
   // nothing that needs a trainer may be left on a slide
-  const left = /\b(trainers?|facilitators?|one-on-one|your turn|standby|monitoring sheet|task tracker|spelled|sent via DM|breakout)\b/i;
+  const left = /\b(trainers?|facilitators?|one-on-one|your turn|standby|monitoring sheet|task tracker|spelled|sent via DM|breakout|demos?)\b/i;
   for(const d of Object.values(decks)) for(const s of d.slides){ if(s.placeholder) continue;
     const t = (s.h + " " + s.html).replace(/<[^>]+>/g, " "), m = left.exec(t);
     if(m) throw new Error(`Staff edition: Day ${d.day} ${s.id} still says “${t.slice(Math.max(0, m.index - 60), m.index + 60)}”`); }

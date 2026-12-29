@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'); const signIn = require('./sign-in.cjs');
 const BASE = process.argv[2] || 'http://localhost:8787/';
 const failures = []; const fail = (m) => failures.push(m);
-const BAD = /trainer|facilitator|breakout|monitoring sheet|task tracker|standby|cohort|training gc|(?:activities|drive) folder|mock call with|shadow(?:ing)? (?:session|buddy)/i;
+const BAD = /trainer|facilitator|breakout|monitoring sheet|task tracker|standby|cohort|training gc|(?:activities|drive) folder|mock call with|shadow(?:ing)? (?:session|buddy)|\bdemos?\b/i;
 (async () => {
   const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   let at = 'sign-in'; page.on('pageerror', e => fail(`${at}: page error: ${e.message}`));
