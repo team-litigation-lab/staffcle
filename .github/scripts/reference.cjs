@@ -3,7 +3,7 @@
 //     activities the training team asked for (Day 5's Attorney Calendar activity, Day 8's Intake Worksheet); nothing else;
 //   - a transcription's automatic score, a breakout worksheet, a Knowledge Check, the Monitoring Sheet,
 //     a typing test and every other source's items are reference;
-//   - a lesson is finished once its Knowledge Check is submitted or graded, whatever its mark (no 70% gate);
+//   - staff edition: a lesson is finished once its Knowledge Check is passed (70%), one without a check once it's gone through;
 //   - the Weekly Ranking's scored columns are the scorecards' and the three assessments', the rest reference.
 // Usage: node .github/scripts/reference.cjs   (no browser, no network)
 const path = require('path');
@@ -21,9 +21,10 @@ const no = [[{ ref: 'act:reception-live', auto: true }, T],
 yes.push([{ ref: 'kc:3' }, { id: 'kc' }]);   // (✍️ a Knowledge Check: scored)
 yes.forEach(([it, s]) => { if (!F.scored(it, s)) fail.push(`${s.id} ${it.ref} should be scored`); });
 no.forEach(([it, s]) => { if (F.scored(it, s)) fail.push(`${s.id} ${it.ref || it.name || '(no ref)'}${it.auto ? ' (auto)' : ''} should be Additional Reference`); });
-if (!F.lessonDone({ score: 40 }) || !F.lessonDone({ submittedAt: '2026-11-01' }) || F.lessonDone({}) || F.lessonDone(null)) fail.push('a submitted or graded Knowledge Check, whatever its mark, should finish the lesson; nothing done, not');
+if (F.PASS !== 70 || !F.lessonDone({ done: true, score: 70 }) || !F.lessonDone({ done: true }) || F.lessonDone({ done: true, score: 69 }) || F.lessonDone({ score: 90 }) || F.lessonDone({ submittedAt: '2026-11-01' }) || F.lessonDone({}) || F.lessonDone(null)) fail.push('70% on the Knowledge Check should finish the lesson, and nothing less');
+if (JSON.stringify(F.reopen({ 1: { done: true, score: 40, date: 'x' }, 2: { done: true, score: 70 }, 3: { done: true }, 4: null })) !== JSON.stringify({ 1: { done: false, score: 40, date: 'x' }, 2: { done: true, score: 70 }, 3: { done: true }, 4: null })) fail.push('a lesson finished below 70% before the pass mark should be open again, its score kept, and no other');
 const col = src => F.refCol({ type: 'score', src });
 if (col('kc:1') || col('trainer:Intake Packet') || col('drive:Auto Liability') || col('drive:Common Terms') || col('drive:')) fail.push('the scorecards\' and assessments\' Weekly Ranking columns should be scored');
 if (!col('day:monitor') || !col('compliance') || !col('pdp') || !col('drive:PI Reading Task') || col('') ) fail.push('the other Weekly Ranking columns should be Additional Reference');
 if (fail.length) { console.error('Additional Reference check FAILED:\n - ' + fail.join('\n - ')); process.exit(1); }
-console.log('Additional Reference check passed (only the trainer\'s scorecards and the three answer-key assessments are scored; a submitted Knowledge Check finishes its lesson; the Weekly Ranking scores only their columns and the trainer\'s typed ones).');
+console.log('Additional Reference check passed (only the trainer\'s scorecards and the three answer-key assessments are scored; a Knowledge Check at 70% finishes its lesson; the Weekly Ranking scores only their columns and the trainer\'s typed ones).');
