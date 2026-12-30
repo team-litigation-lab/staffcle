@@ -164,8 +164,8 @@ window.LSH_PROGRAM = {
     {id:"skills", reference:true, icon:"🧪", label:"Typing & Spelling", key:"skills:",
       about:"Your daily tests (Typing twice a day, Spelling once), taken in the Practice Lab or saved as a screenshot in your Drive folder: your daily compliance, your typing speed against the 60 WPM clients look for (the average of your last 10), and your spelling average.",
       items: ctx => typeof window.ftSkillItems === "function" ? window.ftSkillItems(ctx) : []},
-    {id:"drills", reference:true, icon:"🏷", label:"Naming & Reporting Drills", key:"drills:",
-      about:"Your best round on each set of drills: the file names, Notes and Tasks entries and subject lines every demo is scored on.",
+    {id:"drills", reference:true, icon:"🧪", label:"Practice Lab Sessions", key:"drills:",
+      about:"Your best score on each Practice Lab session: one whole task on a made-up case, from the right file to the last entry.",
       items: ctx => typeof window.ftDrillItems === "function" ? window.ftDrillItems(ctx) : []},
     // (no 👥 Shadowing: shadowing is off the training)
     // (Day 3's 📝 Reception Listening Activity is one of its items, by its grade: trackerreview:<id>.assess.recact)
@@ -205,6 +205,6 @@ window.LSH_PROGRAM = {
     {id:"portalsims", reference:true, icon:"🧰", label:"Portal simulators", key:"simresults:",
       about:"Your best result on each LSH Training Portal simulator you opened from this program (the Google Calendar Sim, Medical Records Requests, …).",
       items: ctx => Object.entries(((ctx.rec["simresults:"] || {}).best) || {}).map(([name, b]) => ({name, pct:Number(b.score), note:`Best of ${plural(b.count || 1, "attempt")}`}))}
-  ].filter(x => ["kc", "kcrec", "drive", "listening", "calcheck", "calrules", "calweek", "trainer"].includes(x.id))   // (🧑‍💼 staff edition)
+  ].filter(x => ["kc", "kcrec", "drive", "listening", "calcheck", "calrules", "calweek", "drills", "trainer"].includes(x.id))   // (🧑‍💼 staff edition)
 };
 })();

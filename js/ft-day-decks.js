@@ -93,15 +93,15 @@ const lessonOpen = l => { try{ return typeof dayUnlocked === "function" ? !!dayU
 /* ✓ Finished: a lesson runs over one day or several (Reception, Days 3–5; Intake, Days 7–9), so its cards say Finished and
    Start becomes Review only when it is fully done: the lesson itself finished, and every one of its days' Activity decks
    read to its last slide (decks-done, saved with the trainee's account). */
-let decksDone = null;
+let decksDone = null, decksRead = null;   // decksRead: the saved list is in (nothing is saved over it before)
 function doneDays(){
-  if(decksDone == null){ decksDone = []; if(typeof storeGet === "function") Promise.resolve(storeGet("decks-done")).then(v => { if(Array.isArray(v)){ decksDone = [...new Set(decksDone.concat(v.map(Number)))]; if(state.view === "modules" || state.view === "daydeck") render(); } }).catch(() => {}); }
+  if(decksDone == null){ decksDone = []; if(typeof storeGet === "function") decksRead = Promise.resolve(storeGet("decks-done")).then(v => { if(Array.isArray(v)){ decksDone = [...new Set(decksDone.concat(v.map(Number)))]; if(state.view === "modules" || state.view === "daydeck") render(); } }).catch(() => {}); }
   return decksDone;
 }
 function markDayDone(n){
   if(!forTrainee()) return;
   const d = doneDays(); if(d.includes(Number(n))) return;
-  d.push(Number(n)); if(typeof storeSet === "function") storeSet("decks-done", d.slice());
+  d.push(Number(n)); if(typeof storeSet === "function") Promise.resolve(decksRead).then(() => storeSet("decks-done", doneDays().slice()));
 }
 const lessonDone = l => { try{
   if(!forTrainee() || !state.progress || !(state.progress[Number(l)] || {}).done) return false;

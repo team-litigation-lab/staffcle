@@ -28,6 +28,7 @@
     [/goto\('transcribe'\)/, () => "transcribe"],
     [/FTSessions\.open\('([\w-]+)'\)/, m => "session:" + m[1]],
     [/FTDrills\.start\('([\w-]+)'\)/, m => "drills:" + m[1]],
+    [/FTLab\.open\('([\w-]+)'\)/, m => "lab:" + m[1]],
     [/goto\('drills'\)/, () => "drills"],
     [/FTGuide\.open\('([\w-]+)'\)/, m => "guide:" + m[1]],
     [/goto\('intakews'\)/, () => "intakews"],

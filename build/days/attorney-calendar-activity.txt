@@ -14,7 +14,7 @@ o Yellow – Internal Tasks
 o Orange – Personal Wellness
 o Pink – Personal Events
 5. Add reminders with appropriate notes for each appointment to ensure all details are covered
-6. For travel blocks reminders, set a practical or reasonable reminder time for your attorney that ensures they have sufficient notice to prepare and depart without rushing, allowing enough buffer to account for traffic, last-minute preparations, and the required early arrival time at the airport or point of departure. (Need to ask Mitch’s preferences)
+6. For travel blocks reminders, set a practical or reasonable reminder time for your attorney that ensures they have sufficient notice to prepare and depart without rushing, allowing enough buffer to account for traffic, last-minute preparations, and the required early arrival time at the airport or point of departure. (Ask the attorney’s preferences)
 7. Review the calendar to ensure there are no conflicts, such as overlapping appointments or insufficient time buffers between events.
 8. For the location, if it does not provide the exact address, just manually input the location indicated in the activity item. For Travel Blocks, ensure the location is specific, including both the departure point and the destination.
 e.g., John F. Kennedy International Airport → LAX

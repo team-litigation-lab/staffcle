@@ -8225,7 +8225,7 @@ window.applyUpdate = applyUpdate;
       // Returning trainee: reopen the page they were on (refresh / closed tab).
       // A page address in the URL (a duplicated tab, or ⧉ "open in new tab") wins over the bookmark.
       restoreBootRouteHash();
-      if(parseRouteHash()){ state.resumePending = true; setTimeout(()=>{ state.resumePending = false; if(!openRouteFromHash()) resumeWhereLeftOff(state.lastView); state.routeReady = true; syncRouteHash(); fillNavBack(); }, 0); }
+      if(parseRouteHash()){ state.resumePending = true; setTimeout(()=>{ state.resumePending = false; if((String(location.hash)==="#/daydeck" && (state.lastView||{}).view==="daydeck") || !openRouteFromHash()) resumeWhereLeftOff(state.lastView);   /* (a deck's address has no day in it: the bookmark does) */ state.routeReady = true; syncRouteHash(); fillNavBack(); }, 0); }
       else if(state.lastView && RESUMABLE_VIEWS.includes(state.lastView.view) && state.lastView.view!=="clientprofile"){ const lv = state.lastView; state.resumePending = true; setTimeout(()=>{ resumeWhereLeftOff(lv); state.routeReady = true; syncRouteHash(); fillNavBack(); }, 0); }
       // Already in hand from traineeRecordP above — no second fetch.
       if(traineeRecord) state.assignedRoleplay = traineeRecord.assignedRoleplay || null;
@@ -13742,6 +13742,7 @@ window.addEventListener("error", (ev)=>{ if(state.isAdmin && ev && ev.message &&
 <script src="/js/ft-batch-sheet.js?v=916c4cfdc0"></script>
 <script src="/js/ft-skilltests.js?v=35c8de3c6a"></script>
 <script src="/js/ft-drills.js?v=0c903f00e7"></script>
+<script src="/js/ft-lab-sessions.js?v=1"></script>
 <script src="/js/ft-calrules.js?v=ad4d943e8e"></script>
 <script src="/js/ft-writing.js?v=f939b19609"></script>
 <script src="/js/ft-calweek-core.js?v=18756dda47"></script>

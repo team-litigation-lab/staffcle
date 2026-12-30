@@ -66,6 +66,13 @@ module.exports = function(decks){
   // (the MedLOR recorded-demonstration day is all trainer-run: the last day takes its number, so the course is Days 1–15)
   decks[15] = Object.assign({}, decks[16], {day: 15, heading: String(decks[16].heading || "").replace(/16/g, "15")}); delete decks[16];
 
+  // 🧪 a scored Practice Lab session where each demo was: the same task on a made-up case (js/ft-lab-sessions.js)
+  [[8, "s1v", "lab-intake", "📋 Save an Intake Packet", "A signed Intake Packet has arrived. Save it, take the documents out of it, and log it."],
+    [12, "s1b", "lab-lor", "📨 Save and Send the LORs", "Enter the 1P and 3P insurance information, save both letters, and send each one to the right company."],
+    [14, "s1d", "lab-medlor", "🩺 Send a MedLOR and Request Bills &amp; Records", "Prepare the documents, name the file, and send the request by email and by fax."],
+    [15, "s1b", "lab-lv", "🧾 Send a Lien Balance Verification Request", "Ask the lien holder to confirm the balance, then deal with the reply."]].forEach(([n, after, id, h, what]) => {
+    slides(n).splice(slides(n).indexOf(find(n, after)) + 1, 0, {id: "lab", h: "Practice Lab: " + h.replace(/^\S+ /, "").replace("&amp;", "&"), html: `<p><b>${h}</b></p>\n<p>${what} You work it step by step, see at once whether each step is right, and get a score out of 100. Take it again as often as you like: your best score is kept.</p>\n<div class="ftdd-calsim ftdd-practice"><button type="button" class="btn btn-navy" onclick="FTLab.open('${id}')">🧪 Start the Practice Lab session →</button></div>\n`}); });
+
   const clean = h => h.replace(/<p><b><i>\*\*\* Free Communication Upskill[\s\S]*?<\/p>\n?/g, "").replace(/<div class="trainer-slot"[^>]*><\/div>\n?/g, "")
     .replace(/program=FT(?![A-Z])/g, "program=FTSTAFF");
   for(const d of Object.values(decks)) for(const s of d.slides){ s.html = clean(s.html); s.h = s.h.replace(/^(AM|PM|Entire Day)\s*:\s*/i, ""); }
