@@ -2182,6 +2182,8 @@ body::before{opacity:.50;}
 }
 </style>
 <script src="/js/portal-gate.js?v=d0a65d8663"></script>
+<!-- (before the page script: it reads the lesson pass mark while loading progress) -->
+<script src="/js/ft-reference.js?v=0fb9d57851"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -5638,7 +5640,7 @@ async function loadAll(){
       storeGet("roleplayHistory"), storeGet("slide-progress"), storeGet("last-slide"),
       storeGet("quick-check-answers"), storeGet("day-order-migrated"),
     ]);
-  state.progress = p || {};
+  state.progress = ftReference.reopen(p || {});
   state.traineeName = n || "";
   state.traineeBatch = bt || "";
   state.practiceProgress = pr || {};
@@ -7783,7 +7785,7 @@ async function submitLoginInner(){
       state.traineeBatch = keepBatch; await storeSet("trainee-batch", keepBatch);
     }
     if(existing){
-      state.progress = existing.dayProgress || {};
+      state.progress = ftReference.reopen(existing.dayProgress || {});
       state.practiceProgress = existing.practiceProgress || {};
       if(typeof existing.labAttemptsGlobal === "number"){
         state.labAttemptsGlobal = existing.labAttemptsGlobal;
@@ -11826,7 +11828,7 @@ function certData(src){
   // src: {traineeId,name,batch,dayProgress} — defaults to the signed-in trainee
   const id = src ? src.traineeId : state.traineeId;
   const dp = src ? (src.dayProgress||{}) : (state.progress||{});
-  const passed = DAYS.filter(d=>dp[d.id] && dp[d.id].done).length;
+  const passed = DAYS.filter(d=>ftReference.lessonDone(dp[d.id])).length;
   const scores = DAYS.map(d=>dp[d.id] && dp[d.id].score).filter(v=>typeof v==="number");
   const avg = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
   const dates = DAYS.map(d=>dp[d.id] && dp[d.id].date).filter(Boolean).sort();
@@ -11862,7 +11864,7 @@ function renderCertificateHtml(c, s){
       <div class="cert-name">${esc(c.name||"Trainee")}</div>
       <div class="cert-text">has successfully completed the</div>
       <div class="cert-program">LSH Legal VA Foundational Track</div>
-      <div class="cert-text">10-Day Legal Executive &amp; Personal Assistant Professional Development Training${c.distinction?`<br><b class="cert-dist">with Distinction</b>`:""}</div>
+      <div class="cert-text">Self-Paced Continuing Learning for LSH Staff${c.distinction?`<br><b class="cert-dist">with Distinction</b>`:""}</div>
       <div class="cert-meta">Completed ${esc(dateStr)}</div>
       <div class="cert-seal-float"><svg class="gold-ribbon" viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="gr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7E08A"/><stop offset=".45" stop-color="#D4AF37"/><stop offset="1" stop-color="#9C7A1C"/></linearGradient><linearGradient id="gr2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C95A"/><stop offset="1" stop-color="#A8841F"/></linearGradient><radialGradient id="gr3" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFF3B8"/><stop offset=".6" stop-color="#E2BE4A"/><stop offset="1" stop-color="#B8911F"/></radialGradient></defs><path d="M38 88 L22 162 L40 150 L50 168 L60 98 Z" fill="url(#gr2)"/><path d="M82 88 L98 162 L80 150 L70 168 L60 98 Z" fill="#B8911F"/><polygon points="60.0,6.0 65.7,12.4 72.9,7.7 76.8,15.3 85.0,12.7 86.8,21.1 95.4,20.6 94.9,29.2 103.3,31.0 100.7,39.2 108.3,43.1 103.6,50.3 110.0,56.0 103.6,61.7 108.3,68.9 100.7,72.8 103.3,81.0 94.9,82.8 95.4,91.4 86.8,90.9 85.0,99.3 76.8,96.7 72.9,104.3 65.7,99.6 60.0,106.0 54.3,99.6 47.1,104.3 43.2,96.7 35.0,99.3 33.2,90.9 24.6,91.4 25.1,82.8 16.7,81.0 19.3,72.8 11.7,68.9 16.4,61.7 10.0,56.0 16.4,50.3 11.7,43.1 19.3,39.2 16.7,31.0 25.1,29.2 24.6,20.6 33.2,21.1 35.0,12.7 43.2,15.3 47.1,7.7 54.3,12.4" fill="url(#gr1)" stroke="#8A6A12" stroke-width="1"/><circle cx="60" cy="56" r="36" fill="url(#gr3)" stroke="#8A6A12" stroke-width="1.2"/><circle cx="60" cy="56" r="30" fill="none" stroke="#FFF6CF" stroke-width="1.2" opacity=".85"/><circle cx="60" cy="56" r="26" fill="none" stroke="#9C7A1C" stroke-width=".8" opacity=".6"/></svg></div>
       <div class="cert-sign cert-sign3">
@@ -12002,7 +12004,7 @@ async function downloadCertificatePdfInner(adminTraineeId){
   doc.setFont("helvetica","bold"); doc.setFontSize(21); doc.setTextColor(...deep);
   doc.text("LSH Legal VA Foundational Track", W/2, 318, {align:"center"});
   doc.setFont("helvetica","normal"); doc.setFontSize(12); doc.setTextColor(...ink);
-  doc.text("10-Day Legal Executive & Personal Assistant Professional Development Training", W/2, 340, {align:"center"});
+  doc.text("Self-Paced Continuing Learning for LSH Staff", W/2, 340, {align:"center"});
   let y = 360;
   if(c.distinction){ doc.setFont("helvetica","bold"); doc.setTextColor(...deep); doc.text("with Distinction", W/2, y, {align:"center"}); y += 18; }
   const dateStr = c.completedOn.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
@@ -13667,7 +13669,7 @@ window.refreshAdminData = refreshAdminData;
    that was clicked, and any failure is shown on screen instead of
    disappearing silently in the browser console.
    ============================================================ */
-var APP_BUILD = "ft-2026.12.28-710d1e1e";
+var APP_BUILD = "ft-2026.12.30-5d1f8521";
 console.info("LSH EA/PA portal build", APP_BUILD);
 let busyDepth = 0;
 function showActionError(e, label){
@@ -13713,7 +13715,7 @@ window.addEventListener("error", (ev)=>{ if(state.isAdmin && ev && ev.message &&
 <script src="/js/ft-tracker-rules.js?v=6e7baafcb0"></script>
 <script src="/js/ft-tracker.js?v=9bb43cbf08"></script>
 <script src="/js/ft-monitoring.js?v=2f7a5b5072"></script>
-<script src="/js/ft-process.js?v=b7457febe7"></script>
+<script src="/js/ft-process.js?v=5d513c38ba"></script>
 <script src="/js/ft-assess.js?v=b174fb9010"></script>
 <script src="/js/ft-claims-email.js?v=6c36b7aced"></script>
 <script src="/js/ft-rules.js?v=19ecb36eff"></script>
@@ -13724,7 +13726,6 @@ window.addEventListener("error", (ev)=>{ if(state.isAdmin && ev && ev.message &&
 <script src="/js/ft-day-activities.js?v=a9d2faea4e"></script>
 <script src="/js/ft-simulators.js?v=080e9ab9a7"></script>
 <script src="/js/ft-rubrics.js?v=ffa171c3ef"></script>
-<script src="/js/ft-reference.js?v=fe01532e64"></script>
 <script src="/js/ft-sessions.js?v=be5cb4caa7"></script>
 <script src="/js/ft-score-recover.js?v=70623af972"></script>
 <script src="/js/ft-holidays.js?v=8ad11c4287"></script>
@@ -13749,7 +13750,7 @@ window.addEventListener("error", (ev)=>{ if(state.isAdmin && ev && ev.message &&
 <script src="/js/ft-listening.js?v=d9d6f94cc8"></script>
 <script src="/js/ft-todo.js?v=dc1a7e6767"></script>
 <script src="/js/ft-next-step.js?v=321ad51f88"></script>
-<script src="/js/ft-day-decks.js?v=42f8675c61"></script>
+<script src="/js/ft-day-decks.js?v=5a018de9e5"></script>
 <script src="/js/ft-deck-motion.js?v=b320f9fe11"></script>
 <script src="/js/ft-checkin.js?v=9479d97004"></script>
 <script src="/js/ft-lor-data.js?v=61d68793de"></script>

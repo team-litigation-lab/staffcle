@@ -49,8 +49,11 @@ function scored(it, s){
   if(sid === "kc") return true;
   return false;
 }
-// a lesson is finished once its Knowledge Check is submitted or graded, whatever its mark (no 70% gate: the guide grades none)
-const lessonDone = p => !!p && (p.done === true || typeof p.score === "number" || typeof p.trainerScore === "number" || !!p.submittedAt);
+// staff edition: a lesson is finished once its Knowledge Check is passed (70%); one without a Knowledge Check, once it's gone through
+const PASS = 70;
+const lessonDone = p => !!p && p.done === true && !(typeof p.score === "number" && p.score < PASS);
+// progress saved before the pass mark (any score finished a lesson): a lesson finished below it is open again, its score kept
+const reopen = dp => { Object.values(dp || {}).forEach(p => { if(p && p.done && !lessonDone(p)) p.done = false; }); return dp; };
 // a Weekly Ranking column (js/ft-ranking.js): scored only when it reads a scored scorecard or assessment
 // (a column the trainer types in, with no platform source, is the trainer's own score: counted)
 function refCol(c){
@@ -60,7 +63,7 @@ function refCol(c){
   if(/^drive:/.test(src)) return !/common terms|auto liability|policy disclosure|claim (and|&) liability/i.test(src);
   return true;
 }
-root.ftReference = {LABEL, SCORED_RUBRICS, SCORED_ASSESS, SCORED_ACTS, actScored, assessScored, scored, lessonDone, refCol,
+root.ftReference = {LABEL, SCORED_RUBRICS, SCORED_ASSESS, SCORED_ACTS, actScored, assessScored, scored, PASS, lessonDone, reopen, refCol,
   pill: () => `<span class="ft-ref-pill">${LABEL}</span>`};
 if(typeof document !== "undefined" && !document.getElementById("ft-reference")){ const st = document.createElement("style"); st.id = "ft-reference";
   st.textContent = `.ft-ref-pill{display:inline-block;padding:2px 9px;border-radius:999px;background:#eef1f7;color:#3c4268;font-weight:800;font-size:12px;white-space:nowrap;}`;

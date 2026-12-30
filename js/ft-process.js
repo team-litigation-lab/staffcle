@@ -437,7 +437,7 @@ function moduleCard(lesson, after){   // after: a button beside 📝 Submit for 
   // (the Knowledge Check's score is the module's own sheet's; on the 📖 Reading Task's page, the Reading Task's own score)
   const readOn = isReadPage(qs, onScreen), rr = readRec(lesson);
   const best = readOn ? (trainerScore(readReview(lesson)) != null ? trainerScore(readReview(lesson)) : rr && rr.attempts ? rr.best : null) : studied ? kcBest(lesson) : null, prog = (state.progress || {})[lesson] || {};
-  const st = readOn ? (rr && rr.attempts ? {k:"done", t:"Graded"} : done === sq.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"}) : prog.done && studied ? {k:"done", t:"Finished"} : done === sq.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"};
+  const st = readOn ? (rr && rr.attempts ? {k:"done", t:"Graded"} : done === sq.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"}) : prog.done && studied ? {k:"done", t:"Finished"} : best != null ? {k:"part", t:"Not passed yet"} : done === sq.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"};
   return `<div class="card fp-set">
     <div class="fp-head"><b>${e(title)}</b><span class="fp-count">${done} of ${sq.length} answered</span><span class="fp-st st-${st.k}">${e(st.t)}</span>${best != null ? `<span class="fp-st st-done">${readOn ? "Reading Task" : "Knowledge Check"} · best ${num(best)}%</span>` : ""}</div>
     <div class="fp-body">
@@ -466,7 +466,7 @@ function moduleRow(lesson){
   if(!qs.length) return lockedCard(title);
   const done = qs.filter(x => has(((FP.data.sets[x.set.id] || {}).answers || [])[x.i])).length;
   const best = studied ? kcBest(lesson) : null, prog = (state.progress || {})[lesson] || {};
-  const st = prog.done ? {k:"done", t:"Finished"} : done === qs.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"};
+  const st = prog.done ? {k:"done", t:"Finished"} : best != null ? {k:"part", t:"Not passed yet"} : done === qs.length ? {k:"part", t:"Ready to submit"} : done ? {k:"part", t:"In progress"} : {k:"none", t:"Not started"};
   return `<button type="button" class="card fp-row" onclick="FTProcess.openLesson(${lesson}, true)">
     <span class="fp-row-main"><b>${e(title)}</b><span class="fp-muted">${done} of ${qs.length} answered</span></span>
     <span class="fp-row-pills"><span class="fp-st st-${st.k}">${e(st.t)}</span>${best != null ? `<span class="fp-st st-done">Knowledge Check · best ${num(best)}%</span>` : ""}</span>
@@ -930,9 +930,8 @@ window.render = function(){
    accuracy, depth and clarity, with a line of feedback; the total is a percentage, 70% passes and
    finishes the lesson, and a retake keeps the best score (state.progress, so it reaches the trainee's
    record like EA/PA's Knowledge Check scores). Lessons without process questions finish as before. */
-// (no pass mark: the Training Guide grades no Knowledge Check — 📎 Additional Reference, js/ft-reference.js — so any graded
-// attempt, or the trainer's review, finishes the lesson)
-const KC_PASS = 0;
+// (staff edition: 70% finishes the lesson, js/ft-reference.js PASS; below it the lesson stays open and the check can be taken again)
+const KC_PASS = ftReference.PASS;
 const KC = {grading:false, shown:{}};
 // the answers a grading was given, as one string: grading the very same answers again only makes a new attempt whose score
 // can differ (a trainee pressing Submit for Grading again after 📄 Save PDF to my Folder saw their score change), so it isn't run
@@ -1049,7 +1048,7 @@ function renderKc(){
   const back = `<a class="back-link" onclick="goto('modules')">&larr; Back to Dashboard</a>`;
   if(!d || !qs.length) return `${back}<div class="card" style="padding:28px;">This lesson has no Knowledge Check.</div>`;
   const intro = `<p class="eyebrow">Knowledge Check</p><h1>${e(d.title)}</h1>
-    <p>Answer each process question in complete sentences. Each answer is scored out of 10 for accuracy, depth and clarity, with feedback. A graded Knowledge Check finishes the lesson; aim for 70% or more. You can take it again as often as you like: your best score counts.</p>`;
+    <p>Answer each process question in complete sentences. Each answer is scored out of 10 for accuracy, depth and clarity, with feedback. <b>70% passes</b> and finishes the lesson. You can take it again as often as you like: your best score counts.</p>`;
   if(state.isAdmin && !state.adminPreview) return `${back}<div class="kc-hero">${intro}</div>
     <div class="card kc-card">${bySheet(qs, x=>`<li value="${x.i+1}"><div class="fp-q">${e(x.q)}</div></li>`)}
     <p class="fp-muted">Trainees take this Knowledge Check. Their scores, and your review of each one, are under ✍️ Knowledge Check in the top bar.</p></div>`;
@@ -1082,7 +1081,7 @@ function renderKc(){
     ${kcCard(readReview(id))}`;
   return `${back}
     <div class="kc-hero">${intro}
-      ${rec && rec.attempts ? `<div class="kc-stats">${trainerScore(kcReview(id)) != null ? `Final score <b>${kcBest(id)}%</b> (your trainer’s) · best graded ${num(rec.best)}%` : `Best score <b>${num(rec.best)}%</b>`} · ${num(rec.attempts)} attempt${rec.attempts===1?"":"s"}${prog.done ? " · ✓ Lesson finished" : ""}</div>` : ""}</div>
+      ${rec && rec.attempts ? `<div class="kc-stats">${trainerScore(kcReview(id)) != null ? `Final score <b>${kcBest(id)}%</b> (your trainer’s) · best graded ${num(rec.best)}%` : `Best score <b>${num(rec.best)}%</b>`} · ${num(rec.attempts)} attempt${rec.attempts===1?"":"s"}${prog.done ? " · ✓ Lesson finished" : ` · Not passed yet: ${KC_PASS}% finishes the lesson`}</div>` : ""}</div>
     ${reviewBlock(id)}
     ${shown ? kcReport(id, shown) : ""}
     ${prog.done && root_FTNextStep() ? root_FTNextStep().compact(id) : ""}
@@ -1208,11 +1207,11 @@ window.FTKc = {
       await saveNow();
       const prev = state.progress[id] || {};
       const tScore = trainerScore(kcReview(id));
-      state.progress[id] = Object.assign({}, prev, {score:tScore != null ? tScore : rec.best, kcAttempts:rec.attempts}, tScore != null ? {gradedScore:rec.best} : {}, (tScore != null ? tScore : pct) >= KC_PASS ? {done:true, date:prev.done && prev.date ? prev.date : r.at} : {});
+      state.progress[id] = Object.assign({}, prev, {score:tScore != null ? tScore : rec.best, kcAttempts:rec.attempts}, tScore != null ? {gradedScore:rec.best} : {}, (tScore != null ? tScore : rec.best) >= KC_PASS ? {done:true, date:prev.done && prev.date ? prev.date : r.at} : {});
       await storeSet("day-progress", state.progress);
       try{ syncToLedger(); }catch(err){}
       KC.shown[sk] = r;
-      toast(`✓ Submitted · ${ftName(id)} finished. Read the feedback under each answer`);
+      toast(state.progress[id].done ? `✓ Submitted · ${ftName(id)} finished. Read the feedback under each answer` : `Submitted · ${pct}%. ${KC_PASS}% finishes the lesson: read the feedback, improve your answers and submit again.`, 8000);
     }catch(err){
       toast((err && err.message) ? "Couldn't grade your answers: " + err.message : "Couldn't grade your answers. Please try again.");
     }finally{
@@ -1283,7 +1282,7 @@ function pgSyncProgress(lesson){
   const r = kcRec(lesson); if(!r || !r.attempts) return;
   const prev = state.progress[lesson] || {}; if(prev.score != null && prev.kcAttempts) return;
   const t = trainerScore(kcReview(lesson));
-  state.progress[lesson] = Object.assign({}, prev, {score: t != null ? t : r.best, kcAttempts: r.attempts, done: true, date: prev.date || (r.last && r.last.at) || new Date().toISOString()});
+  state.progress[lesson] = Object.assign({}, prev, {score: t != null ? t : r.best, kcAttempts: r.attempts, done: (t != null ? t : r.best) >= KC_PASS, date: prev.date || (r.last && r.last.at) || new Date().toISOString()});
   storeSet("day-progress", state.progress); try{ syncToLedger(); }catch(err){}
 }
 function groupCard(lesson, g, after){
