@@ -178,11 +178,11 @@ function actCalls(cur){
         : emb(r.url) ? `<iframe class="lnx-call-emb" src="${e(emb(r.url))}" title="${e(r.title)}" loading="lazy" allow="autoplay"></iframe>`
         : r.url ? `<a class="btn btn-ghost btn-sm lnx-call-link" href="${e(r.url)}" target="_blank" rel="noopener noreferrer">🎧 Listen ↗</a>` : `<p class="lnx-call-none">This recording isn’t available yet.</p>`}</div>`; }).join("")}</div></div>`;
 }
-function actSheet(cur, noAudio){
+function actSheet(cur, noAudio, graded){
   const k = countDone(R.rec, cur), next = (cur.recs.find(r => !done(logOf(cur.id, r.n), cur)) || {}).n;
   return `<div class="card ln-about"><div><b>Harbor &amp; Pine Injury Law · ${cur.n} practice calls</b><p>Listen, then log each call.</p></div>
       <div><span class="ln-count">${k} of ${cur.n} logged</span><div class="ln-bar"><span style="width:${Math.round(k / cur.n * 100)}%"></span></div></div></div>
-    ${cur.recs.map(r => recHtml(cur, r, next, {all: true, noAudio})).join("")}`;
+    ${cur.recs.map(r => recHtml(cur, r, next, {all: true, noAudio, graded})).join("")}`;
 }
 // 📋 a Call Listening set's instructions, in the deck's cards: what to do, what to log for each call, and the set itself
 function setIns(cur){
@@ -221,12 +221,13 @@ function renderPage(){
   // 📝 the Reception Listening Activity's answers: a page of its own, its five calls only
   const pills = `<div class="ln-pills">${open.map(s => { const l = mine(setLive(s.id), state.traineeId), c = countDone(R.rec, l);
         return `<button class="ln-pill ${s.id === cur.id ? "on" : ""}" onclick="FTListen.set('${e(s.id)}')">${s.icon} ${e(s.activity ? "Reception Listening Activity" : s.title)} <em>${c}/${l.n}</em></button>`; }).join("")}</div>`;
-  if(cur.activity) return `<div class="lnx-top"><div><p class="lp-eyebrow">🛠 Practice Lab · Day ${cur.day}</p><h1>🎧 Reception Listening Activity</h1></div>${pills}</div>
+  if(cur.activity){ loadReview(); const g = gradedOf(cur.id); return `<div class="lnx-top"><div><p class="lp-eyebrow">🛠 Practice Lab · Day ${cur.day}</p><h1>🎧 Reception Listening Activity</h1></div>${pills}</div>
     <div class="lnx">
       <aside class="lnx-ins">${actIns()}</aside>
-      <section class="lnx-work">${actCalls(cur)}${actSheet(cur, true)}
-        <div class="ln-end"><button class="btn btn-navy" onclick="FTListen.pop('recact')">📝 Submit for Grading</button>${deckBack()}</div></section>
-    </div>`;
+      <section class="lnx-work">${actCalls(cur)}${actSheet(cur, true, g)}
+        ${g ? `<p class="ln-pop-score">✓ Graded ${e(g.when || "")}: <b>${g.score} of ${g.max}</b> (${g.pct}%)${g.pending ? " · some answers couldn’t be graded" : ""}. Correct your answers and submit again any time.</p>` : ""}
+        <div class="ln-end"><button class="btn btn-navy" id="lnSubmitHere" onclick="FTListen.submitHere('${e(cur.id)}')"${POP.sending ? " disabled" : ""}>${POP.sending ? "Grading…" : "📝 Submit for Grading"}</button>${deckBack()}</div></section>
+    </div>`; }
   // (as the Reception Listening Activity: its instructions on the left, the recordings and their logs on the right)
   const days = [...new Set(open.map(x => x.day))].sort((a, b) => a - b);
   return `<div class="lnx-top"><div><p class="lp-eyebrow">🛠 Practice Lab · Call Listening · Day${days.length > 1 ? "s" : ""} ${days.join(", ")}</p><h1>${cur.icon} ${e(cur.title)}</h1></div>${pills}</div>
@@ -265,6 +266,12 @@ const POP = {sid: null, sending: false, review: null, x: 0, y: 0, w: "", h: "", 
 // batches now, and leaves to the trainer what it can't check)
 window.ftStaleGrade = g => !!g && g.ai === false && Object.values(g.items || {}).some(r => r && !r.ok && !r.pending && !r.note);
 const gradedOf = sid => ((POP.review || {}).assess || {})[sid] || null;
+// (the page's own sheet, 🛠 Practice Lab: its grade read once; what is typed meanwhile is kept when the page is drawn again)
+function keepTyped(){ document.querySelectorAll("#app [id^=ln_], .lnx-work [id^=ln_]").forEach(el => { R.draft[el.id] = el.value; }); }
+function loadReview(){
+  if(POP.reviewOf === state.traineeId || !state.traineeId) return; const id = POP.reviewOf = state.traineeId; POP.review = null;
+  sharedGet("trackerreview:" + id).then(v => { if(POP.reviewOf !== id) return; POP.review = v || {}; if(state.view === "listening" && v){ keepTyped(); render(); } }).catch(() => { POP.reviewOf = null; });
+}
 // (the trainee's own answer sheet opened with a broken grade on it: graded again, quietly)
 async function regradeIfStale(sid){
   const g = gradedOf(sid); if(!ftStaleGrade(g) || POP.regrading || !state.traineeId || state.isAdmin) return;
@@ -339,14 +346,16 @@ async function saveAll(sid){
     fieldsOf(s).forEach(f => { delete R.draft[`ln_${sid}_${r.n}_${f[0]}`]; }); });
   return sharedSet("listening:" + state.traineeId, R.rec);
 }
-async function submitPop(){
-  const sid = POP.sid; if(!sid || POP.sending) return;
+// here: the sheet on the 🛠 Practice Lab page itself (no pop-up there: its fields are on the page)
+async function submitPop(here){
+  const sid = here || POP.sid; if(!sid || POP.sending) return;
   if(!state.traineeId || state.isAdmin || state.adminPreview){ toast("👁 Trainee view: trainees submit their own answers for grading."); return; }
   await load();
   const s = setLive(sid), want = s.n * fieldsOf(s).length;
   const left = want - s.recs.reduce((t, r) => t + fieldsOf(s).filter(f => String((document.getElementById(`ln_${sid}_${r.n}_${f[0]}`) || {}).value || "").trim()).length, 0);
   if(left > 0 && !confirm(`${left} of ${want} answers are still blank. Submit for grading anyway?`)) return;
   POP.sending = true; paintPop();
+  if(here){ const b = document.getElementById("lnSubmitHere"); if(b){ b.disabled = true; b.textContent = "Grading…"; } }
   try{
     if(await saveAll(sid) === false) throw new Error("save");
     // (the grading answers within 2 minutes, or the sheet says so — never "Grading…" for good)
@@ -354,10 +363,11 @@ async function submitPop(){
     const r = await Promise.race([authFetch("/api/assess/grade", {id: state.traineeId, doc: sid}), late]), j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || "send");
     POP.review = (await sharedGet("trackerreview:" + state.traineeId)) || POP.review;
-    const g = gradedOf(sid); toast(g ? `✓ Graded: ${g.score} of ${g.max} (${g.pct}%). Your score is on 📋 My Progress & Performance.` : "✓ Submitted for grading.");
+    const g = gradedOf(sid); toast(j.kept ? `The grader isn’t answering right now, so your earlier score stands: ${j.score} of ${j.max}. Your answers are saved: submit again later.` : g ? `✓ Graded: ${g.score} of ${g.max} (${g.pct}%). Your score is on 📋 My Progress & Performance.` : "✓ Submitted for grading.");
     if(window.ftActivityDone) ftActivityDone();
   }catch(err){ toast(err.message === "late" ? "The grading is taking long: your answers are saved. Close the sheet and open it again in a minute to see your score, or submit again." : err.message && !/^(save|send)$/.test(err.message) ? err.message : "Couldn’t submit. Check your connection and try again."); }
   // (the sheet painted again itself: the page's redraw doesn't always come round to it — FTListen.pop)
+  if(here) keepTyped();
   POP.sending = false; try{ render(); }catch(err){} try{ paintPop(); }catch(err){}
 }
 // the way back to the deck the activity was opened from (FTListen.fromDeck)
@@ -396,7 +406,7 @@ window.FTListen = {
   close(){ POP.sid = null; paintPop(); },
   // ↻ the sheet read again from the start (the trainee's log and the trainer's sets)
   retry(){ const sid = POP.sid; if(!sid) return; R.recId = null; R.rec = null; X.loading = null; X.at = 0; FTListen.pop(sid); },
-  submit: submitPop, regrade: sid => regradeIfStale(sid || POP.sid),
+  submit: () => submitPop(), submitHere: sid => submitPop(sid), regrade: sid => regradeIfStale(sid || POP.sid),
   // (a call of a grade, c<n>, or one of its answers, c<n>_<field>, by its name — "Call 2: Third Time Calling · Reason for the
   // call" — for what the 📋 Batch Sheet says was done best and needs to be improved)
   answerName(sid, k){ const m = /^c(\d+)(?:_(\w+))?$/.exec(String(k || "")), s = setOf(sid); if(!m || !s) return String(k || "");
