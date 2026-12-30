@@ -249,8 +249,8 @@ root.FTAssess = {
     if(left > 0 && !confirm(`${left} of ${want} items are still blank. Submit for grading anyway?`)) return;
     A.sending = true; render();
     try{
-      await post(doc);
-      toast("✓ Submitted for grading. Your score is on 🏅 My Scores.");
+      const j = await post(doc);
+      toast(j.kept ? `The grader isn’t answering right now, so your earlier score stands: ${j.score} of ${j.max}. Your answers are saved: submit again later.` : "✓ Submitted for grading. Your score is on 🏅 My Scores.", 8000);
     }catch(err){ toast(err.message && !/^(save|send)$/.test(err.message) ? err.message : "Couldn’t submit. Check your connection and try again."); }
     A.sending = false; render();
   },

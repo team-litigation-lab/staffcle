@@ -77,6 +77,15 @@ const failures = []; const fail = (m) => failures.push(m);
   if (!it3.c1_reason.ok || it3.c1_reason.pending) fail(`with only the gateway, an answer with no key pattern still went to the trainer: ${JSON.stringify(it3.c1_reason)}`);
   globalThis.fetch = before; delete env.AI_GATEWAY_SECRET;
 
+  // 4. submitted again while the AI is down: the better score stands; with the AI back, the new grade is kept whatever it is
+  { const full = () => JSON.parse(store.get('ftstaff:trackerreview:' + id)).assess.recact, later = () => { const rv = JSON.parse(store.get('ftstaff:trackerreview:' + id)); rv.assess.recact.at = '2026-11-01T00:00:00Z'; store.set('ftstaff:trackerreview:' + id, JSON.stringify(rv)); };
+    env.ANTHROPIC_API_KEY = 'ci-key'; later(); await call('/api/assess/grade', { id, doc: 'recact' }, admin); const good = full(); later();
+    delete env.ANTHROPIC_API_KEY; const r = await call('/api/assess/grade', { id, doc: 'recact' }, admin);
+    if (!(good.score > 20) || !r.body.kept || r.body.score !== good.score || full().score !== good.score) fail(`a good score was lost to an AI outage: ${good.score} → ${full().score} ${JSON.stringify(r.body)}`);
+    env.ANTHROPIC_API_KEY = 'ci-key'; const ok = globalThis.fetch; globalThis.fetch = async (u, i) => { const x = await ok(u, i), j = await x.json(); if (j.content) j.content[0].text = j.content[0].text.replace(/"points":\d/g, '"points":0'); return new Response(JSON.stringify(j)); };
+    later(); const low = await call('/api/assess/grade', { id, doc: 'recact' }, admin); globalThis.fetch = ok; delete env.ANTHROPIC_API_KEY;
+    if (low.body.kept || full().score >= good.score) fail(`a complete new grade should replace the old one: ${JSON.stringify(low.body)}`); }
+
   if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
   console.log('Assessment grading test passed (a 40-answer sheet graded in batches of 10; a cut-off AI reply keeps its whole results; without the AI, the key\'s patterns grade the caller, callback and birth year, and an answer with no pattern goes to the trainer, never a ✗ for a right answer).');
 })().catch(e => { console.error(e); process.exit(1); });

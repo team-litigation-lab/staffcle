@@ -4144,7 +4144,7 @@ export default {
         }
         // (in batches of 10, side by side: one reply for a long sheet — the Reception Listening Activity's 40 answers — ran past
         // its length and came back cut off, and every answer then fell to the key's pattern, ✗ when the key has none)
-        let ai = false;
+        let ai = false; const byAi = new Set();
         if (ask.length && aiOn(env)) {
           const voice = await voiceOf(kv);
           const chunks = []; for (let i = 0; i < ask.length; i += 10) chunks.push(ask.slice(i, i + 10));
@@ -4165,7 +4165,7 @@ export default {
             const x = ask.find((q) => q.id === String(r.id)); if (!x) continue;
             const pts = Math.max(0, Math.min(x.points, Math.round(Number(r.points) || 0)));
             items[x.id] = { ok: pts >= x.points, pts, note: String(r.note || "").slice(0, 400) };
-            ai = true;
+            ai = true; byAi.add(x.id);
           }
         }
         // (what the AI didn't grade: a short answer by the key's pattern; an essay waits for the trainer)
@@ -4177,6 +4177,8 @@ export default {
           else { let ok = false; try { ok = new RegExp(it.accept, "i").test(x.answer); } catch (e) {} items[x.id] = { ok, pts: ok ? it.pts : 0, note: ok ? "" : "Checked against the answer key: it doesn't match." }; }
         }
         const max = Object.values(K.items).reduce((t, it) => t + it.pts, 0), score = Object.values(items).reduce((t, r) => t + (r.pts || 0), 0);
+        // (the AI didn't grade every answer it was asked to: an earlier, better score stands rather than being lost to its outage)
+        { const before = cur.assess[doc]; if (before && Number(before.score) > score && ask.some((x) => !byAi.has(x.id))) return json({ ok: true, kept: true, score: before.score, max: before.max, pending: !!before.pending }); }
         const now = new Date(), when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(now) + " ET";
         cur.assess[doc] = { at: now.toISOString(), when, title: K.title, score, max, pct: Math.round(100 * score / max), pending: Object.values(items).some((r) => r.pending), ai, items };
         { const fresh = JSON.parse((await kv.get(rk)) || "null") || { days: {} }; fresh.assess = Object.assign({}, fresh.assess, { [doc]: cur.assess[doc] }); await kv.put(rk, JSON.stringify(fresh)); }   // (🔒 only this grade: what was saved meanwhile stays)

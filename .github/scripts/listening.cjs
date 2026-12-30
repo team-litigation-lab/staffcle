@@ -140,6 +140,17 @@ async function workerChecks() {
   await page.evaluate(() => FTListen.close());
   await put('trackerreview:' + id, null);
 
+  // 📝 the 🛠 Practice Lab page's own Submit for Grading: what is typed on the page is saved and graded, and the score shows there
+  { await page.evaluate(() => { FTListen.open('recact'); }); await page.waitForTimeout(1500);
+    if (await page.evaluate(() => state.view) !== 'listening') fail('the Reception Listening Activity page doesn\'t open');
+    await page.fill('#ln_recact_1_caller', 'gloria benton, a client'); await page.click('.ln-end .btn-navy');
+    await page.waitForSelector('.lnx-work .ln-pop-score', { timeout: 20000 }).catch(() => fail('Submit for Grading on the Practice Lab page shows no score'));
+    const gh = ((await get('trackerreview:' + id)) || { assess: {} }).assess, lg = (await get('listening:' + id)).logs.recact;
+    if (!(gh || {}).recact || !gh.recact.items.c1_caller.ok) fail(`Submit for Grading on the Practice Lab page didn't grade: ${JSON.stringify(gh).slice(0, 200)}`);
+    if (lg['1'].caller !== 'gloria benton, a client') fail('what was typed on the page wasn\'t saved');
+    if (await page.evaluate(() => !document.getElementById('ln_recact_1_caller') || document.getElementById('ln_recact_1_caller').value) !== 'gloria benton, a client') fail('what was typed is gone from the page');
+    await put('trackerreview:' + id, null); }
+
   // 📝 Submit for Grading: graded, and the sheet's button back to "📝 Submit for Grading" by itself (not "Grading…" for good, even
   // when the page's redraw doesn't paint the sheet)
   { await page.evaluate(() => { state.view = 'daydeck'; window.__r1 = window.render; FTListen.pop('recact'); }); await page.waitForTimeout(2500);
